@@ -349,16 +349,6 @@ BEGIN
         VALUES (currval('notification_id_seq'), NEW.id);
     END IF;
 
-    FOR v_follower IN
-        SELECT id_reader FROM reader_question_follow
-        WHERE id_question = NEW.id_question AND id_reader <> v_answer_author_id
-    LOOP
-        INSERT INTO notification (date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_follower.id_reader);
-        INSERT INTO new_answer_notification (id, id_answer)
-        VALUES (currval('notification_id_seq'), NEW.id);
-    END LOOP;
-
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
