@@ -409,9 +409,7 @@ AFTER INSERT ON reader_badge
 FOR EACH ROW
 EXECUTE FUNCTION fn_notify_new_badge();
 
--- ==========================================================
 -- TRIGGER06: Maintain content_owner.owned_content_count automatically
--- ==========================================================
 CREATE OR REPLACE FUNCTION fn_update_owned_content_count()
 RETURNS TRIGGER AS
 $$
@@ -436,9 +434,7 @@ AFTER INSERT OR DELETE ON content
 FOR EACH ROW
 EXECUTE FUNCTION fn_update_owned_content_count();
 
--- ==========================================================
 -- TRIGGER07: Remove moderator/admin roles when reader is deleted or banned
--- ==========================================================
 CREATE OR REPLACE FUNCTION fn_cleanup_roles_on_reader_change()
 RETURNS TRIGGER AS
 $$
@@ -457,9 +453,7 @@ AFTER UPDATE OR DELETE ON reader
 FOR EACH ROW
 EXECUTE FUNCTION fn_cleanup_roles_on_reader_change();
 
--- ==========================================================
 -- TRIGGER08: Auto-update content.last_edited_date on content changes
--- ==========================================================
 CREATE OR REPLACE FUNCTION fn_auto_update_last_edited_date()
 RETURNS TRIGGER AS
 $$
@@ -476,9 +470,7 @@ BEFORE UPDATE ON content
 FOR EACH ROW
 EXECUTE FUNCTION fn_auto_update_last_edited_date();
 
--- ==========================================================
 -- TRIGGER09: Clean up follower references when questions or tags are deleted
--- ==========================================================
 CREATE OR REPLACE FUNCTION fn_cleanup_follows()
 RETURNS TRIGGER AS
 $$
@@ -502,9 +494,7 @@ AFTER DELETE ON tag
 FOR EACH ROW
 EXECUTE FUNCTION fn_cleanup_follows();
 
--- ==========================================================
 -- TRIGGER10: Clean up follower references when questions or tags are deleted
--- ==========================================================
 CREATE OR REPLACE FUNCTION fn_adjust_score_on_content_delete()
 RETURNS TRIGGER AS
 $$
