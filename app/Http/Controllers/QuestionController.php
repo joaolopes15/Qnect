@@ -11,6 +11,6 @@ class QuestionController extends Controller
         // eager load related content to avoid N+1 queries
         $questions = Question::with('content')->get();
 
-        return view('questions.index', compact('questions'));
+        return view('pages.index', compact('questions'));
     }
 }

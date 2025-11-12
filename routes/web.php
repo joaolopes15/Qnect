@@ -14,7 +14,12 @@ use App\Http\Controllers\Auth\LogoutController;
 Route::redirect('/', '/login');
 
 // Questions
-Route::get('/questions', [QuestionController::class, 'index']);
+Route::get('/questions', [QuestionController::class, 'index'])->name('questions');
+
+// Contacts
+Route::get('/contacts', function () {
+    return view('pages.contacts');
+})->name('contacts');
 
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {

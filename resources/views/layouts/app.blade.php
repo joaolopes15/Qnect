@@ -19,12 +19,17 @@
     <body>
         <main>
             <header>
-                <h1><a href="{{ route('cards.index') }}">Thingy!</a></h1>
+                <h1><a href="{{ route('cards.index') }}">Qnect</a></h1>
 
                 @auth
                     <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->name }}</span>
                 @endauth
             </header>
+
+            <nav>
+                <a href="{{ route('questions') }}" class="px-3 py-2 rounded hover:bg-gray-100">Questions</a>
+                <a href="{{ route('contacts') }}" class="px-3 py-2 rounded hover:bg-gray-100">Contacts</a>
+            </nav>
 
             <section id="content">
                 @yield('content')
