@@ -2,15 +2,29 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo; // Importar
 
 class Question extends Model
 {
-    protected $table = 'question';
-    protected $fillable = ['title', 'vote_count', 'id_accepted_answer', 'id'];
+    use HasFactory;
 
-    public function content()
+    // Informar o Laravel sobre o nome da tabela
+    protected $table = 'question';
+
+    // Informar que a PK 'id' não é auto-incrementada
+    public $incrementing = false;
+
+    // Desativar timestamps 'created_at' e 'updated_at'
+    public $timestamps = false;
+
+    /**
+     * Get the content data (body, author, etc.) for this question.
+     */
+    public function content(): BelongsTo
     {
-        return $this->belongsTo(Content::class, 'id');
+        // Liga 'question.id' a 'content.id'
+        return $this->belongsTo(Content::class, 'id', 'id');
     }
 }

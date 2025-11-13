@@ -14,6 +14,8 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $table = 'reader';
+
     // Disable default created_at and updated_at timestamps for this model.
     public $timestamps  = false;
 
@@ -65,5 +67,14 @@ class User extends Authenticatable
     public function cards(): HasMany
     {
         return $this->hasMany(Card::class);
+    }
+
+    /**
+    * Get all the content (questions, answers, comments) written by this user.
+    * 'id_author' is the foreign key on the 'content' table.
+    */
+    public function content(): HasMany
+    {
+    return $this->hasMany(Content::class, 'id_author');
     }
 }
