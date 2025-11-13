@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\AnswerController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -15,6 +16,9 @@ Route::redirect('/', '/login');
 
 // Questions
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions');
+
+// Answers
+Route::get('/questions/{id}/answers', [AnswerController::class, 'showByQuestion'])->name('questions.answers');
 
 // Contacts
 Route::get('/contacts', function () {

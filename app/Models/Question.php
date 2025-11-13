@@ -13,4 +13,9 @@ class Question extends Model
     {
         return $this->belongsTo(Content::class, 'id');
     }
+
+    public function answers()
+    {
+        return $this->hasMany(Answer::class, 'id_question');
+    }
 }

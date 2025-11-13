@@ -255,13 +255,13 @@ VALUES
 
 INSERT INTO question (id, title, vote_count, id_accepted_answer)
 VALUES
-(1, 'Installing Laravel', 0, NULL),
+(1, 'Installing Laravel', -1, NULL),
 (2, 'GET vs POST', 0, NULL),
 (3, 'Database Seeding Best Practices', 0, NULL),
 (4, 'Authentication in Laravel', 0, NULL),
 (5, 'Understanding Eloquent ORM', 0, NULL),
 (6, 'Pagination in Laravel', 0, NULL),
 (7, 'Blade Template Tips', 0, NULL),
-(8, 'Safe Migrations', 0, NULL),
-(9, 'Creating Relationships', 0, NULL),
-(10, 'Laravel Testing Tips', 0, NULL);
+(8, 'Safe Migrations', 1, NULL),
+(9, 'Creating Relationships', 2, NULL),
+(10, 'Laravel Testing Tips', 3, NULL);
