@@ -3,6 +3,10 @@
 -- ==========================================================
 
 DROP TABLE IF EXISTS 
+    accepted_answer
+    profile_view
+    admin_create_moderator,
+    admin_create_admin,
     admin_manage_reader,
     admin_manage_tag,
     reader_tag_follow,
@@ -22,7 +26,6 @@ DROP TABLE IF EXISTS
     badge,
     administrator,
     moderator,
-    content_owner,
     reader,
     oauthapi
 CASCADE;
@@ -34,10 +37,7 @@ DROP TYPE IF EXISTS ActionType CASCADE;
 -- DOMAIN DEFINITIONS
 -- ==========================================================
 
--- ENUM for vote values
 CREATE TYPE VoteType AS ENUM ('-1', '+1');
-
--- ENUM for admin action types
 CREATE TYPE ActionType AS ENUM ('create', 'delete', 'block', 'unblock');
 
 -- ==========================================================
@@ -76,36 +76,24 @@ CREATE TABLE content (
 -- R04: question
 CREATE TABLE question (
     id BIGINT PRIMARY KEY REFERENCES content(id),
-    title TEXT NOT NULL,
-    vote_count INT NOT NULL DEFAULT 0,
-    id_accepted_answer BIGINT
+    title TEXT NOT NULL
 );
 
 -- R05: answer
 CREATE TABLE answer (
     id BIGINT PRIMARY KEY REFERENCES content(id),
-    vote_count INT NOT NULL DEFAULT 0,
     id_question BIGINT NOT NULL REFERENCES question(id)
 );
-
-ALTER TABLE question
-ADD CONSTRAINT fk_question_accepted_answer
-FOREIGN KEY (id_accepted_answer) REFERENCES answer(id);
-
--- ===================================================================
--- NOTE: Circular foreign key between question and answer
--- The question table references the accepted answer, and each answer 
--- references its parent question. To avoid creation errors, we:
--- 1) Create question without the id_accepted_answer FK
--- 2) Create answer table fully
--- 3) Alter question to add id_accepted_answer FK afterwards
--- This preserves the relational schema logic while satisfying PostgreSQL
--- ===================================================================
 
 -- R06: comment
 CREATE TABLE comment (
     id BIGINT PRIMARY KEY REFERENCES content(id),
-    id_parent_content BIGINT NOT NULL REFERENCES content(id)
+    parent_comment_id BIGINT REFERENCES comment(id),
+    parent_answer_id BIGINT REFERENCES answer(id),
+    CHECK (
+        (parent_comment_id IS NOT NULL AND parent_answer_id IS NULL) OR
+        (parent_comment_id IS NULL AND parent_answer_id IS NOT NULL)
+    )
 );
 
 -- R07: tag
@@ -164,47 +152,40 @@ CREATE TABLE new_badge_notification (
     id_badge BIGINT NOT NULL REFERENCES badge(id)
 );
 
--- R15: content_owner
-CREATE TABLE content_owner (
-    id_reader BIGINT PRIMARY KEY REFERENCES reader(id),
-    owned_content_count INT NOT NULL CHECK (owned_content_count > 0),
-    score INT NOT NULL DEFAULT 0
-);
-
--- R16: moderator
+-- R15: moderator
 CREATE TABLE moderator (
     id_reader BIGINT PRIMARY KEY REFERENCES reader(id),
     moderator_since DATE NOT NULL CHECK (moderator_since <= CURRENT_DATE)
 );
 
--- R17: administrator
+-- R16: administrator
 CREATE TABLE administrator (
     id_reader BIGINT PRIMARY KEY REFERENCES reader(id),
     admin_since DATE NOT NULL CHECK (admin_since <= CURRENT_DATE)
 );
 
--- R18: reader_question_follow
+-- R17: reader_question_follow
 CREATE TABLE reader_question_follow (
     id_reader BIGINT NOT NULL REFERENCES reader(id),
     id_question BIGINT NOT NULL REFERENCES question(id),
     PRIMARY KEY (id_reader, id_question)
 );
 
--- R19: reader_tag_follow
+-- R18: reader_tag_follow
 CREATE TABLE reader_tag_follow (
     id_reader BIGINT NOT NULL REFERENCES reader(id),
     id_tag BIGINT NOT NULL REFERENCES tag(id),
     PRIMARY KEY (id_reader, id_tag)
 );
 
--- R20: content_tag
+-- R19: content_tag
 CREATE TABLE content_tag (
     id_content BIGINT NOT NULL REFERENCES content(id),
     id_tag BIGINT NOT NULL REFERENCES tag(id),
     PRIMARY KEY (id_content, id_tag)
 );
 
--- R21: admin_manage_reader
+-- R20: admin_manage_reader
 CREATE TABLE admin_manage_reader (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
     id_reader BIGINT NOT NULL REFERENCES reader(id),
@@ -214,13 +195,48 @@ CREATE TABLE admin_manage_reader (
     PRIMARY KEY (id_admin, id_reader, action_date)
 );
 
--- R22: admin_manage_tag
+-- R21: admin_manage_tag
 CREATE TABLE admin_manage_tag (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
     id_tag BIGINT NOT NULL REFERENCES tag(id),
     action_type ActionType NOT NULL,
     action_date DATE NOT NULL CHECK (action_date <= CURRENT_DATE),
     PRIMARY KEY (id_admin, id_tag, action_date)
+);
+
+-- R22: accepted_answer
+CREATE TABLE accepted_answer (
+    question_id BIGINT PRIMARY KEY REFERENCES question(id),
+    answer_id BIGINT UNIQUE REFERENCES answer(id),
+    CONSTRAINT fk_answer_question CHECK (
+        (SELECT id_question FROM answer WHERE id = answer_id) = question_id
+    )
+);
+
+-- R23: profile_view
+CREATE TABLE profile_view (
+    viewer_id BIGINT NOT NULL REFERENCES reader(id),
+    viewed_id BIGINT NOT NULL REFERENCES reader(id),
+    view_date DATE NOT NULL,
+    PRIMARY KEY (viewer_id, viewed_id, view_date)
+);
+
+-- R24: admin_create_moderator
+CREATE TABLE admin_create_moderator (
+    id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
+    id_moderator BIGINT NOT NULL REFERENCES moderator(id_reader),
+    creation_date DATE NOT NULL CHECK (creation_date <= CURRENT_DATE),
+    notes TEXT,
+    PRIMARY KEY (id_admin, id_moderator)
+);
+
+-- R25: admin_create_admin
+CREATE TABLE admin_create_admin (
+    id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
+    id_new_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
+    creation_date DATE NOT NULL CHECK (creation_date <= CURRENT_DATE),
+    notes TEXT,
+    PRIMARY KEY (id_admin, id_new_admin)
 );
 
 -- ==========================================================
