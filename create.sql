@@ -3,8 +3,9 @@
 -- ==========================================================
 
 DROP TABLE IF EXISTS 
-    accepted_answer
-    profile_view
+    content_owner, 
+    accepted_answer,
+    profile_view,
     admin_create_moderator,
     admin_create_admin,
     admin_manage_reader,
@@ -207,10 +208,7 @@ CREATE TABLE admin_manage_tag (
 -- R22: accepted_answer
 CREATE TABLE accepted_answer (
     question_id BIGINT PRIMARY KEY REFERENCES question(id),
-    answer_id BIGINT UNIQUE REFERENCES answer(id),
-    CONSTRAINT fk_answer_question CHECK (
-        (SELECT id_question FROM answer WHERE id = answer_id) = question_id
-    )
+    answer_id BIGINT UNIQUE REFERENCES answer(id)
 );
 
 -- R23: profile_view
@@ -246,103 +244,92 @@ CREATE TABLE admin_create_admin (
 --IDX01
 CREATE INDEX idx_answer_question ON answer(id_question);
 
---IDX02
-CREATE INDEX idx_comment_parent ON comment(id_parent_content);
+--IDX02-A
+CREATE INDEX idx_comment_parent_comment ON comment(parent_comment_id);
+
+--IDX02-B
+CREATE INDEX idx_comment_parent_answer ON comment(parent_answer_id);
 
 --IDX03
 CREATE INDEX idx_content_tag_tag ON content_tag(id_tag);
 
 --IDX04
 ALTER TABLE question
-	ADD COLUMN IF NOT EXISTS document_tsv tsvector;
+    ADD COLUMN IF NOT EXISTS document_tsv tsvector;
 
 CREATE OR REPLACE FUNCTION fn_update_question_tsv()
 RETURNS trigger AS $$
 DECLARE
-	v_content_body TEXT;
+    v_content_body TEXT;
 BEGIN
-	SELECT content_body INTO v_content_body
-	FROM content WHERE id = NEW.id;
+    SELECT content_body INTO v_content_body
+    FROM content
+    WHERE id = NEW.id;
 
-	NEW.document_tsv :=
-		setweight(to_tsvector('english', COALESCE(NEW.title, '')), 'A') ||
-		setweight(to_tsvector('english', COALESCE(v_content_body, '')), 'B');
+    NEW.document_tsv :=
+        setweight(to_tsvector('english', COALESCE(NEW.title, '')), 'A') ||
+        setweight(to_tsvector('english', COALESCE(v_content_body, '')), 'B');
 
-	RETURN NEW;
+    RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE INDEX IF NOT EXISTS idx_question_document_tsv ON question USING GIN(document_tsv);
+CREATE TRIGGER trg_update_question_tsv
+BEFORE INSERT OR UPDATE ON question
+FOR EACH ROW
+EXECUTE FUNCTION fn_update_question_tsv();
+
+CREATE OR REPLACE FUNCTION fn_refresh_question_tsv_from_content()
+RETURNS trigger AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM question WHERE id = NEW.id) THEN
+        UPDATE question
+        SET document_tsv =
+            setweight(to_tsvector('english', title), 'A') ||
+            setweight(to_tsvector('english', NEW.content_body), 'B')
+        WHERE id = NEW.id;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_refresh_question_tsv_from_content ON content;
+
+CREATE TRIGGER trg_refresh_question_tsv_from_content
+AFTER UPDATE OF content_body ON content
+FOR EACH ROW
+EXECUTE FUNCTION fn_refresh_question_tsv_from_content();
+
+CREATE INDEX IF NOT EXISTS idx_question_document_tsv
+    ON question USING GIN(document_tsv);
 
 -- ==========================================================
 -- TRIGGERS
 -- ==========================================================
 
--- TRIGGER01: Update vote counts and author score
-CREATE OR REPLACE FUNCTION fn_update_votes_and_score()
+-- TRIGGER02: Validate accepted answer
+CREATE OR REPLACE FUNCTION fn_check_accepted_answer()
 RETURNS TRIGGER AS
 $$
-DECLARE 
-    v_content_id INT;
-    v_author_id INT;
-    v_value_change INT;
 BEGIN
-    IF (TG_OP = 'INSERT') THEN 
-        v_content_id := NEW.id_content;
-        v_value_change := NEW.value;
-    ELSIF (TG_OP = 'DELETE') THEN
-        v_content_id := OLD.id_content;
-        v_value_change := -OLD.value;
-    ELSIF (TG_OP = 'UPDATE') THEN
-        v_content_id := NEW.id_content;
-        v_value_change := NEW.value - OLD.value;
+    IF NOT EXISTS (
+        SELECT 1
+        FROM answer
+        WHERE id = NEW.answer_id
+          AND id_question = NEW.question_id
+    ) THEN
+        RAISE EXCEPTION
+            'Accepted answer (ID: %) does not belong to question (ID: %)',
+            NEW.answer_id, NEW.question_id;
     END IF;
 
-    SELECT id_author INTO v_author_id FROM content WHERE id = v_content_id;
-
-    INSERT INTO content_owner (id_reader, owned_content_count, score)
-    VALUES (v_author_id, 0, v_value_change)
-    ON CONFLICT (id_reader)
-    DO UPDATE SET score = content_owner.score + v_value_change;
-
-    IF EXISTS (SELECT 1 FROM question WHERE id = v_content_id) THEN
-        UPDATE question SET vote_count = vote_count + v_value_change WHERE id = v_content_id;
-    ELSIF EXISTS (SELECT 1 FROM answer WHERE id = v_content_id) THEN
-        UPDATE answer SET vote_count = vote_count + v_value_change WHERE id = v_content_id;
-    END IF;
-
-    RETURN COALESCE(NEW, OLD);
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_update_votes_and_score
-AFTER INSERT OR UPDATE OR DELETE ON vote
-FOR EACH ROW
-EXECUTE FUNCTION fn_update_votes_and_score();
-
--- TRIGGER02: Validate accepted answer
-CREATE OR REPLACE FUNCTION fn_check_accepted_answer() 
-RETURNS TRIGGER AS 
-$$
-BEGIN
-    IF NEW.id_accepted_answer IS NOT NULL
-       AND (OLD.id_accepted_answer IS NULL OR OLD.id_accepted_answer <> NEW.id_accepted_answer) THEN
-        IF NOT EXISTS (
-            SELECT 1 FROM answer
-            WHERE id = NEW.id_accepted_answer
-              AND id_question = NEW.id
-        ) THEN
-            RAISE EXCEPTION
-                'Accepted answer (ID: %) does not belong to this question (ID: %)',
-                NEW.id_accepted_answer, NEW.id;
-        END IF;
-    END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_check_accepted_answer
-BEFORE UPDATE ON question
+BEFORE INSERT OR UPDATE ON accepted_answer
 FOR EACH ROW
 EXECUTE FUNCTION fn_check_accepted_answer();
 
@@ -351,28 +338,40 @@ CREATE OR REPLACE FUNCTION fn_notify_new_answer()
 RETURNS TRIGGER AS
 $$
 DECLARE
-    v_question_author_id INT;
-    v_answer_author_id INT;
+    v_question_author_id BIGINT;
+    v_answer_author_id BIGINT;
     v_follower RECORD;
+    v_notification_id BIGINT;
 BEGIN
-    SELECT id_author INTO v_question_author_id FROM content WHERE id = NEW.id_question;
-    SELECT id_author INTO v_answer_author_id FROM content WHERE id = NEW.id;
+    SELECT c.id_author INTO v_question_author_id
+    FROM question q
+    JOIN content c ON q.id = c.id
+    WHERE q.id = NEW.id_question;
+
+    SELECT id_author INTO v_answer_author_id
+    FROM content
+    WHERE id = NEW.id;
 
     IF v_question_author_id IS NOT NULL AND v_question_author_id <> v_answer_author_id THEN
-        INSERT INTO notification (date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_question_author_id);
-        INSERT INTO new_answer_notification (id, id_answer)
-        VALUES (currval('notification_id_seq'), NEW.id);
+        INSERT INTO notification(date, is_read, id_reader)
+        VALUES (CURRENT_DATE, FALSE, v_question_author_id)
+        RETURNING id INTO v_notification_id;
+
+        INSERT INTO new_answer_notification(id, id_answer)
+        VALUES (v_notification_id, NEW.id);
     END IF;
 
     FOR v_follower IN
         SELECT id_reader FROM reader_question_follow
-        WHERE id_question = NEW.id_question AND id_reader <> v_answer_author_id
+        WHERE id_question = NEW.id_question
+          AND id_reader <> v_answer_author_id
     LOOP
-        INSERT INTO notification (date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_follower.id_reader);
-        INSERT INTO new_answer_notification (id, id_answer)
-        VALUES (currval('notification_id_seq'), NEW.id);
+        INSERT INTO notification(date, is_read, id_reader)
+        VALUES (CURRENT_DATE, FALSE, v_follower.id_reader)
+        RETURNING id INTO v_notification_id;
+
+        INSERT INTO new_answer_notification(id, id_answer)
+        VALUES (v_notification_id, NEW.id);
     END LOOP;
 
     RETURN NEW;
@@ -389,15 +388,22 @@ CREATE OR REPLACE FUNCTION fn_notify_new_vote()
 RETURNS TRIGGER AS
 $$
 DECLARE
-    v_content_author_id INT;
+    v_content_author_id BIGINT;
+    v_notification_id BIGINT;
 BEGIN
-    SELECT id_author INTO v_content_author_id FROM content WHERE id = NEW.id_content;
-    IF v_content_author_id <> NEW.id_voter THEN
+    SELECT id_author INTO v_content_author_id
+    FROM content
+    WHERE id = NEW.id_content;
+
+    IF v_content_author_id IS NOT NULL AND v_content_author_id <> NEW.id_voter THEN
         INSERT INTO notification (date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_content_author_id);
+        VALUES (CURRENT_DATE, FALSE, v_content_author_id)
+        RETURNING id INTO v_notification_id;
+
         INSERT INTO new_vote_notification (id, id_vote)
-        VALUES (currval('notification_id_seq'), NEW.id);
+        VALUES (v_notification_id, NEW.id);
     END IF;
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -411,11 +417,14 @@ EXECUTE FUNCTION fn_notify_new_vote();
 CREATE OR REPLACE FUNCTION fn_notify_new_badge()
 RETURNS TRIGGER AS
 $$
+DECLARE
+    v_notification_id BIGINT;
 BEGIN
     INSERT INTO notification (date, is_read, id_reader)
-    VALUES (CURRENT_DATE, FALSE, NEW.id_reader);
+    VALUES (CURRENT_DATE, FALSE, NEW.id_reader)
+    RETURNING id INTO v_notification_id;
     INSERT INTO new_badge_notification (id, id_badge)
-    VALUES (currval('notification_id_seq'), NEW.id_badge);
+    VALUES (v_notification_id, NEW.id_badge);
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -424,31 +433,6 @@ CREATE TRIGGER trg_notify_new_badge
 AFTER INSERT ON reader_badge
 FOR EACH ROW
 EXECUTE FUNCTION fn_notify_new_badge();
-
--- TRIGGER06: Maintain content_owner.owned_content_count automatically
-CREATE OR REPLACE FUNCTION fn_update_owned_content_count()
-RETURNS TRIGGER AS
-$$
-BEGIN
-    IF (TG_OP = 'INSERT') THEN
-        INSERT INTO content_owner (id_reader, owned_content_count, score)
-        VALUES (NEW.id_author, 1, 0)
-        ON CONFLICT (id_reader)
-        DO UPDATE SET owned_content_count = content_owner.owned_content_count + 1;
-    ELSIF (TG_OP = 'DELETE') THEN
-        UPDATE content_owner
-        SET owned_content_count = owned_content_count - 1
-        WHERE id_reader = OLD.id_author;
-        DELETE FROM content_owner WHERE owned_content_count <= 0;
-    END IF;
-    RETURN COALESCE(NEW, OLD);
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_update_owned_content_count
-AFTER INSERT OR DELETE ON content
-FOR EACH ROW
-EXECUTE FUNCTION fn_update_owned_content_count();
 
 -- TRIGGER07: Remove moderator/admin roles when reader is deleted or banned
 CREATE OR REPLACE FUNCTION fn_cleanup_roles_on_reader_change()
@@ -509,28 +493,3 @@ CREATE TRIGGER trg_cleanup_tag_follows
 AFTER DELETE ON tag
 FOR EACH ROW
 EXECUTE FUNCTION fn_cleanup_follows();
-
--- TRIGGER10: Clean up follower references when questions or tags are deleted
-CREATE OR REPLACE FUNCTION fn_adjust_score_on_content_delete()
-RETURNS TRIGGER AS
-$$
-DECLARE
-    v_score_change INT := 0;
-BEGIN
-    SELECT COALESCE(vote_count, 0) INTO v_score_change FROM question WHERE id = OLD.id;
-    IF v_score_change IS NULL THEN
-        SELECT COALESCE(vote_count, 0) INTO v_score_change FROM answer WHERE id = OLD.id;
-    END IF;
-    IF v_score_change <> 0 THEN
-        UPDATE content_owner
-        SET score = score - v_score_change
-        WHERE id_reader = OLD.id_author;
-    END IF;
-    RETURN OLD;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_adjust_score_on_content_delete
-AFTER DELETE ON content
-FOR EACH ROW
-EXECUTE FUNCTION fn_adjust_score_on_content_delete();
