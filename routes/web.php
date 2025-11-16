@@ -9,8 +9,13 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
+use App\Http\Controllers\QuestionController;
+
 // Home
 Route::redirect('/', '/login');
+
+// Questions
+Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
 
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
