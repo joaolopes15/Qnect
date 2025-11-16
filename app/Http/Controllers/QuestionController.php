@@ -38,4 +38,16 @@ class QuestionController extends Controller
 
         return view('questions.index', compact('questions', 'limit', 'offset', 'sort', 'tag'));
     }
+
+    public function show($id)
+    {
+        $question = Question::with(['content.author', 'tags', 'answers'])->findOrFail($id);
+
+        $question->answers = $question->answers->sortByDesc(function($answer) {
+            return $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
+        });
+
+        return view('questions.show', compact('question'));
+    }
+
 }

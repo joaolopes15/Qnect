@@ -8,7 +8,6 @@
         @forelse($questions as $question)
             <div class="question-card border p-4 mb-4 rounded shadow">
                 <h2 class="text-xl font-bold">{{ $question->title }}</h2>
-                <p>{{ $question->content->content_body ?? '' }}</p>
                 <p class="text-sm text-gray-500">
                     Author: {{ $question->content->author->username ?? 'Unknown' }} | Votes: {{ $question->votes }}
                 </p>
