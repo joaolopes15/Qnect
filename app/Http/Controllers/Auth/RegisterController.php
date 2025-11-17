@@ -54,7 +54,7 @@ class RegisterController extends Controller
         $request->session()->regenerate();
 
         // Redirect to cards page with a success message.
-        return redirect()->route('cards.index')
+        return redirect()->route('successful.index')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }

@@ -1,13 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
-
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\SuccessfulController;
+use Illuminate\Support\Facades\Route;
 
 // Home
 Route::redirect('/', '/login');
@@ -18,6 +17,9 @@ Route::middleware('auth')->controller(CardController::class)->group(function () 
     Route::get('/cards/{card}', 'show')->name('cards.show');
 });
 
+Route::middleware('auth')->controller(SuccessfulController::class)->group(function () {
+    Route::get('/successful', 'index')->name('successful.index');
+});
 
 // API (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
@@ -30,7 +32,6 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
     Route::patch('/api/items/{item}', 'update');     // update item
     Route::delete('/api/items/{item}', 'destroy');   // delete item
 });
-
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {
