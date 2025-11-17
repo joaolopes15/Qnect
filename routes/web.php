@@ -8,6 +8,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\DashboardController;
 
 // Home
 Route::redirect('/', '/login');
@@ -45,4 +46,16 @@ Route::controller(LogoutController::class)->group(function () {
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
+});
+
+Route::middleware(['auth'])->group(function () {
+
+    // US401: Minhas Perguntas
+    Route::get('/my-questions', [DashboardController::class, 'myQuestions'])
+         ->name('dashboard.questions');
+
+    // US402: Minhas Respostas
+    Route::get('/my-answers', [DashboardController::class, 'myAnswers'])
+         ->name('dashboard.answers');
+
 });
