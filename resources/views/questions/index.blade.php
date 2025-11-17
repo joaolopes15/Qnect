@@ -1,34 +1,32 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <h1>Top Questions</h1>
+<h1 class="text-3xl font-bold mb-6">Top Questions</h1>
 
-    <div class="questions-list">
-        @forelse($questions as $question)
-            <div class="question-card border p-4 mb-4 rounded shadow">
-                <h2 class="text-xl font-bold">
-                    <a href="{{ route('questions.show', $question->id) }}" class="text-blue-600 hover:underline">
-                        {{ $question->title }}
-                    </a>
-                </h2>
-                <p class="text-sm text-gray-500">
-                    Author: {{ $question->content->author->username ?? 'Unknown' }} | Votes: {{ $question->votes }}
-                </p>
-                <div class="tags mt-2">
-                    @foreach($question->tags as $tag)
-                        <span class="bg-blue-200 px-2 py-1 rounded mr-1">{{ $tag->name }}</span>
-                    @endforeach
-                </div>
+<div class="space-y-4">
+    @forelse($questions as $question)
+        <div class="question-card bg-white border rounded shadow p-4 hover:shadow-lg transition">
+            <h2 class="text-xl font-semibold mb-2">
+                <a href="{{ route('questions.show', $question->id) }}" class="text-blue-600 hover:underline">
+                    {{ $question->title }}
+                </a>
+            </h2>
+            <p class="text-sm text-gray-500 mb-2">
+                Author: {{ $question->content->author->username ?? 'Unknown' }} | 
+                Votes: {{ $question->votes }}
+            </p>
+            <div class="tags flex flex-wrap gap-2">
+                @foreach($question->tags as $tag)
+                    <span class="bg-blue-200 text-blue-800 px-2 py-1 rounded text-sm">{{ $tag->name }}</span>
+                @endforeach
             </div>
-        @empty
-            <p>No questions found.</p>
-        @endforelse
-    </div>
+        </div>
+    @empty
+        <p class="text-gray-600">No questions found.</p>
+    @endforelse
+</div>
 
-    <div class="pagination mt-4">
-        {{ $questions->links() }}
-    </div>
-
+<div class="mt-6">
+    {{ $questions->links() }}
 </div>
 @endsection
