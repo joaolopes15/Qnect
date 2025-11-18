@@ -18,6 +18,13 @@ class User extends Authenticatable
     public $timestamps  = false;
 
     /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'reader';
+
+    /**
      * The attributes that are mass assignable.
      *
      * Only these fields may be filled using methods like create() or update().

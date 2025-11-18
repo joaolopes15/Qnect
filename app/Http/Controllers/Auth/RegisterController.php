@@ -3,14 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
-
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-
 use Illuminate\View\View;
-
-use App\Models\User;
 
 class RegisterController extends Controller
 {
@@ -37,16 +34,16 @@ class RegisterController extends Controller
     {
         // Validate registration input.
         $request->validate([
-            'name' => 'required|string|max:250',
-            'email' => 'required|email|max:250|unique:users',
-            'password' => 'required|min:8|confirmed'
+            'username' => 'required|string|max:250',
+            'email' => 'required|email|max:250|unique:reader',
+            'password' => 'required|min:8|confirmed',
         ]);
 
         // Create the new user.
         User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password)
+            'password' => Hash::make($request->password),
         ]);
 
         // Attempt login for the newly registered user.
@@ -57,7 +54,7 @@ class RegisterController extends Controller
         $request->session()->regenerate();
 
         // Redirect to cards page with a success message.
-        return redirect()->route('cards.index')
+        return redirect()->route('successful.index')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }
