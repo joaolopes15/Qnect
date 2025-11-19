@@ -16,8 +16,8 @@ Route::redirect('/', '/login');
 // Questions
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
 
-// Question
-Route::get('/questions/{id}', [App\Http\Controllers\QuestionController::class, 'show'])->name('questions.show');
+// Question details and answers
+Route::get('/questions/{id}/answers', [App\Http\Controllers\QuestionController::class, 'show'])->name('questions.answers');
 
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {

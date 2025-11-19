@@ -16,6 +16,37 @@
     </div>
 </div>
 
+{{-- Create Answer --}}
+@auth
+<div class="mt-8">
+    <h3 class="text-xl font-semibold mb-3">Your Answer</h3>
+
+    <form action="{{ route('questions.answers', $question->id) }}" method="POST" class="space-y-4">
+        @csrf
+
+        <textarea 
+            name="content_body" 
+            rows="5"
+            class="w-full border rounded p-3 focus:outline-none focus:ring"
+            placeholder="Write your answer here..."
+        ></textarea>
+
+        <button 
+            type="submit" 
+            class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+        >
+            Submit Answer
+        </button>
+    </form>
+</div>
+@endauth
+
+@guest
+    <p class="mt-6 text-gray-600">
+        <a href="{{ route('login') }}" class="text-blue-600 underline">Log in</a> to post an answer.
+    </p>
+@endguest
+
 {{-- Answers --}}
 <h2 class="text-2xl font-semibold mb-4">Answers</h2>
 <div class="space-y-4">

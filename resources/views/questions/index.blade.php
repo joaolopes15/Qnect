@@ -7,7 +7,7 @@
     @forelse($questions as $question)
         <div class="question-card bg-white border rounded shadow p-4 hover:shadow-lg transition">
             <h2 class="text-xl font-semibold mb-2">
-                <a href="{{ route('questions.show', $question->id) }}" class="text-blue-600 hover:underline">
+                <a href="{{ route('questions.answers', $question->id) }}" class="text-blue-600 hover:underline">
                     {{ $question->title }}
                 </a>
             </h2>
