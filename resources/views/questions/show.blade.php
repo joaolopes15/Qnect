@@ -21,7 +21,7 @@
 <div class="mt-8">
     <h3 class="text-xl font-semibold mb-3">Your Answer</h3>
 
-    <form action="{{ route('questions.show', $question->id) }}" method="POST" class="space-y-4">
+    <form action="{{ route('answers.store', $question->id) }}" method="POST" class="space-y-4">
         @csrf
 
         <textarea 

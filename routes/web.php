@@ -9,6 +9,7 @@ use App\Http\Controllers\SuccessfulController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\AnswerController;
 
 // Home
 Route::redirect('/', '/login');
@@ -18,6 +19,9 @@ Route::get('/questions', [QuestionController::class, 'index'])->name('questions.
 
 // Question details and answers
 Route::get('/questions/{id}', [App\Http\Controllers\QuestionController::class, 'show'])->name('questions.show');
+Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
+    ->name('answers.store')
+    ->middleware('auth');
 
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
