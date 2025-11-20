@@ -17,7 +17,7 @@
             required
             autofocus
             autocomplete="name"
-            class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
+            class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full transition-all transition-duration-200"
         >
         @error('username')
           <div class="bg-red-600 text-neutral-50 p-2 mt-2 rounded-lg text-center">
@@ -36,7 +36,7 @@
             required
             autocomplete="email"
             inputmode="email"
-              class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
+              class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full transition-all transition-duration-200"
         >
         @error('email')
           <div class="bg-red-600 text-neutral-50 p-2 mt-2 rounded-lg text-center">
@@ -53,7 +53,7 @@
             name="password"
             required
             autocomplete="new-password"
-              class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
+              class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full transition-all transition-duration-200"
         >
       </div>
   
@@ -65,7 +65,7 @@
             name="password_confirmation"
             required
             autocomplete="new-password"
-              class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
+              class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full transition-all transition-duration-200"
         >
 
         @error('password')
@@ -76,7 +76,7 @@
       </div>
   
       <div class="flex flex-col items-center gap-4 mt-4">
-        <button type="submit" class="bg-neutral-800 p-2 rounded-lg w-full hover:brightness-110 cursor-pointer">Register</button>
+        <button type="submit" class="bg-neutral-800 p-2 rounded-lg w-full hover:brightness-110 cursor-pointer transition-all transition-duration-200">Register</button>
         <div class="flex flex-row items-center justify-center gap-1 text-sm">
           <p>Already have an account?</p>
           <a href="{{ route('login') }}" class="cursor-pointer font-bold">Login</a>

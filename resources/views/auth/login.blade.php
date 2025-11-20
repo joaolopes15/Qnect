@@ -24,7 +24,7 @@
             autofocus
             inputmode="email"
             autocomplete="email"
-            class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
+            class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full transition-all transition-duration-200"
         >
     </div>
 
@@ -36,18 +36,18 @@
             type="password"
             required
             autocomplete="current-password"
-            class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
+            class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full transition-all transition-duration-200"
         >
     </div>
 
     <label class="flex items-center gap-1 relative">
-        <input type="checkbox" name="remember" value="1" @checked(old('remember')) class="peer w-4 h-4 appearance-none rounded-sm bg-neutral-800 focus:outline-none hover:brightness-110">
+        <input type="checkbox" name="remember" value="1" @checked(old('remember')) class="peer w-4 h-4 appearance-none rounded-sm bg-neutral-800 focus:outline-none hover:brightness-110 transition-all duration-200">
         <span class="hidden peer-checked:flex absolute left-0 top-1 w-4 h-4 items-center justify-center text-neutral-50 pointer-events-none">✓</span>
         Remember me
     </label>
 
     <div class="flex flex-col items-center gap-4 mt-4">
-        <button type="submit" class="bg-neutral-800 p-2 rounded-lg w-full hover:brightness-110 cursor-pointer">Login</button>
+        <button type="submit" class="bg-neutral-800 p-2 rounded-lg w-full hover:brightness-110 cursor-pointer transition-all transition-duration-200">Login</button>
         <div class="flex flex-row items-center justify-center gap-1 text-sm">
             <p>Don't have an account yet?</p>
             <a href="{{ route('register') }}" class="cursor-pointer font-bold">Register</a>
