@@ -30,11 +30,4 @@ class Content extends Model
     {
         return $this->belongsTo(Reader::class, 'id_last_editor');
     }
-
-    protected static function booted()
-    {
-        static::created(function ($content) {
-            \DB::statement("SELECT setval('content_id_seq', COALESCE((SELECT MAX(id) FROM content), 0) + 1)");
-        });
-    }
 }

@@ -4287,4 +4287,6 @@ INSERT INTO reader_tag_follow (id_reader, id_tag) VALUES
 
 -- SUMMARY: readers=501, questions=50, answers=161, comments=100, content=311, tags=10, votes=1425, reader_badges=141, question_follows=241
 
+SELECT setval('content_id_seq', (SELECT MAX(id) FROM content) + 1);
+
 COMMIT;
