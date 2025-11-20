@@ -20,7 +20,9 @@
             class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
         >
         @error('username')
-          <span id="username-error" class="error" role="alert">{{ $message }}</span>
+          <div class="bg-red-600 text-neutral-50 p-2 mt-2 rounded-lg text-center">
+            {{ $message }}
+        </div>
         @enderror
       </div>
   
@@ -37,7 +39,9 @@
               class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
         >
         @error('email')
-          <span id="email-error" class="error" role="alert">{{ $message }}</span>
+          <div class="bg-red-600 text-neutral-50 p-2 mt-2 rounded-lg text-center">
+            {{ $message }}
+        </div>
         @enderror
       </div>
   
@@ -51,9 +55,6 @@
             autocomplete="new-password"
               class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
         >
-        @error('password')
-          <span id="password-error" class="error" role="alert">{{ $message }}</span>
-        @enderror
       </div>
   
       <div class="flex flex-col gap-1">
@@ -66,13 +67,19 @@
             autocomplete="new-password"
               class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
         >
+
+        @error('password')
+          <div class="bg-red-600 text-neutral-50 p-2 mt-2 rounded-lg text-center">
+            {{ $message }}
+        </div>
+        @enderror
       </div>
   
       <div class="flex flex-col items-center gap-4 mt-4">
         <button type="submit" class="bg-neutral-800 p-2 rounded-lg w-full hover:brightness-110 cursor-pointer">Register</button>
         <div class="flex flex-row items-center justify-center gap-1 text-sm">
           <p>Already have an account?</p>
-          <a href="{{ route('login') }}" class="cursor-pointer">Login</a>
+          <a href="{{ route('login') }}" class="cursor-pointer font-bold">Login</a>
         </div>
       </div>
   </form>

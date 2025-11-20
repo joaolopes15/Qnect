@@ -7,6 +7,12 @@
 
     <h1 class="text-2xl font-bold mb-2 text-center">Welcome back!</h1>
 
+    @if (session('loginError'))
+        <div class="bg-red-600 text-neutral-50 p-2 rounded-lg text-center">
+            {{ session('loginError') }}
+        </div>
+    @endif
+
     <div class="flex flex-col gap-1">
         <label for="email">Email</label>
         <input
@@ -20,11 +26,6 @@
             autocomplete="email"
             class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
         >
-        @error('email')
-            <span id="email-error" class="error" role="alert">
-                {{ $message }}
-            </span>
-        @enderror
     </div>
 
     <div class="flex flex-col gap-1">
@@ -37,11 +38,6 @@
             autocomplete="current-password"
             class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
         >
-        @error('password')
-            <span id="password-error" class="error" role="alert">
-                {{ $message }}
-            </span>
-        @enderror
     </div>
 
     <label class="flex items-center gap-1 relative">
@@ -54,7 +50,7 @@
         <button type="submit" class="bg-neutral-800 p-2 rounded-lg w-full hover:brightness-110 cursor-pointer">Login</button>
         <div class="flex flex-row items-center justify-center gap-1 text-sm">
             <p>Don't have an account yet?</p>
-            <a href="{{ route('register') }}" class="cursor-pointer">Register</a>
+            <a href="{{ route('register') }}" class="cursor-pointer font-bold">Register</a>
         </div>
     </div>
 
