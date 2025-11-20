@@ -8,19 +8,19 @@
       <h1 class="text-2xl font-bold mb-2 text-center">Welcome!</h1>
   
       <div class="flex flex-col gap-1">
-        <label for="name">Username</label>
+        <label for="username">Username</label>
         <input
-            id="name"
+            id="username"
             type="text"
-            name="name"
-            value="{{ old('name') }}"
+            name="username"
+            value="{{ old('username') }}"
             required
             autofocus
             autocomplete="name"
             class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full"
         >
-        @error('name')
-          <span id="name-error" class="error" role="alert">{{ $message }}</span>
+        @error('username')
+          <span id="username-error" class="error" role="alert">{{ $message }}</span>
         @enderror
       </div>
   

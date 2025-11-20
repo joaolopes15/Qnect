@@ -41,9 +41,11 @@ class RegisterController extends Controller
 
         // Create the new user.
         User::create([
-            'name' => $request->name,
+            'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'registration_date' => now(),
+            'is_banned' => false,
         ]);
 
         // Attempt login for the newly registered user.

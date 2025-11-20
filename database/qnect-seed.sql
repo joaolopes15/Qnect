@@ -87,7 +87,8 @@ CREATE TABLE reader (
     profile_picture TEXT,
     registration_date DATE NOT NULL CHECK (registration_date <= CURRENT_DATE),
     is_banned BOOLEAN NOT NULL DEFAULT FALSE,
-    id_oauth BIGINT REFERENCES oauthapi(id)
+    id_oauth BIGINT REFERENCES oauthapi(id),
+    remember_token TEXT
 );
 
 -- R03: content
@@ -4286,5 +4287,7 @@ INSERT INTO reader_tag_follow (id_reader, id_tag) VALUES
 (499,4);
 
 -- SUMMARY: readers=501, questions=50, answers=161, comments=100, content=311, tags=10, votes=1425, reader_badges=141, question_follows=241
+
+ALTER SEQUENCE reader_id_seq RESTART WITH 502;
 
 COMMIT;
