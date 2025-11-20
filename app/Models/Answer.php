@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminateate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory; // <--- CORRIGIDO (estava Illuminateate)
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;

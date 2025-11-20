@@ -1,6 +1,6 @@
 <?php
 
-namespace App\HttpControllers;
+namespace App\Http\Controllers; // <--- CORREÇÃO AQUI (tinha falta da barra \)
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
