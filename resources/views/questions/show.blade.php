@@ -4,7 +4,7 @@
 {{-- Question --}}
 <div class="question-card bg-white border rounded shadow p-6 mb-6">
     <h1 class="text-3xl font-bold mb-3">{{ $question->title }}</h1>
-    <p class="mb-4 text-gray-700">{{ $question->content->content_body ?? '' }}</p>
+    <p class="mb-4 text-gray-700">{!! nl2br(e($question->content->content_body)) !!}</p>
     <p class="text-sm text-gray-500 mb-4">
         Author: {{ $question->content->author->username ?? 'Unknown' }} | 
         Votes: {{ $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1) }}
@@ -15,6 +15,37 @@
         @endforeach
     </div>
 </div>
+
+{{-- Edit Question --}}
+@auth
+@if(Auth::id() === $question->content->id_author)
+<div class="mt-4 border p-4 rounded bg-gray-50">
+    <h3 class="font-semibold mb-2">Edit Your Question</h3>
+
+    <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-2">
+        @csrf
+        @method('PATCH')
+
+        <input 
+            type="text"
+            name="title"
+            value="{{ old('title', $question->title) }}"
+            class="w-full border rounded p-2"
+        >
+
+        <textarea
+            name="content_body"
+            rows="4"
+            class="w-full border rounded p-2"
+        >{{ old('content_body', $question->content->content_body) }}</textarea>
+
+        <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">
+            Save Changes
+        </button>
+    </form>
+</div>
+@endif
+@endauth
 
 {{-- Create Answer --}}
 @auth
