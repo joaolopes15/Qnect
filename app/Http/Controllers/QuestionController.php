@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Content;
 use Illuminate\Http\Request;
 use App\Models\Question;
+use Illuminate\Support\Facades\Auth;
 
 class QuestionController extends Controller
 {
@@ -48,6 +50,32 @@ class QuestionController extends Controller
         });
 
         return view('questions.show', compact('question'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'title'        => 'required|string|max:255',
+            'content_body' => 'required|string',
+        ]);
+
+        $content = Content::create([
+            'content_body'     => $request->content_body,
+            'id_author'        => Auth::id(),
+            'creation_date'    => now()->toDateString(),
+            'last_edited_date' => now()->toDateString(),
+            'id_last_editor'   => Auth::id(),
+            'is_deleted'       => false,
+        ]);
+
+        Question::create([
+            'id'    => $content->id,   
+            'title' => $request->title,
+        ]);
+
+        return redirect()
+            ->route('questions.show', $content->id)
+            ->with('success', 'Your question has been posted!');
     }
 
 }

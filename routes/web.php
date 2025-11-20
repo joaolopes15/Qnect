@@ -17,6 +17,11 @@ Route::redirect('/', '/login');
 // Questions
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
 
+// Create a question
+Route::post('/questions', [QuestionController::class, 'store'])
+    ->name('questions.store')
+    ->middleware('auth');
+    
 // Question details and answers
 Route::get('/questions/{id}', [App\Http\Controllers\QuestionController::class, 'show'])->name('questions.show');
 Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])

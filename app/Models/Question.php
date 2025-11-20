@@ -10,6 +10,11 @@ class Question extends Model
     protected $primaryKey = 'id';
     public $timestamps = false;
 
+    protected $fillable = [
+        'id',
+        'title',
+    ];
+
     // Link to content table for body, last editor, creation date, etc.
     public function content()
     {

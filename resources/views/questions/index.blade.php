@@ -1,6 +1,45 @@
 @extends('layouts.app')
 
 @section('content')
+
+{{-- Create Question --}}
+@auth
+<div class="mt-8">
+    <h3 class="text-xl font-semibold mb-3">Your Question</h3>
+
+    <form action="{{ route('questions.store') }}" method="POST" class="space-y-4">
+        @csrf
+
+        <input 
+            type="text"
+            name="title"
+            class="w-full border rounded p-3 focus:outline-none focus:ring"
+            placeholder="Write your question's title here..."
+        >
+
+        <textarea 
+            name="content_body" 
+            rows="5"
+            class="w-full border rounded p-3 focus:outline-none focus:ring"
+            placeholder="Write your question's details here..."
+        ></textarea>
+
+        <button 
+            type="submit" 
+            class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+        >
+            Submit Question
+        </button>
+    </form>
+</div>
+@endauth
+
+@guest
+    <p class="mt-6 text-gray-600">
+        <a href="{{ route('login') }}" class="text-blue-600 underline">Log in</a> to post a question.
+    </p>
+@endguest
+
 <h1 class="text-3xl font-bold mb-6">Top Questions</h1>
 
 <div class="space-y-4">
