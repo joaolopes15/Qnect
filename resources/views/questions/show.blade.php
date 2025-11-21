@@ -110,15 +110,68 @@ document.addEventListener('DOMContentLoaded', () => {
 <h2 class="text-2xl font-semibold mb-4">Answers</h2>
 <div class="space-y-4">
     @forelse($question->answers->sortByDesc(fn($a) => $a->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1)) as $answer)
-        <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition">
-            <p class="text-gray-700 mb-2">{{ $answer->content->content_body ?? '' }}</p>
+        <div id="answer-{{ $answer->id }}">
+        <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
+            <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-2">{{ $answer->content->content_body ?? '' }}</p>
             <p class="text-xs text-gray-500">
                 Author: {{ $answer->content->author->username ?? 'Unknown' }} | 
                 Votes: {{ $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1) }}
             </p>
+
+            @auth
+            @if(Auth::id() === $answer->content->id_author)
+                <button id="edit-answer-btn-{{ $answer->id }}" class="absolute bottom-2 right-2 bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
+                    Edit
+                </button>
+            @endif
+            @endauth
         </div>
+
+        @auth
+        @if(Auth::id() === $answer->content->id_author)
+        <div id="edit-answer-form-{{ $answer->id }}" class="hidden border p-4 rounded bg-gray-50 mb-4">
+            <form action="{{ route('answers.update', $answer->id) }}" method="POST" class="space-y-2">
+                @csrf
+                @method('PATCH')
+
+                <textarea name="content_body" rows="3" class="w-full border rounded p-2">{{ $answer->content->content_body }}</textarea>
+
+                <div class="flex gap-2">
+                    <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Save</button>
+                    <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Cancel</button>
+                </div>
+            </form>
+        </div>
+        @endif
+        @endauth
+    </div>
+
     @empty
         <p class="text-gray-600">No answers yet.</p>
     @endforelse
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[id^="edit-answer-btn-"]').forEach(btn => {
+        const answerId = btn.id.replace('edit-answer-btn-', '');
+        const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
+        const form = document.getElementById('edit-answer-form-' + answerId);
+        const cancelBtn = form.querySelector('.cancel-btn');
+
+        btn.addEventListener('click', () => {
+            display.classList.add('hidden');
+            form.classList.remove('hidden');
+            btn.classList.add('hidden');
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            form.classList.add('hidden');
+            display.classList.remove('hidden');
+            btn.classList.remove('hidden');
+        });
+    });
+});
+</script>
+
 @endsection

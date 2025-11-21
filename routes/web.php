@@ -33,6 +33,8 @@ Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
     ->name('answers.store')
     ->middleware('auth');
 
+Route::patch('answers/{answer}', [AnswerController::class, 'update'])->name('answers.update');
+
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');

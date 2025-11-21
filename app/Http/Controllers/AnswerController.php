@@ -35,4 +35,23 @@ class AnswerController extends Controller
         return redirect()->route('questions.show', $question->id)
                          ->with('success', 'Your answer has been posted!');
     }
+
+    public function update(Request $request, Answer $answer)
+    {
+        $data = $request->validate([
+            'content_body' => 'required|string',
+        ]);
+
+        $answer->content->update([
+            'content_body' => $data['content_body'],
+        ]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'content_body' => nl2br(e($answer->content->content_body)),
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Answer updated successfully.');
+    }
 }
