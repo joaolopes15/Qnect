@@ -2,9 +2,9 @@
 
 @section('content')
 {{-- Question --}}
-<div class="question-card bg-white border rounded shadow p-6 mb-6">
-    <h1 class="text-3xl font-bold mb-3">{{ $question->title }}</h1>
-    <p class="mb-4 text-gray-700">{!! nl2br(e($question->content->content_body)) !!}</p>
+<div id="question-{{ $question->id }}" class="question-card bg-white border rounded shadow p-6 mb-6 relative">
+    <h1 id="display-title-{{ $question->id }}" class="text-3xl font-bold mb-3">{{ $question->title }}</h1>
+    <p id="display-body-{{ $question->id }}" class="mb-4 text-gray-700">{!! nl2br(e($question->content->content_body)) !!}</p>
     <p class="text-sm text-gray-500 mb-4">
         Author: {{ $question->content->author->username ?? 'Unknown' }} | 
         Votes: {{ $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1) }}
@@ -14,14 +14,18 @@
             <span class="bg-blue-200 text-blue-800 px-2 py-1 rounded text-sm">{{ $tag->name }}</span>
         @endforeach
     </div>
+
+    @auth
+    @if(Auth::id() === $question->content->id_author)
+        <button id="edit-btn-{{ $question->id }}" class="absolute bottom-4 right-4 bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
+            Edit
+        </button>
+    @endif
+    @endauth
 </div>
 
 {{-- Edit Question --}}
-@auth
-@if(Auth::id() === $question->content->id_author)
-<div class="mt-4 border p-4 rounded bg-gray-50">
-    <h3 class="font-semibold mb-2">Edit Your Question</h3>
-
+<div id="edit-form-{{ $question->id }}" class="hidden border p-4 rounded bg-gray-50 mb-6">
     <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-2">
         @csrf
         @method('PATCH')
@@ -39,13 +43,37 @@
             class="w-full border rounded p-2"
         >{{ old('content_body', $question->content->content_body) }}</textarea>
 
-        <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">
-            Save Changes
-        </button>
+        <div class="flex gap-2">
+            <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">
+                Save Changes
+            </button>
+            <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">
+                Cancel
+            </button>
+        </div>
     </form>
 </div>
-@endif
-@endauth
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const editBtn = document.getElementById('edit-btn-{{ $question->id }}');
+    const editForm = document.getElementById('edit-form-{{ $question->id }}');
+    const questionCard = document.getElementById('question-{{ $question->id }}');
+    const cancelBtn = editForm.querySelector('.cancel-btn');
+
+    if(editBtn) {
+        editBtn.addEventListener('click', () => {
+            questionCard.classList.add('hidden');
+            editForm.classList.remove('hidden');
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            editForm.classList.add('hidden');
+            questionCard.classList.remove('hidden');
+        });
+    }
+});
+</script>
 
 {{-- Create Answer --}}
 @auth
