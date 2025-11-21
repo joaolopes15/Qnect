@@ -16,10 +16,22 @@
     </div>
 
     @auth
-    @if(Auth::id() === $question->content->id_author)
-        <button id="edit-btn-{{ $question->id }}" class="absolute bottom-4 right-4 bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
-            Edit
-        </button>
+    @if(!$question->content->is_deleted && Auth::id() === $question->content->id_author)
+        <div class="absolute bottom-4 right-4 flex gap-2">
+            <button id="edit-btn-{{ $question->id }}" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
+                Edit
+            </button>
+
+            <form action="{{ route('questions.destroy', $question->id) }}" 
+                method="POST"
+                onsubmit="return confirm('Are you sure you want to delete this question? This cannot be undone.');">
+                @csrf
+                @method('DELETE')
+                <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">
+                    Delete
+                </button>
+            </form>
+        </div>
     @endif
     @endauth
 </div>

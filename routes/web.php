@@ -27,6 +27,10 @@ Route::patch('questions/{question}', [QuestionController::class, 'update'])
      ->name('questions.update')
      ->middleware('auth');
 
+// Delete
+Route::delete('/questions/{question}', [QuestionController::class, 'destroy'])
+     ->name('questions.destroy');
+
 // Question details and answers
 Route::get('/questions/{id}', [App\Http\Controllers\QuestionController::class, 'show'])->name('questions.show');
 Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])

@@ -101,4 +101,27 @@ class QuestionController extends Controller
             ->with('success', 'Question updated successfully!');
     }
 
+    public function destroy($id)
+    {
+        $question = Question::with('content')->findOrFail($id);
+
+        if (auth()->id() !== $question->content->id_author) {
+            abort(403, 'Unauthorized');
+        }
+
+        $question->content->update([
+            'is_deleted' => true,
+            'content_body' => '[deleted]',
+            'id_last_editor' => auth()->id(),
+            'last_edited_date' => now()->toDateString(),
+        ]);
+
+        $question->update([
+            'title' => '[deleted]',
+        ]);
+
+        return redirect()->route('questions.list')
+                        ->with('success', 'Question deleted.');
+    }
+
 }
