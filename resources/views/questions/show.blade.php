@@ -89,6 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 {{-- Create Answer --}}
 @auth
+@if(!$question->content->is_deleted)
 <div class="mt-8">
     <h3 class="text-xl font-semibold mb-3">Your Answer</h3>
 
@@ -110,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </button>
     </form>
 </div>
+@endif
 @endauth
 
 @guest
