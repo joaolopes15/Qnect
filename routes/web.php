@@ -2,24 +2,31 @@
 
 use Illuminate\Support\Facades\Route;
 
+
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\ProfileController; 
 
+
+use App\Http\Controllers\ProfileController; 
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\SuccessfulController;
-
 use App\Http\Controllers\DashboardController;
+
 
 
 Route::redirect('/', '/login');
 
+
+
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
+
+
 Route::get('/questions/{id}', [QuestionController::class, 'show'])->name('questions.show');
+
 
 Route::get('/users/{id}', [ProfileController::class, 'show'])->name('profile.show');
 
@@ -29,9 +36,30 @@ Route::post('/questions', [QuestionController::class, 'store'])
     ->name('questions.store')
     ->middleware('auth');
 
+
+Route::patch('questions/{question}', [QuestionController::class, 'update'])
+     ->name('questions.update')
+     ->middleware('auth');
+
+
+Route::delete('/questions/{question}', [QuestionController::class, 'destroy'])
+     ->name('questions.destroy')
+     ->middleware('auth');
+
+
+
 Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
     ->name('answers.store')
     ->middleware('auth');
+
+Route::patch('/answers/{answer}', [AnswerController::class, 'update'])
+    ->name('answers.update')
+    ->middleware('auth');
+
+Route::delete('/questions/{question}/answers/{answer}', [AnswerController::class, 'destroy'])
+    ->name('answers.destroy')
+    ->middleware('auth');
+
 
 
 Route::middleware('auth')->controller(CardController::class)->group(function () {
@@ -42,7 +70,6 @@ Route::middleware('auth')->controller(CardController::class)->group(function () 
 Route::middleware('auth')->controller(SuccessfulController::class)->group(function () {
     Route::get('/successful', 'index')->name('successful.index');
 });
-
 
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::post('/api/cards', 'store');              // create card

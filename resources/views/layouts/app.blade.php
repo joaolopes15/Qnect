@@ -29,7 +29,7 @@
             @auth
                 <div class="flex items-center space-x-4">
                     <span class="text-gray-700">{{ Auth::user()->name }}</span>
-                    <a href="{{ url('/logout') }}" class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition">
+                    <a href="{{ url('/logout') }}" class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition">
                         Logout
                     </a>
                 </div>
