@@ -1,25 +1,46 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <h1>As Minhas Perguntas</h1>
+<div class="max-w-4xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">My questions</h1>
     
-    @forelse ($questions as $question)
-        <div class="card" style="margin-bottom: 1rem;">
-            <div class="card-body">
-                <h5 class="card-title">{{ $question->title }}</h5>
-                <p class="card-text" style="margin-top: 10px;">{{ $question->content->content_body }}</p>
+    <div class="space-y-6">
+        @forelse ($questions as $question)
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-600 p-6">
                 
-                <span class="badge bg-primary">
-                    {{ $question->answers_count }} Respostas
-                </span>
-                <span class="badge bg-secondary" style="margin-left: 5px;">
-                    {{ $question->content->votes_count }} Votos
-                </span>
+                <h2 class="text-xl font-bold text-gray-900 mb-2">
+                    <a href="{{ route('questions.show', $question->id) }}" class="hover:underline hover:text-blue-600">
+                        {{ $question->title }}
+                    </a>
+                </h2>
+
+                <p class="text-gray-700 mb-4 text-base leading-relaxed">
+                    {{ $question->content->content_body }}
+                </p>
+                
+                <div class="flex items-center justify-between text-sm text-gray-500 border-t border-gray-100 pt-4 mt-4">
+                    <div class="flex items-center space-x-4">
+                        <span class="flex items-center">
+                            <span class="font-semibold text-gray-900 mr-1">{{ $question->answers_count }}</span> Answers
+                        </span>
+                        
+                        <span class="text-gray-300">|</span>
+
+                        <span class="flex items-center">
+                            <span class="font-semibold text-gray-900 mr-1">{{ $question->content->votes_count }}</span> Votes
+                        </span>
+                    </div>
+
+                    <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-1 px-3 rounded text-xs transition">
+                        Edit
+                    </button>
+                </div>
             </div>
-        </div>
-    @empty
-        <p>Ainda não fizeste nenhuma pergunta.</p>
-    @endforelse
+        @empty
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 text-center text-gray-500">
+                <p>You have not asked any questions yet.</p>
+            </div>
+        @endforelse
+    </div>
 </div>
 @endsection
