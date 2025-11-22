@@ -2,25 +2,53 @@
 
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\CardController;
-use App\Http\Controllers\ItemController;
 
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\RegisterController;
+
+
+use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\CardController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\SuccessfulController;
+
+
 use App\Http\Controllers\DashboardController;
 
-// Home
+
+
+
 Route::redirect('/', '/login');
 
-// Cards (authentication required)
+
+Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
+
+
+Route::post('/questions', [QuestionController::class, 'store'])
+    ->name('questions.store')
+    ->middleware('auth');
+
+
+Route::get('/questions/{id}', [QuestionController::class, 'show'])->name('questions.show');
+
+
+Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
+    ->name('answers.store')
+    ->middleware('auth');
+
+
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');
     Route::get('/cards/{card}', 'show')->name('cards.show');
 });
 
+Route::middleware('auth')->controller(SuccessfulController::class)->group(function () {
+    Route::get('/successful', 'index')->name('successful.index');
+});
 
-// API (authentication required)
+
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::post('/api/cards', 'store');              // create card
     Route::delete('/api/cards/{card}', 'destroy');   // delete card
@@ -33,7 +61,7 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
 });
 
 
-// Authentication
+
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');
@@ -48,13 +76,13 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
+
+
 Route::middleware(['auth'])->group(function () {
 
-    // US401: Minhas Perguntas
     Route::get('/my-questions', [DashboardController::class, 'myQuestions'])
          ->name('dashboard.questions');
 
-    // US402: Minhas Respostas
     Route::get('/my-answers', [DashboardController::class, 'myAnswers'])
          ->name('dashboard.answers');
 

@@ -7,22 +7,39 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Reader; 
 
 class Content extends Model
 {
     use HasFactory;
 
     protected $table = 'content';
-
+    protected $primaryKey = 'id';
     public $timestamps = false;
+    public $incrementing = true;
 
-    /**
-     * Get the author (reader) of the content.
-     */
-    public function author(): BelongsTo
+    protected $fillable = [
+        'content_body',
+        'id_author',
+        'creation_date',
+        'last_edited_date',
+        'id_last_editor',
+        'is_deleted'
+    ];
+
+
+    public function author()
     {
-        return $this->belongsTo(User::class, 'id_author');
+        // A main decidiu usar 'Reader' em vez de 'User'. Respeitamos isso.
+        return $this->belongsTo(Reader::class, 'id_author');
     }
+
+    public function lastEditor()
+    {
+        return $this->belongsTo(Reader::class, 'id_last_editor');
+    }
+
+    // --- AS TUAS RELAÇÕES (Adicionamos para o US401/US402 funcionar) ---
 
     /**
      * Get the question associated with this content (if any).

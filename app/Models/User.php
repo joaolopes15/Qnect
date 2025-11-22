@@ -3,21 +3,24 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
-// Import Eloquent relationship classes.
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    protected $table = 'reader';
+    // Desativar timestamps padrão (created_at, updated_at)
+    public $timestamps = false;
 
-    // Disable default created_at and updated_at timestamps for this model.
-    public $timestamps  = false;
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'reader';
 
     /**
      * The attributes that are mass assignable.
@@ -28,7 +31,9 @@ class User extends Authenticatable
         'username',
         'email',
         'password',
-        'profile_picture',
+        'profile_picture',   
+        'registration_date', 
+        'is_banned',        
     ];
 
     /**
@@ -50,7 +55,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            'registration_date' => 'datetime',
             // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
         ];
