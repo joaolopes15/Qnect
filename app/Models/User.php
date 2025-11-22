@@ -31,9 +31,9 @@ class User extends Authenticatable
         'username',
         'email',
         'password',
-        'profile_picture',   
-        'registration_date', 
-        'is_banned',        
+        'profile_picture',
+        'registration_date',
+        'is_banned',
     ];
 
     /**
@@ -67,5 +67,14 @@ class User extends Authenticatable
     public function content(): HasMany
     {
         return $this->hasMany(Content::class, 'id_author');
+    }
+
+    /**
+     * Use the `username` column for route model binding instead of the numeric id.
+     * This allows routes like `/users/{user}` where `{user}` is the username.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'username';
     }
 }

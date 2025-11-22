@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-    
+
     @if (session('status') === 'profile-updated')
         <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
             <span class="block sm:inline">Perfil atualizado com sucesso!</span>
@@ -11,7 +11,7 @@
 
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-600 p-6">
         <div class="flex items-center justify-between">
-            
+
             <div class="flex items-center">
                 <div class="h-20 w-20 rounded-full bg-gray-300 flex items-center justify-center text-2xl font-bold text-gray-600 overflow-hidden border border-gray-400">
                     @if($user->profile_picture)
@@ -28,7 +28,7 @@
                 </div>
             </div>
 
-            @if ($isOwner)
+            @if ($user->id == Auth::user()->id)
                 <a href="{{ route('profile.edit') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition">
                     Editar Perfil
                 </a>

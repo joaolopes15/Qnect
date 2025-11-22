@@ -8,7 +8,8 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 
 
-use App\Http\Controllers\ProfileController; 
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\CardController;
@@ -20,17 +21,32 @@ use App\Http\Controllers\DashboardController;
 
 Route::redirect('/', '/login');
 
+Route::controller(LoginController::class)->group(function () {
+    Route::get('/login', 'showLoginForm')->name('login');
+    Route::post('/login', 'authenticate');
+});
 
+Route::controller(LogoutController::class)->group(function () {
+    Route::get('/logout', 'logout')->name('logout');
+});
+
+Route::controller(RegisterController::class)->group(function () {
+    Route::get('/register', 'showRegistrationForm')->name('register');
+    Route::post('/register', 'register');
+});
+
+Route::get('/users', [UserController::class, 'index'])->name('users.index');
+Route::get('/users/{user}', [UserController::class, 'show'])->name('profile.show');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/users/me/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/users/me', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/users/me', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
 
-
 Route::get('/questions/{id}', [QuestionController::class, 'show'])->name('questions.show');
-
-
-Route::get('/users/{id}', [ProfileController::class, 'show'])->name('profile.show');
-
-
 
 Route::post('/questions', [QuestionController::class, 'store'])
     ->name('questions.store')
@@ -82,23 +98,6 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
     Route::delete('/api/items/{item}', 'destroy');   // delete item
 });
 
-
-
-Route::controller(LoginController::class)->group(function () {
-    Route::get('/login', 'showLoginForm')->name('login');
-    Route::post('/login', 'authenticate');
-});
-
-Route::controller(LogoutController::class)->group(function () {
-    Route::get('/logout', 'logout')->name('logout');
-});
-
-Route::controller(RegisterController::class)->group(function () {
-    Route::get('/register', 'showRegistrationForm')->name('register');
-    Route::post('/register', 'register');
-});
-
-
 Route::middleware(['auth'])->group(function () {
 
     Route::get('/my-questions', [DashboardController::class, 'myQuestions'])
@@ -106,8 +105,5 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/my-answers', [DashboardController::class, 'myAnswers'])
          ->name('dashboard.answers');
-
-    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
 
 });
