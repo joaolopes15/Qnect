@@ -78,4 +78,50 @@ class QuestionController extends Controller
             ->with('success', 'Your question has been posted!');
     }
 
+    public function update(Request $request, Question $question)
+    {
+        if ($question->content->id_author !== Auth::id()) {
+            abort(403, 'Unauthorized');
+        }
+
+        $request->validate([
+            'title'        => 'sometimes|required|string|max:255',
+            'content_body' => 'sometimes|required|string',
+        ]);
+
+        $question->update($request->only('title'));
+        
+        $question->content->update($request->only('content_body', 'last_edited_date', 'id_last_editor') + [
+            'last_edited_date' => now()->toDateString(),
+            'id_last_editor'   => Auth::id(),
+        ]);
+
+        return redirect()
+            ->route('questions.show', $question->id)
+            ->with('success', 'Question updated successfully!');
+    }
+
+    public function destroy($id)
+    {
+        $question = Question::with('content')->findOrFail($id);
+
+        if (auth()->id() !== $question->content->id_author) {
+            abort(403, 'Unauthorized');
+        }
+
+        $question->content->update([
+            'is_deleted' => true,
+            'content_body' => '[deleted]',
+            'id_last_editor' => auth()->id(),
+            'last_edited_date' => now()->toDateString(),
+        ]);
+
+        $question->update([
+            'title' => '[deleted]',
+        ]);
+
+        return redirect()->route('questions.list')
+                        ->with('success', 'Question deleted.');
+    }
+
 }

@@ -26,19 +26,36 @@ Route::redirect('/', '/login');
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
 
 
+// Create 
 Route::post('/questions', [QuestionController::class, 'store'])
     ->name('questions.store')
     ->middleware('auth');
 
-
 Route::get('/questions/{id}', [QuestionController::class, 'show'])->name('questions.show');
 
+// Edit
+Route::patch('questions/{question}', [QuestionController::class, 'update'])
+     ->name('questions.update')
+     ->middleware('auth');
 
+// Delete
+Route::delete('/questions/{question}', [QuestionController::class, 'destroy'])
+     ->name('questions.destroy');
+
+// Question details and answers
+Route::get('/questions/{id}', [App\Http\Controllers\QuestionController::class, 'show'])->name('questions.show');
 Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
     ->name('answers.store')
     ->middleware('auth');
 
+Route::patch('/answers/{answer}', [AnswerController::class, 'update'])->name('answers.update');
 
+Route::delete('/questions/{question}/answers/{answer}', [AnswerController::class, 'destroy'])
+    ->name('answers.destroy')
+    ->middleware('auth');
+
+
+// Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');
     Route::get('/cards/{card}', 'show')->name('cards.show');

@@ -15,7 +15,7 @@
                 </h2>
 
                 <p class="text-gray-700 mb-4 text-base leading-relaxed">
-                    {{ $question->content->content_body }}
+                    {!! nl2br(e($question->content->content_body)) !!}
                 </p>
                 
                 <div class="flex items-center justify-between text-sm text-gray-500 border-t border-gray-100 pt-4 mt-4">
