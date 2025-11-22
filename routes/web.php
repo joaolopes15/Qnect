@@ -1,34 +1,44 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+
+
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\CardController;
-use App\Http\Controllers\ItemController;
-use App\Http\Controllers\SuccessfulController;
-use Illuminate\Support\Facades\Route;
+
 
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\CardController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\SuccessfulController;
 
-// Home
+
+use App\Http\Controllers\DashboardController;
+
+
+
+
 Route::redirect('/', '/login');
 
-// Questions
+
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
 
-// Create a question
+
 Route::post('/questions', [QuestionController::class, 'store'])
     ->name('questions.store')
     ->middleware('auth');
-    
-// Question details and answers
-Route::get('/questions/{id}', [App\Http\Controllers\QuestionController::class, 'show'])->name('questions.show');
+
+
+Route::get('/questions/{id}', [QuestionController::class, 'show'])->name('questions.show');
+
+
 Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
     ->name('answers.store')
     ->middleware('auth');
 
-// Cards (authentication required)
+
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');
     Route::get('/cards/{card}', 'show')->name('cards.show');
@@ -38,7 +48,7 @@ Route::middleware('auth')->controller(SuccessfulController::class)->group(functi
     Route::get('/successful', 'index')->name('successful.index');
 });
 
-// API (authentication required)
+
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::post('/api/cards', 'store');              // create card
     Route::delete('/api/cards/{card}', 'destroy');   // delete card
@@ -50,7 +60,8 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
     Route::delete('/api/items/{item}', 'destroy');   // delete item
 });
 
-// Authentication
+
+
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');
@@ -63,4 +74,16 @@ Route::controller(LogoutController::class)->group(function () {
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
+});
+
+
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/my-questions', [DashboardController::class, 'myQuestions'])
+         ->name('dashboard.questions');
+
+    Route::get('/my-answers', [DashboardController::class, 'myAnswers'])
+         ->name('dashboard.answers');
+
 });

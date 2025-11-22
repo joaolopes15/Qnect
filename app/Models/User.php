@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-// Import Eloquent relationship classes.
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
@@ -13,7 +12,7 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    // Disable default created_at and updated_at timestamps for this model.
+    // Desativar timestamps padrão (created_at, updated_at)
     public $timestamps = false;
 
     /**
@@ -26,17 +25,15 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
-     * Only these fields may be filled using methods like create() or update().
-     * This protects against mass-assignment vulnerabilities.
-     *
      * @var list<string>
      */
     protected $fillable = [
         'username',
         'email',
         'password',
-        'registration_date',
-        'is_banned',
+        'profile_picture',   
+        'registration_date', 
+        'is_banned',        
     ];
 
     /**
@@ -65,13 +62,10 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the cards owned by this user.
-     *
-     * Defines a one-to-many relationship:
-     * a user can have multiple cards.
+     * Get all the content (questions, answers, comments) written by this user.
      */
-    public function cards(): HasMany
+    public function content(): HasMany
     {
-        return $this->hasMany(Card::class);
+        return $this->hasMany(Content::class, 'id_author');
     }
 }

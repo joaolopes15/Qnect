@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Reader;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Reader; 
 
 class Content extends Model
 {
+    use HasFactory;
+
     protected $table = 'content';
     protected $primaryKey = 'id';
     public $timestamps = false;
@@ -21,13 +27,41 @@ class Content extends Model
         'is_deleted'
     ];
 
+
     public function author()
     {
+        // A main decidiu usar 'Reader' em vez de 'User'. Respeitamos isso.
         return $this->belongsTo(Reader::class, 'id_author');
     }
 
     public function lastEditor()
     {
         return $this->belongsTo(Reader::class, 'id_last_editor');
+    }
+
+    // --- AS TUAS RELAÇÕES (Adicionamos para o US401/US402 funcionar) ---
+
+    /**
+     * Get the question associated with this content (if any).
+     */
+    public function question(): HasOne
+    {
+        return $this->hasOne(Question::class, 'id', 'id');
+    }
+
+    /**
+     * Get the answer associated with this content (if any).
+     */
+    public function answer(): HasOne
+    {
+        return $this->hasOne(Answer::class, 'id', 'id');
+    }
+
+    /**
+     * Get all the votes for this content.
+     */
+    public function votes(): HasMany
+    {
+        return $this->hasMany(Vote::class, 'id_content');
     }
 }
