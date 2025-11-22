@@ -2,11 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 
-
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
-
+use App\Http\Controllers\ProfileController; 
 
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
@@ -14,25 +13,21 @@ use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\SuccessfulController;
 
-
 use App\Http\Controllers\DashboardController;
-
-
 
 
 Route::redirect('/', '/login');
 
-
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
+Route::get('/questions/{id}', [QuestionController::class, 'show'])->name('questions.show');
+
+Route::get('/users/{id}', [ProfileController::class, 'show'])->name('profile.show');
+
 
 
 Route::post('/questions', [QuestionController::class, 'store'])
     ->name('questions.store')
     ->middleware('auth');
-
-
-Route::get('/questions/{id}', [QuestionController::class, 'show'])->name('questions.show');
-
 
 Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
     ->name('answers.store')
@@ -77,7 +72,6 @@ Route::controller(RegisterController::class)->group(function () {
 });
 
 
-
 Route::middleware(['auth'])->group(function () {
 
     Route::get('/my-questions', [DashboardController::class, 'myQuestions'])
@@ -85,5 +79,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/my-answers', [DashboardController::class, 'myAnswers'])
          ->name('dashboard.answers');
+
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
 
 });
