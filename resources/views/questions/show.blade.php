@@ -57,7 +57,7 @@
 
         <div class="flex gap-2">
             <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">
-                Save Changes
+                Save
             </button>
             <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">
                 Cancel
@@ -126,20 +126,29 @@ document.addEventListener('DOMContentLoaded', () => {
     @forelse($question->answers->sortByDesc(fn($a) => $a->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1)) as $answer)
         <div id="answer-{{ $answer->id }}">
         <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
-            <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-2">{{ $answer->content->content_body ?? '' }}</p>
-            <p class="text-xs text-gray-500">
-                Author: {{ $answer->content->author->username ?? 'Unknown' }} | 
-                Votes: {{ $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1) }}
-            </p>
+        <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-2">{{ $answer->content->content_body ?? '' }}</p>
+        <p class="text-xs text-gray-500">
+            Author: {{ $answer->content->author->username ?? 'Unknown' }} | 
+            Votes: {{ $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1) }}
+        </p>
 
-            @auth
-            @if(Auth::id() === $answer->content->id_author)
-                <button id="edit-answer-btn-{{ $answer->id }}" class="absolute bottom-2 right-2 bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
-                    Edit
-                </button>
-            @endif
-            @endauth
+        @auth
+        @if(!$answer->content->is_deleted && Auth::id() === $question->content->id_author)
+        <div class="absolute bottom-2 right-2 flex gap-2">
+            <button id="edit-answer-btn-{{ $answer->id }}" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
+                Edit
+            </button>
+
+            <form action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}" method="POST" 
+                onsubmit="return confirm('Are you sure you want to delete this answer?');" class="inline-block">
+                @csrf
+                @method('DELETE')
+                <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
+            </form>
         </div>
+        @endif
+        @endauth
+    </div>
 
         @auth
         @if(Auth::id() === $answer->content->id_author)

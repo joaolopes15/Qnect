@@ -37,7 +37,12 @@ Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
     ->name('answers.store')
     ->middleware('auth');
 
-Route::patch('answers/{answer}', [AnswerController::class, 'update'])->name('answers.update');
+Route::patch('/answers/{answer}', [AnswerController::class, 'update'])->name('answers.update');
+
+Route::delete('/questions/{question}/answers/{answer}', [AnswerController::class, 'destroy'])
+    ->name('answers.destroy')
+    ->middleware('auth');
+
 
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
