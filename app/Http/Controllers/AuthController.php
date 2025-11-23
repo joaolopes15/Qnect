@@ -46,7 +46,7 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'username' => 'required|string|max:250',
+            'username' => 'required|string|max:250|unique:reader',
             'email' => 'required|email|max:250|unique:reader',
             'password' => 'required|min:8|confirmed',
         ]);
