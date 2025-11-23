@@ -14,7 +14,7 @@ class SignInController extends Controller
      * If the user is already authenticated, redirect them
      * to the cards dashboard instead of showing the form.
      */
-    public function signInPage()
+    public function show()
     {
         if (Auth::check()) {
             return redirect()->route('successful.index');

@@ -22,12 +22,12 @@ use App\Http\Controllers\DashboardController;
 Route::redirect('/', '/questions');
 
 Route::controller(SignUpController::class)->group(function () {
-    Route::get('/signup', 'signUpPage')->name('sign-up-page');
+    Route::get('/signup', 'show')->name('sign-up-page');
     Route::post('/auth/signup', 'signUp')->name('sign-up');
 });
 
 Route::controller(SignInController::class)->group(function () {
-    Route::get('/signin', 'signInPage')->name('sign-in-page');
+    Route::get('/signin', 'show')->name('sign-in-page');
     Route::post('/auth/signin', 'signIn')->name('sign-in');
 });
 

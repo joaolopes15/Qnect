@@ -14,7 +14,7 @@ class SignUpController extends Controller
     /**
      * Show the user registration form.
      */
-    public function signUpPage(): View
+    public function show(): View
     {
         // Render the registration view.
         return view('auth.register');
