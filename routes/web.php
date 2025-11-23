@@ -29,53 +29,28 @@ Route::controller(UserController::class)->group(function () {
 });
 
 // Profile related endpoints
-Route::middleware('auth')->controller(ProfileController::class)->group(function () {
+Route::controller(ProfileController::class)->group(function () {
     Route::get('/profile', 'show')->name('profile.show');
     Route::get('/profile/edit', 'edit')->name('profile.edit');
     Route::patch('/profile', 'update')->name('profile.update');
     Route::put('/profile/password', 'updatePassword')->name('profile.update.password');
+})->middleware('auth');
+
+// Question related endpoints
+Route::controller(QuestionController::class)->group(function () {
+    Route::get('/questions', 'index')->name('questions.list');
+    Route::get('/questions/{id}', 'show')->name('questions.show'); 
 });
 
-Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
+Route::controller(QuestionController::class)->group(function () {
+    Route::post('/questions', 'store')->name('questions.store');
+    Route::patch('questions/{question}', 'update')->name('questions.update');
+    Route::delete('/questions/{question}', 'destroy')->name('questions.destroy');
+})->middleware('auth');
 
-Route::get('/questions/{id}', [QuestionController::class, 'show'])->name('questions.show');
-
-Route::post('/questions', [QuestionController::class, 'store'])
-    ->name('questions.store')
-    ->middleware('auth');
-
-Route::patch('questions/{question}', [QuestionController::class, 'update'])
-    ->name('questions.update')
-    ->middleware('auth');
-
-Route::delete('/questions/{question}', [QuestionController::class, 'destroy'])
-    ->name('questions.destroy')
-    ->middleware('auth');
-
-Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
-    ->name('answers.store')
-    ->middleware('auth');
-
-Route::patch('/answers/{answer}', [AnswerController::class, 'update'])
-    ->name('answers.update')
-    ->middleware('auth');
-
-Route::delete('/questions/{question}/answers/{answer}', [AnswerController::class, 'destroy'])
-    ->name('answers.destroy')
-    ->middleware('auth');
-
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::get('/cards', 'index')->name('cards.index');
-    Route::get('/cards/{card}', 'show')->name('cards.show');
-});
-
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::post('/api/cards', 'store');              // create card
-    Route::delete('/api/cards/{card}', 'destroy');   // delete card
-});
-
-Route::middleware('auth')->controller(ItemController::class)->group(function () {
-    Route::post('/api/cards/{card}/items', 'store'); // add item to card
-    Route::patch('/api/items/{item}', 'update');     // update item
-    Route::delete('/api/items/{item}', 'destroy');   // delete item
-});
+// Answer related endpoints
+Route::controller(AnswerController::class)->group(function () {
+    Route::post('/questions/{question}/answers', 'store')->name('answers.store');
+    Route::patch('/answers/{answer}', 'update')->name('answers.update');
+    Route::delete('/questions/{question}/answers/{answer}', 'destroy')->name('answers.destroy');
+})->middleware('auth');
