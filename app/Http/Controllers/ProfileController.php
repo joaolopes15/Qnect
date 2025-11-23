@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
 
 class ProfileController extends Controller
 {
     public function edit(): View
     {
         $user = Auth::user();
+
         return view('pages.profile-edit', ['user' => $user]);
     }
 
@@ -20,8 +22,8 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $validated = $request->validate([
-            'username' => 'required|string|max:255|unique:reader,username,' . $user->id,
-            'email' => 'required|email|max:255|unique:reader,email,' . $user->id,
+            'username' => 'required|string|max:255|unique:reader,username,'.$user->id,
+            'email' => 'required|email|max:255|unique:reader,email,'.$user->id,
         ]);
 
         $user->username = $validated['username'];
@@ -32,21 +34,23 @@ class ProfileController extends Controller
             ->with('status', 'profile-updated');
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function updatePassword(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string', function ($attribute, $value, $fail) use ($user) {
+                if (! Hash::check($value, $user->password)) {
+                    $fail('The current password is incorrect.');
+                }
+            }],
+            'new_password' => 'required|string|min:8|confirmed',
         ]);
 
-        $user = $request->user();
+        $user->password = Hash::make($validated['new_password']);
+        $user->save();
 
-        Auth::logout();
-
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect('/');
+        return redirect()->route('profile.show', $user)
+            ->with('status', 'password-updated');
     }
 }

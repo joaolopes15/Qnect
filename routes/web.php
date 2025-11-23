@@ -41,7 +41,7 @@ Route::get('/users/{user}', [UserController::class, 'show'])->name('profile.show
 Route::middleware('auth')->group(function () {
     Route::get('/users/me/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/users/me', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/users/me', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::put('/users/me/password', [ProfileController::class, 'updatePassword'])->name('profile.update.password');
 });
 
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');
