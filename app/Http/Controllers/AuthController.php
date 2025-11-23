@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -10,10 +11,10 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function loginForm(): View
+    public function loginForm(): RedirectResponse|View
     {
         if (Auth::check()) {
-            return redirect()->route('successful.index');
+            return redirect()->route('home');
         }
         return view('auth.login');
     }
@@ -27,7 +28,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended(route('successful.index'));
+            return redirect()->intended(route('home'));
         }
 
         return back()->with(
@@ -35,10 +36,10 @@ class AuthController extends Controller
         )->onlyInput('email');
     }
 
-    public function registerForm(): View
+    public function registerForm(): RedirectResponse|View
     {
         if (Auth::check()) {
-            return redirect()->route('successful.index');
+            return redirect()->route('home');
         }
         return view('auth.register');
     }
@@ -64,7 +65,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('successful.index')
+        return redirect()->route('home')
             ->withSuccess('You have successfully registered & logged in!');
     }
 

@@ -12,12 +12,11 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
-use App\Http\Controllers\SuccessfulController;
 use App\Http\Controllers\DashboardController;
 
 
 
-Route::redirect('/', '/questions');
+Route::redirect('/', '/questions')->name('home');
 
 // Auth related endpoints
 Route::controller(AuthController::class)->group(function () {
@@ -79,10 +78,6 @@ Route::delete('/questions/{question}/answers/{answer}', [AnswerController::class
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');
     Route::get('/cards/{card}', 'show')->name('cards.show');
-});
-
-Route::middleware('auth')->controller(SuccessfulController::class)->group(function () {
-    Route::get('/successful', 'index')->name('successful.index');
 });
 
 Route::middleware('auth')->controller(CardController::class)->group(function () {
