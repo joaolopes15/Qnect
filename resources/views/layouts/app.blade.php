@@ -30,10 +30,13 @@
 
             @auth
                 <div class="flex items-center space-x-4">
-                    <a href="{{ route('profile.show', Auth::user()->username) }}" class="text-gray-700">{{ Auth::user()->username }}</a>
-                    <a href="{{ route('sign-out') }}" class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition">
-                        Logout
-                    </a>
+                    <a href="{{ route('profile.show') }}" class="text-gray-700">{{ Auth::user()->username }}</a>
+                    <form action="{{ route('logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition">
+                            Logout
+                        </button>
+                    </form>
                 </div>
             @endauth
         </div>

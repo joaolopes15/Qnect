@@ -10,10 +10,15 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    public function show(): View
+    {
+        $user = Auth::user();
+        return view('pages.profile', ['user' => $user]);
+    }
+
     public function edit(): View
     {
         $user = Auth::user();
-
         return view('pages.profile-edit', ['user' => $user]);
     }
 
@@ -30,7 +35,7 @@ class ProfileController extends Controller
         $user->email = $validated['email'];
         $user->save();
 
-        return redirect()->route('profile.show', $user)
+        return redirect()->route('profile.show')
             ->with('status', 'profile-updated');
     }
 
@@ -50,7 +55,7 @@ class ProfileController extends Controller
         $user->password = Hash::make($validated['new_password']);
         $user->save();
 
-        return redirect()->route('profile.show', $user)
+        return redirect()->route('profile.show')
             ->with('status', 'password-updated');
     }
 }

@@ -29,7 +29,7 @@
                 </div>
 
                 <div class="flex items-center justify-end gap-4">
-                    <a href="{{ route('profile.show', $user->username) }}"
+                    <a href="{{ route('profile.show') }}"
                         class="text-gray-600 hover:text-gray-900 font-medium">Cancelar</a>
 
                     <button type="submit"
@@ -72,7 +72,7 @@
                 </div>
 
                 <div class="flex items-center justify-end gap-4">
-                    <a href="{{ route('profile.show', $user->username) }}"
+                    <a href="{{ route('profile.show') }}"
                         class="text-gray-600 hover:text-gray-900 font-medium">Cancel</a>
 
                     <button type="submit"

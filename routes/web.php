@@ -3,9 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 
-use App\Http\Controllers\Auth\SignInController;
-use App\Http\Controllers\Auth\SignOutController;
-use App\Http\Controllers\Auth\SignUpController;
+use App\Http\Controllers\AuthController;
 
 
 use App\Http\Controllers\ProfileController;
@@ -21,27 +19,27 @@ use App\Http\Controllers\DashboardController;
 
 Route::redirect('/', '/questions');
 
-Route::controller(SignUpController::class)->group(function () {
-    Route::get('/signup', 'show')->name('sign-up-page');
-    Route::post('/auth/signup', 'signUp')->name('sign-up');
+// Auth related endpoints
+Route::controller(AuthController::class)->group(function () {
+    Route::get('/login', 'loginForm')->name('login');
+    Route::post('/login', 'login');
+    Route::get('/register', 'registerForm')->name('register');
+    Route::post('/register', 'register');
+    Route::post('/logout', 'logout')->name('logout');
 });
 
-Route::controller(SignInController::class)->group(function () {
-    Route::get('/signin', 'show')->name('sign-in-page');
-    Route::post('/auth/signin', 'signIn')->name('sign-in');
+// User related endpoints
+Route::controller(UserController::class)->group(function () {
+    Route::get('/users', 'index')->name('users.index');
+    Route::get('/users/{user}', 'show')->name('users.show');
 });
 
-Route::controller(SignOutController::class)->group(function () {
-    Route::get('/auth/signout', 'signOut')->name('sign-out');
-});
-
-Route::get('/users', [UserController::class, 'index'])->name('users.index');
-Route::get('/users/{user}', [UserController::class, 'show'])->name('profile.show');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/users/me/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/users/me', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/users/me/password', [ProfileController::class, 'updatePassword'])->name('profile.update.password');
+// Profile related endpoints
+Route::middleware('auth')->controller(ProfileController::class)->group(function () {
+    Route::get('/profile', 'show')->name('profile.show');
+    Route::get('/profile/edit', 'edit')->name('profile.edit');
+    Route::patch('/profile', 'update')->name('profile.update');
+    Route::put('/profile/password', 'updatePassword')->name('profile.update.password');
 });
 
 Route::get('/questions', [QuestionController::class, 'index'])->name('questions.list');

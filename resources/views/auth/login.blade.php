@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="flex items-center justify-center min-h-screen mx-2">
-<form method="POST" action="{{ route('sign-in') }}" class="flex flex-col bg-neutral-950 text-neutral-50 p-6 gap-4 rounded-xl shadow-md max-w-xl w-full shrink-0 select-none">
+<form method="POST" action="{{ route('login') }}" class="flex flex-col bg-neutral-950 text-neutral-50 p-6 gap-4 rounded-xl shadow-md max-w-xl w-full shrink-0 select-none">
     @csrf
 
     <h1 class="text-2xl font-bold mb-2 text-center">Welcome back!</h1>
@@ -50,7 +50,7 @@
         <button type="submit" class="bg-neutral-800 p-2 rounded-lg w-full hover:brightness-110 cursor-pointer transition-all transition-duration-200">Login</button>
         <div class="flex flex-row items-center justify-center gap-1 text-sm">
             <p>Don't have an account yet?</p>
-            <a href="{{ route('sign-up-page') }}" class="cursor-pointer font-bold">Register</a>
+            <a href="{{ route('register') }}" class="cursor-pointer font-bold">Register</a>
         </div>
     </div>
 
