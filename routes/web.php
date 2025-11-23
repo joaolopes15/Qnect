@@ -3,9 +3,9 @@
 use Illuminate\Support\Facades\Route;
 
 
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\SignInController;
+use App\Http\Controllers\Auth\SignOutController;
+use App\Http\Controllers\Auth\SignUpController;
 
 
 use App\Http\Controllers\ProfileController;
@@ -19,20 +19,20 @@ use App\Http\Controllers\DashboardController;
 
 
 
-Route::redirect('/', '/login');
+Route::redirect('/', '/questions');
 
-Route::controller(LoginController::class)->group(function () {
-    Route::get('/login', 'showLoginForm')->name('login');
-    Route::post('/login', 'authenticate');
+Route::controller(SignUpController::class)->group(function () {
+    Route::get('/signup', 'signUpPage')->name('sign-up-page');
+    Route::post('/auth/signup', 'signUp')->name('sign-up');
 });
 
-Route::controller(LogoutController::class)->group(function () {
-    Route::get('/logout', 'logout')->name('logout');
+Route::controller(SignInController::class)->group(function () {
+    Route::get('/signin', 'signInPage')->name('sign-in-page');
+    Route::post('/auth/signin', 'signIn')->name('sign-in');
 });
 
-Route::controller(RegisterController::class)->group(function () {
-    Route::get('/register', 'showRegistrationForm')->name('register');
-    Route::post('/register', 'register');
+Route::controller(SignOutController::class)->group(function () {
+    Route::get('/auth/signout', 'signOut')->name('sign-out');
 });
 
 Route::get('/users', [UserController::class, 'index'])->name('users.index');

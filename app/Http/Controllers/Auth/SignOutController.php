@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class LogoutController extends Controller
+class SignOutController extends Controller
 {
     /**
      * Log the user out of the application.
@@ -18,7 +17,7 @@ class LogoutController extends Controller
      * - Regenerates the CSRF token to protect against CSRF attacks.
      * - Redirects the user back to the login page with a success message.
      */
-    public function logout(Request $request)
+    public function signOut(Request $request)
     {
         // Log out the authenticated user.
         Auth::logout();
@@ -30,7 +29,7 @@ class LogoutController extends Controller
         $request->session()->regenerateToken();
 
         // Redirect to login route with a success flash message.
-        return redirect()->route('login')
+        return redirect()->route('sign-in-page')
             ->withSuccess('You have logged out successfully!');
     }
 }

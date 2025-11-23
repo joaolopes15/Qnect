@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
-class RegisterController extends Controller
+class SignUpController extends Controller
 {
     /**
      * Show the user registration form.
      */
-    public function showRegistrationForm(): View
+    public function signUpPage(): View
     {
         // Render the registration view.
         return view('auth.register');
@@ -30,7 +30,7 @@ class RegisterController extends Controller
      * - Regenerates the session to prevent fixation attacks.
      * - Redirects the user to the cards page with a success message.
      */
-    public function register(Request $request)
+    public function signUp(Request $request)
     {
         // Validate registration input.
         $request->validate([

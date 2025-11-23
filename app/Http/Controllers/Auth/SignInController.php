@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class LoginController extends Controller
+class SignInController extends Controller
 {
     /**
      * Show the login form.
@@ -15,7 +14,7 @@ class LoginController extends Controller
      * If the user is already authenticated, redirect them
      * to the cards dashboard instead of showing the form.
      */
-    public function showLoginForm()
+    public function signInPage()
     {
         if (Auth::check()) {
             return redirect()->route('successful.index');
@@ -31,7 +30,7 @@ class LoginController extends Controller
      * credentials, and logs the user in if successful.
      * The session is regenerated to protect against session fixation.
      */
-    public function authenticate(Request $request): RedirectResponse
+    public function signIn(Request $request)
     {
         // Validate the request data.
         $credentials = $request->validate([

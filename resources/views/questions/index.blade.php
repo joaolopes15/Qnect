@@ -10,22 +10,22 @@
     <form action="{{ route('questions.store') }}" method="POST" class="space-y-4">
         @csrf
 
-        <input 
+        <input
             type="text"
             name="title"
             class="w-full border rounded p-3 focus:outline-none focus:ring"
             placeholder="Write your question's title here..."
         >
 
-        <textarea 
-            name="content_body" 
+        <textarea
+            name="content_body"
             rows="5"
             class="w-full border rounded p-3 focus:outline-none focus:ring"
             placeholder="Write your question's details here..."
         ></textarea>
 
-        <button 
-            type="submit" 
+        <button
+            type="submit"
             class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
         >
             Submit Question
@@ -36,7 +36,7 @@
 
 @guest
     <p class="mt-6 text-gray-600">
-        <a href="{{ route('login') }}" class="text-blue-600 underline">Log in</a> to post a question.
+        <a href="{{ route('sign-in-page') }}" class="text-blue-600 underline">Log in</a> to post a question.
     </p>
 @endguest
 
@@ -51,7 +51,7 @@
                 </a>
             </h2>
             <p class="text-sm text-gray-500 mb-2">
-                Author: {{ $question->content->author->username ?? 'Unknown' }} | 
+                Author: {{ $question->content->author->username ?? 'Unknown' }} |
                 Votes: {{ $question->votes }}
             </p>
             <div class="tags flex flex-wrap gap-2">
