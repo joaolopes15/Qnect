@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use App\Models\Question;
+use App\Models\Answer;
 
 class UserController extends Controller
 {
@@ -21,5 +23,28 @@ class UserController extends Controller
         }
 
         return view('pages.profile', compact('user'));
+    }
+
+    public function questions(?User $user): View
+    {
+        $questions = $user->questions()
+            ->with('content')
+            ->withCount('answers')
+            ->with(['content' => fn($q) => $q->withCount('votes')])
+            ->get();
+
+        return view('dashboard.questions', ['questions' => $questions, 'profileUser' => $user]);
+    }
+
+    public function answers(?User $user): View
+    {
+        $answers = $user->answers()
+            ->with('content')
+            ->with('question.content')
+            ->withCount('comments')
+            ->with(['content' => fn($q) => $q->withCount('votes')])
+            ->get();
+
+        return view('dashboard.answers', ['answers' => $answers, 'profileUser' => $user]);
     }
 }

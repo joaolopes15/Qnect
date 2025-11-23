@@ -36,7 +36,7 @@
 
 @guest
     <p class="mt-6 text-gray-600">
-        <a href="{{ route('sign-in-page') }}" class="text-blue-600 underline">Log in</a> to post a question.
+        <a href="{{ route('login') }}" class="text-blue-600 underline">Log in</a> to post a question.
     </p>
 @endguest
 

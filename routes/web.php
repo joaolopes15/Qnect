@@ -1,20 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-
-use App\Http\Controllers\AuthController;
-
-
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
-use App\Http\Controllers\DashboardController;
-
-
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/questions')->name('home');
 
@@ -31,6 +24,8 @@ Route::controller(AuthController::class)->group(function () {
 Route::controller(UserController::class)->group(function () {
     Route::get('/users', 'index')->name('users.index');
     Route::get('/users/{user}', 'show')->name('users.show');
+    Route::get('/users/{user}/questions', 'questions')->name('users.questions');
+    Route::get('/users/{user}/answers', 'answers')->name('users.answers');
 });
 
 // Profile related endpoints
@@ -49,17 +44,13 @@ Route::post('/questions', [QuestionController::class, 'store'])
     ->name('questions.store')
     ->middleware('auth');
 
-
 Route::patch('questions/{question}', [QuestionController::class, 'update'])
-     ->name('questions.update')
-     ->middleware('auth');
-
+    ->name('questions.update')
+    ->middleware('auth');
 
 Route::delete('/questions/{question}', [QuestionController::class, 'destroy'])
-     ->name('questions.destroy')
-     ->middleware('auth');
-
-
+    ->name('questions.destroy')
+    ->middleware('auth');
 
 Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
     ->name('answers.store')
@@ -72,8 +63,6 @@ Route::patch('/answers/{answer}', [AnswerController::class, 'update'])
 Route::delete('/questions/{question}/answers/{answer}', [AnswerController::class, 'destroy'])
     ->name('answers.destroy')
     ->middleware('auth');
-
-
 
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');
@@ -89,14 +78,4 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
     Route::post('/api/cards/{card}/items', 'store'); // add item to card
     Route::patch('/api/items/{item}', 'update');     // update item
     Route::delete('/api/items/{item}', 'destroy');   // delete item
-});
-
-Route::middleware(['auth'])->group(function () {
-
-    Route::get('/my-questions', [DashboardController::class, 'myQuestions'])
-         ->name('dashboard.questions');
-
-    Route::get('/my-answers', [DashboardController::class, 'myAnswers'])
-         ->name('dashboard.answers');
-
 });

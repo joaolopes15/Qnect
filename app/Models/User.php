@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Models\Question;
+use App\Models\Answer;
+use Illuminate\Database\Eloquent\Builder;
 
 class User extends Authenticatable
 {
@@ -68,7 +71,17 @@ class User extends Authenticatable
     {
         return $this->hasMany(Content::class, 'id_author');
     }
-    
+
+    public function questions(): HasMany|Builder
+    {
+        return Question::whereHas('content', fn($q) => $q->where('id_author', $this->id));
+    }
+
+    public function answers(): HasMany|Builder
+    {
+        return Answer::whereHas('content', fn($q) => $q->where('id_author', $this->id));
+    }
+
     public function getRouteKeyName(): string
     {
         return 'username';
