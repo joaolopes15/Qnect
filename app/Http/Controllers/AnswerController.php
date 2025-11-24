@@ -36,26 +36,33 @@ class AnswerController extends Controller
                          ->with('success', 'Your answer has been posted!');
     }
 
-    public function update(Request $request, Answer $answer)
-    {
-        $this->authorize('update', $answer);
+    public function update(Request $request, $id)
+{
+    $answer = \App\Models\Answer::with('content')->findOrFail($id);
+    
+    $this->authorize('update', $answer);
 
-        $data = $request->validate([
-            'content_body' => 'required|string',
+    $request->validate([
+        'content_body' => 'required|string',
+    ]);
+
+    $answer->content->update([
+        'content_body' => $request->content_body,
+        'last_edited_date' => now()->toDateString(),
+        'id_last_editor' => \Illuminate\Support\Facades\Auth::id(),
+    ]);
+
+    if ($request->wantsJson()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Answer successfully updated!', 
+            'body' => $answer->content->content_body,
+            'id' => $answer->id
         ]);
-
-        $answer->content->update([
-            'content_body' => $data['content_body'],
-        ]);
-
-        if ($request->wantsJson()) {
-            return response()->json([
-                'content_body' => nl2br(e($answer->content->content_body)),
-            ]);
-        }
-
-        return redirect()->back()->with('success', 'Answer updated successfully.');
     }
+
+    return redirect()->back()->with('success', 'Answer successfully updated!');
+}
 
     public function destroy($questionId, $answerId)
     {

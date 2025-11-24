@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Illuminate\Http\JsonResponse; 
 
 class ProfileController extends Controller
 {
@@ -22,7 +23,7 @@ class ProfileController extends Controller
         return view('pages.profile-edit', ['user' => $user]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request) 
     {
         $user = Auth::user();
 
@@ -35,11 +36,18 @@ class ProfileController extends Controller
         $user->email = $validated['email'];
         $user->save();
 
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Profile successfully updated!',
+            ]);
+        }
+
         return redirect()->route('profile.show')
             ->with('status', 'profile-updated');
     }
 
-    public function updatePassword(Request $request): RedirectResponse
+    public function updatePassword(Request $request) 
     {
         $user = Auth::user();
 
@@ -54,6 +62,13 @@ class ProfileController extends Controller
 
         $user->password = Hash::make($validated['new_password']);
         $user->save();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Password changed successfully!',
+            ]);
+        }
 
         return redirect()->route('profile.show')
             ->with('status', 'password-updated');

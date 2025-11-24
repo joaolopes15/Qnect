@@ -79,25 +79,34 @@ class QuestionController extends Controller
     }
 
     public function update(Request $request, Question $question)
-    {
-        $this->authorize('update', $question);
+{
+    $this->authorize('update', $question);
 
-        $request->validate([
-            'title'        => 'sometimes|required|string|max:255',
-            'content_body' => 'sometimes|required|string',
+    $request->validate([
+        'title'        => 'sometimes|required|string|max:255',
+        'content_body' => 'sometimes|required|string',
+    ]);
+
+    $question->update($request->only('title'));
+    $question->content->update($request->only('content_body', 'last_edited_date', 'id_last_editor') + [
+        'last_edited_date' => now()->toDateString(),
+        'id_last_editor'   => Auth::id(),
+    ]);
+
+    if ($request->wantsJson()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Question successfully updated!',
+            'title' => $question->title,
+            'body' => $question->content->content_body,
         ]);
-
-        $question->update($request->only('title'));
-        
-        $question->content->update($request->only('content_body', 'last_edited_date', 'id_last_editor') + [
-            'last_edited_date' => now()->toDateString(),
-            'id_last_editor'   => Auth::id(),
-        ]);
-
-        return redirect()
-            ->route('questions.show', $question->id)
-            ->with('success', 'Question updated successfully!');
     }
+
+    // Fallback to old method (in case the above one fails)
+    return redirect()
+        ->route('questions.show', $question->id)
+        ->with('success', 'Question successfully updated!');
+}
 
     public function destroy($id)
     {
