@@ -80,9 +80,7 @@ class QuestionController extends Controller
 
     public function update(Request $request, Question $question)
     {
-        if ($question->content->id_author !== Auth::id()) {
-            abort(403, 'Unauthorized');
-        }
+        $this->authorize('update', $question);
 
         $request->validate([
             'title'        => 'sometimes|required|string|max:255',
@@ -104,6 +102,8 @@ class QuestionController extends Controller
     public function destroy($id)
     {
         $question = Question::with('content')->findOrFail($id);
+
+        $this->authorize('delete', $question);
 
         if (auth()->id() !== $question->content->id_author) {
             abort(403, 'Unauthorized');

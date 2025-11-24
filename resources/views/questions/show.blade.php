@@ -16,23 +16,25 @@
     </div>
 
     @auth
-    @if(!$question->content->is_deleted && Auth::id() === $question->content->id_author)
+    @can('update', $question)
         <div class="absolute bottom-4 right-4 flex gap-2">
             <button id="edit-btn-{{ $question->id }}" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
                 Edit
             </button>
+    @endcan
 
-            <form action="{{ route('questions.destroy', $question->id) }}" 
-                method="POST"
-                onsubmit="return confirm('Are you sure you want to delete this question? This cannot be undone.');">
-                @csrf
-                @method('DELETE')
-                <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">
-                    Delete
-                </button>
-            </form>
-        </div>
-    @endif
+    @can('delete', $question)
+        <form action="{{ route('questions.destroy', $question->id) }}" 
+            method="POST"
+            onsubmit="return confirm('Are you sure you want to delete this question? This cannot be undone.');">
+            @csrf
+            @method('DELETE')
+            <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">
+                Delete
+            </button>
+        </form>
+    </div>
+    @endcan
     @endauth
 </div>
 
@@ -133,12 +135,14 @@ document.addEventListener('DOMContentLoaded', () => {
         </p>
 
         @auth
-        @if(!$answer->content->is_deleted && Auth::id() === $answer->content->id_author)
+        @can('update', $answer)
         <div class="absolute bottom-2 right-2 flex gap-2">
             <button id="edit-answer-btn-{{ $answer->id }}" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
                 Edit
             </button>
+        @endcan
 
+        @can('delete', $answer)
             <form action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}" method="POST" 
                 onsubmit="return confirm('Are you sure you want to delete this answer?');" class="inline-block">
                 @csrf
@@ -146,12 +150,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
             </form>
         </div>
-        @endif
+        @endcan
         @endauth
     </div>
 
         @auth
-        @if(Auth::id() === $answer->content->id_author)
         <div id="edit-answer-form-{{ $answer->id }}" class="hidden border p-4 rounded bg-gray-50 mb-4">
             <form action="{{ route('answers.update', $answer->id) }}" method="POST" class="space-y-2">
                 @csrf
@@ -165,7 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </form>
         </div>
-        @endif
         @endauth
     </div>
 

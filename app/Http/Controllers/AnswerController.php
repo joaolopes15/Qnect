@@ -38,6 +38,8 @@ class AnswerController extends Controller
 
     public function update(Request $request, Answer $answer)
     {
+        $this->authorize('update', $answer);
+
         $data = $request->validate([
             'content_body' => 'required|string',
         ]);
@@ -59,6 +61,8 @@ class AnswerController extends Controller
     {
         $answer = Answer::findOrFail($answerId);
 
+        $this->authorize('delete', $answer);
+        
         if (auth()->id() !== $answer->content->id_author) {
             abort(403);
         }
