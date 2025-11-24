@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,6 +19,7 @@
     <!-- Tailwind -->
     @vite('resources/css/app.css')
 </head>
+
 <body class="bg-gray-50 font-sans text-gray-800">
 
     <header class="bg-white shadow">
@@ -28,10 +30,13 @@
 
             @auth
                 <div class="flex items-center space-x-4">
-                    <span class="text-gray-700">{{ Auth::user()->name }}</span>
-                    <a href="{{ url('/logout') }}" class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition">
-                        Logout
-                    </a>
+                    <a href="{{ route('profile.show') }}" class="text-gray-700">{{ Auth::user()->username }}</a>
+                    <form action="{{ route('logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition">
+                            Logout
+                        </button>
+                    </form>
                 </div>
             @endauth
         </div>
@@ -42,4 +47,5 @@
     </main>
 
 </body>
+
 </html>

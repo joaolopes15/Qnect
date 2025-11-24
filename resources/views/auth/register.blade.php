@@ -6,7 +6,7 @@
       @csrf
 
       <h1 class="text-2xl font-bold mb-2 text-center">Welcome!</h1>
-  
+
       <div class="flex flex-col gap-1">
         <label for="username">Username</label>
         <input
@@ -25,7 +25,7 @@
         </div>
         @enderror
       </div>
-  
+
       <div class="flex flex-col gap-1">
         <label for="email">Email Address</label>
         <input
@@ -44,7 +44,7 @@
         </div>
         @enderror
       </div>
-  
+
       <div class="flex flex-col gap-1">
         <label for="password">Password</label>
         <input
@@ -56,7 +56,7 @@
               class="bg-neutral-800 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 hover:brightness-110 w-full transition-all transition-duration-200"
         >
       </div>
-  
+
       <div class="flex flex-col gap-1">
         <label for="password-confirm">Confirm Password</label>
         <input
@@ -74,7 +74,7 @@
         </div>
         @enderror
       </div>
-  
+
       <div class="flex flex-col items-center gap-4 mt-4">
         <button type="submit" class="bg-neutral-800 p-2 rounded-lg w-full hover:brightness-110 cursor-pointer transition-all transition-duration-200">Register</button>
         <div class="flex flex-row items-center justify-center gap-1 text-sm">

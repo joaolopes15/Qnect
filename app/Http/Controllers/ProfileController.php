@@ -2,28 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
 
 class ProfileController extends Controller
 {
-
-    public function show(string $id): View
+    public function show(): View
     {
-        $user = User::findOrFail($id);
-
-
-        $isOwner = Auth::check() && Auth::id() == $user->id;
-
-        return view('pages.profile', [
-            'user' => $user,
-            'isOwner' => $isOwner
-        ]);
+        $user = Auth::user();
+        return view('pages.profile', ['user' => $user]);
     }
-
 
     public function edit(): View
     {
@@ -31,23 +22,40 @@ class ProfileController extends Controller
         return view('pages.profile-edit', ['user' => $user]);
     }
 
-
     public function update(Request $request): RedirectResponse
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
 
         $validated = $request->validate([
-            'username' => 'required|string|max:255|unique:reader,username,' . $user->id,
-            'email' => 'required|email|max:255|unique:reader,email,' . $user->id,
-            // Adicionar validação de imagem futura(?)
+            'username' => 'required|string|max:255|unique:reader,username,'.$user->id,
+            'email' => 'required|email|max:255|unique:reader,email,'.$user->id,
         ]);
 
         $user->username = $validated['username'];
         $user->email = $validated['email'];
         $user->save();
 
-        return redirect()->route('profile.show', $user->id)
+        return redirect()->route('profile.show')
             ->with('status', 'profile-updated');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string', function ($attribute, $value, $fail) use ($user) {
+                if (! Hash::check($value, $user->password)) {
+                    $fail('The current password is incorrect.');
+                }
+            }],
+            'new_password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $user->password = Hash::make($validated['new_password']);
+        $user->save();
+
+        return redirect()->route('profile.show')
+            ->with('status', 'password-updated');
     }
 }
