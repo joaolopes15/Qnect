@@ -1,6 +1,39 @@
 @extends('layouts.app')
 
 @section('content')
+
+{{-- Flash Success Message --}}
+@if (session('success'))
+    <div class="mb-6 rounded-md bg-green-50 p-4 border border-green-200">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm font-medium text-green-800">
+                    {{ session('success') }}
+                </p>
+            </div>
+        </div>
+    </div>
+@endif
+
+{{-- AJAX message for updating questions (hidden by default) --}}
+<div id="js-success-message" class="hidden mb-6 rounded-md bg-green-50 p-4 border border-green-200">
+    <div class="flex">
+        <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+        </div>
+        <div class="ml-3">
+            <p id="js-success-text" class="text-sm font-medium text-green-800"></p>
+        </div>
+    </div>
+</div>
+
 {{-- Question --}}
 <div id="question-{{ $question->id }}" class="question-card bg-white border rounded shadow p-6 mb-6 relative">
     <h1 id="display-title-{{ $question->id }}" class="text-3xl font-bold mb-3">{{ $question->title }}</h1>
@@ -67,27 +100,6 @@
         </div>
     </form>
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const editBtn = document.getElementById('edit-btn-{{ $question->id }}');
-    const editForm = document.getElementById('edit-form-{{ $question->id }}');
-    const questionCard = document.getElementById('question-{{ $question->id }}');
-    const cancelBtn = editForm.querySelector('.cancel-btn');
-
-    if(editBtn) {
-        editBtn.addEventListener('click', () => {
-            questionCard.classList.add('hidden');
-            editForm.classList.remove('hidden');
-        });
-
-        cancelBtn.addEventListener('click', () => {
-            editForm.classList.add('hidden');
-            questionCard.classList.remove('hidden');
-        });
-    }
-});
-</script>
 
 {{-- Create Answer --}}
 @auth
@@ -178,24 +190,103 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    
+
+    const qEditBtn = document.getElementById('edit-btn-{{ $question->id }}');
+    const qEditFormContainer = document.getElementById('edit-form-{{ $question->id }}');
+    const qCard = document.getElementById('question-{{ $question->id }}');
+    
+
+    if(qEditBtn && qEditFormContainer) {
+        const qCancelBtn = qEditFormContainer.querySelector('.cancel-btn');
+        const qForm = qEditFormContainer.querySelector('form');
+        const displayTitle = document.getElementById('display-title-{{ $question->id }}');
+        const displayBody = document.getElementById('display-body-{{ $question->id }}');
+
+
+        qEditBtn.addEventListener('click', () => {
+            qCard.classList.add('hidden');
+            qEditFormContainer.classList.remove('hidden');
+        });
+
+
+        qCancelBtn.addEventListener('click', () => {
+            qEditFormContainer.classList.add('hidden');
+            qCard.classList.remove('hidden');
+        });
+
+
+        if(qForm) {
+            qForm.addEventListener('submit', async function(e) {
+                e.preventDefault(); 
+
+                const formData = new FormData(this);
+                const url = this.action;
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        },
+                        body: formData
+                    });
+
+                    if (!response.ok) throw new Error('Error contacting server');
+
+                    const data = await response.json();
+
+                    if (data.success) {
+
+                    displayTitle.textContent = data.title;
+                    displayBody.textContent = data.body; 
+
+                    qEditFormContainer.classList.add('hidden');
+                    qCard.classList.remove('hidden');
+
+                    const successBox = document.getElementById('js-success-message');
+                    const successText = document.getElementById('js-success-text');
+
+                    const sessionBox = document.getElementById('session-success-message');
+                    if(sessionBox) sessionBox.style.display = 'none';
+
+                    successText.textContent = data.message;
+                    successBox.classList.remove('hidden');
+
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error when saving.');
+                }
+            });
+        }
+    }
+
+
     document.querySelectorAll('[id^="edit-answer-btn-"]').forEach(btn => {
         const answerId = btn.id.replace('edit-answer-btn-', '');
         const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
         const form = document.getElementById('edit-answer-form-' + answerId);
-        const cancelBtn = form.querySelector('.cancel-btn');
+        
+        if(form && display) {
+            const cancelBtn = form.querySelector('.cancel-btn');
 
-        btn.addEventListener('click', () => {
-            display.classList.add('hidden');
-            form.classList.remove('hidden');
-            btn.classList.add('hidden');
-        });
+            btn.addEventListener('click', () => {
+                display.classList.add('hidden');
+                form.classList.remove('hidden');
+                btn.classList.add('hidden');
+            });
 
-        cancelBtn.addEventListener('click', () => {
-            form.classList.add('hidden');
-            display.classList.remove('hidden');
-            btn.classList.remove('hidden');
-        });
+            cancelBtn.addEventListener('click', () => {
+                form.classList.add('hidden');
+                display.classList.remove('hidden');
+                btn.classList.remove('hidden');
+            });
+        }
     });
+
 });
 </script>
 
