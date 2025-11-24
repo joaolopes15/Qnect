@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="mt-8">
     <h3 class="text-xl font-semibold mb-3">Your Answer</h3>
 
-    <form action="{{ route('answers.store', $question->id) }}" method="POST" class="space-y-4">
+    <form id="answer-form" action="{{ route('answers.store', $question->id) }}" method="POST" class="space-y-4">
         @csrf
 
         <textarea 
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 {{-- Answers --}}
 <h2 class="text-2xl font-semibold mb-4">Answers</h2>
-<div class="space-y-4">
+<div id="answers-container" class="space-y-4">
     @forelse($question->answers->sortByDesc(fn($a) => $a->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1)) as $answer)
         <div id="answer-{{ $answer->id }}">
         <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
@@ -178,23 +178,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[id^="edit-answer-btn-"]').forEach(btn => {
-        const answerId = btn.id.replace('edit-answer-btn-', '');
-        const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
-        const form = document.getElementById('edit-answer-form-' + answerId);
-        const cancelBtn = form.querySelector('.cancel-btn');
+    const container = document.getElementById('answers-container');
+    const form = document.getElementById('answer-form');
 
-        btn.addEventListener('click', () => {
+    // Event delegation for edit/cancel buttons
+    container.addEventListener('click', (e) => {
+        // Edit button
+        if (e.target && e.target.id.startsWith('edit-answer-btn-')) {
+            const answerId = e.target.id.replace('edit-answer-btn-', '');
+            const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
+            const formDiv = document.getElementById('edit-answer-form-' + answerId);
+
             display.classList.add('hidden');
-            form.classList.remove('hidden');
-            btn.classList.add('hidden');
+            formDiv.classList.remove('hidden');
+            e.target.classList.add('hidden');
+        }
+
+        // Cancel button
+        if (e.target && e.target.classList.contains('cancel-btn')) {
+            const formDiv = e.target.closest('div[id^="edit-answer-form-"]');
+            const answerId = formDiv.id.replace('edit-answer-form-', '');
+            const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
+            const editBtn = document.getElementById('edit-answer-btn-' + answerId);
+
+            formDiv.classList.add('hidden');
+            display.classList.remove('hidden');
+            editBtn.classList.remove('hidden');
+        }
+    });
+
+    // AJAX answer submission
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+
+        const res = await fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value,
+                'Accept': 'application/json'
+            },
+            body: data
         });
 
-        cancelBtn.addEventListener('click', () => {
-            form.classList.add('hidden');
-            display.classList.remove('hidden');
-            btn.classList.remove('hidden');
-        });
+        const json = await res.json();
+        container.insertAdjacentHTML('afterbegin', json.answer_html);
+        form.reset();
     });
 });
 </script>
