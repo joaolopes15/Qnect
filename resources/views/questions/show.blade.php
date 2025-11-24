@@ -196,70 +196,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const qEditFormContainer = document.getElementById('edit-form-{{ $question->id }}');
     const qCard = document.getElementById('question-{{ $question->id }}');
     
-
     if(qEditBtn && qEditFormContainer) {
         const qCancelBtn = qEditFormContainer.querySelector('.cancel-btn');
         const qForm = qEditFormContainer.querySelector('form');
         const displayTitle = document.getElementById('display-title-{{ $question->id }}');
         const displayBody = document.getElementById('display-body-{{ $question->id }}');
 
-
         qEditBtn.addEventListener('click', () => {
             qCard.classList.add('hidden');
             qEditFormContainer.classList.remove('hidden');
         });
-
 
         qCancelBtn.addEventListener('click', () => {
             qEditFormContainer.classList.add('hidden');
             qCard.classList.remove('hidden');
         });
 
-
         if(qForm) {
             qForm.addEventListener('submit', async function(e) {
-                e.preventDefault(); 
-
-                const formData = new FormData(this);
-                const url = this.action;
-
-                try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        },
-                        body: formData
-                    });
-
-                    if (!response.ok) throw new Error('Error contacting server');
-
-                    const data = await response.json();
-
-                    if (data.success) {
-
-                    displayTitle.textContent = data.title;
-                    displayBody.textContent = data.body; 
-
-                    qEditFormContainer.classList.add('hidden');
-                    qCard.classList.remove('hidden');
-
-                    const successBox = document.getElementById('js-success-message');
-                    const successText = document.getElementById('js-success-text');
-
-                    const sessionBox = document.getElementById('session-success-message');
-                    if(sessionBox) sessionBox.style.display = 'none';
-
-                    successText.textContent = data.message;
-                    successBox.classList.remove('hidden');
-
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-                } catch (error) {
-                    console.error('Error:', error);
-                    alert('Error when saving.');
-                }
+                e.preventDefault();
+                handleAjaxSubmit(this, qEditFormContainer, qCard, displayBody, displayTitle);
             });
         }
     }
@@ -268,24 +224,81 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[id^="edit-answer-btn-"]').forEach(btn => {
         const answerId = btn.id.replace('edit-answer-btn-', '');
         const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
-        const form = document.getElementById('edit-answer-form-' + answerId);
+        const formContainer = document.getElementById('edit-answer-form-' + answerId);
         
-        if(form && display) {
-            const cancelBtn = form.querySelector('.cancel-btn');
+        if(formContainer && display) {
+            const cancelBtn = formContainer.querySelector('.cancel-btn');
+            const form = formContainer.querySelector('form');
 
             btn.addEventListener('click', () => {
                 display.classList.add('hidden');
-                form.classList.remove('hidden');
+                formContainer.classList.remove('hidden');
                 btn.classList.add('hidden');
             });
 
             cancelBtn.addEventListener('click', () => {
-                form.classList.add('hidden');
+                formContainer.classList.add('hidden');
                 display.classList.remove('hidden');
                 btn.classList.remove('hidden');
             });
+
+            if(form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    handleAjaxSubmit(this, formContainer, display, display, null, btn);
+                });
+            }
         }
     });
+
+    // Generic AJAX function (for future use, maybe)
+    async function handleAjaxSubmit(form, containerToHide, elementToShow, bodyTextElement, titleElement = null, triggerBtn = null) {
+        const formData = new FormData(form);
+        const url = form.action;
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: formData
+            });
+
+            if (!response.ok) throw new Error('Network error');
+            const data = await response.json();
+
+            if (data.success) {
+
+                if(titleElement) titleElement.textContent = data.title;
+                bodyTextElement.textContent = data.body;
+
+                containerToHide.classList.add('hidden');
+
+                if(elementToShow.classList.contains('hidden')) {
+                    elementToShow.classList.remove('hidden'); 
+                }
+                
+
+                if(triggerBtn) triggerBtn.classList.remove('hidden');
+
+                showSuccessMessage(data.message);
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Error updating content.');
+        }
+    }
+
+    function showSuccessMessage(message) {
+        const successBox = document.getElementById('js-success-message');
+        const successText = document.getElementById('js-success-text');
+        const sessionBox = document.getElementById('session-success-message');
+        
+        if(sessionBox) sessionBox.style.display = 'none';
+        
+        successText.textContent = message;
+        successBox.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
 });
 </script>

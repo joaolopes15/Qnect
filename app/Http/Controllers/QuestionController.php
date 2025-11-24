@@ -105,7 +105,7 @@ class QuestionController extends Controller
     // Fallback to old method (in case the above one fails)
     return redirect()
         ->route('questions.show', $question->id)
-        ->with('success', 'Question updated successfully!');
+        ->with('success', 'Question successfully updated!');
 }
 
     public function destroy($id)
