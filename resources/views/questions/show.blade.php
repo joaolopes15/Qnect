@@ -107,7 +107,7 @@
 <div class="mt-8">
     <h3 class="text-xl font-semibold mb-3">Your Answer</h3>
 
-    <form action="{{ route('answers.store', $question->id) }}" method="POST" class="space-y-4">
+    <form id="answer-form" action="{{ route('answers.store', $question->id) }}" method="POST" class="space-y-4">
         @csrf
 
         <textarea 
@@ -136,7 +136,7 @@
 
 {{-- Answers --}}
 <h2 class="text-2xl font-semibold mb-4">Answers</h2>
-<div class="space-y-4">
+<div id="answers-container" class="space-y-4">
     @forelse($question->answers->sortByDesc(fn($a) => $a->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1)) as $answer)
         <div id="answer-{{ $answer->id }}">
         <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
@@ -190,12 +190,10 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    
-
     const qEditBtn = document.getElementById('edit-btn-{{ $question->id }}');
     const qEditFormContainer = document.getElementById('edit-form-{{ $question->id }}');
     const qCard = document.getElementById('question-{{ $question->id }}');
-    
+
     if(qEditBtn && qEditFormContainer) {
         const qCancelBtn = qEditFormContainer.querySelector('.cancel-btn');
         const qForm = qEditFormContainer.querySelector('form');
@@ -213,77 +211,90 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if(qForm) {
-            qForm.addEventListener('submit', async function(e) {
+            qForm.addEventListener('submit', function(e) {
                 e.preventDefault();
                 handleAjaxSubmit(this, qEditFormContainer, qCard, displayBody, displayTitle);
             });
         }
     }
 
+    const container = document.getElementById('answers-container');
+    container.addEventListener('click', (e) => {
+        if(e.target && e.target.id.startsWith('edit-answer-btn-')) {
+            const answerId = e.target.id.replace('edit-answer-btn-', '');
+            const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
+            const formDiv = document.getElementById('edit-answer-form-' + answerId);
 
-    document.querySelectorAll('[id^="edit-answer-btn-"]').forEach(btn => {
-        const answerId = btn.id.replace('edit-answer-btn-', '');
-        const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
-        const formContainer = document.getElementById('edit-answer-form-' + answerId);
-        
-        if(formContainer && display) {
-            const cancelBtn = formContainer.querySelector('.cancel-btn');
-            const form = formContainer.querySelector('form');
+            display.classList.add('hidden');
+            formDiv.classList.remove('hidden');
+            e.target.classList.add('hidden');
+        }
 
-            btn.addEventListener('click', () => {
-                display.classList.add('hidden');
-                formContainer.classList.remove('hidden');
-                btn.classList.add('hidden');
-            });
+        if(e.target && e.target.classList.contains('cancel-btn')) {
+            const formDiv = e.target.closest('div[id^="edit-answer-form-"]');
+            if(!formDiv) return;
 
-            cancelBtn.addEventListener('click', () => {
-                formContainer.classList.add('hidden');
-                display.classList.remove('hidden');
-                btn.classList.remove('hidden');
-            });
+            const answerId = formDiv.id.replace('edit-answer-form-', '');
+            const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
+            const editBtn = document.getElementById('edit-answer-btn-' + answerId);
 
-            if(form) {
-                form.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    handleAjaxSubmit(this, formContainer, display, display, null, btn);
-                });
-            }
+            formDiv.classList.add('hidden');
+            display.classList.remove('hidden');
+            if(editBtn) editBtn.classList.remove('hidden');
+        }
+
+        if(e.target && e.target.tagName === 'BUTTON' && e.target.type === 'submit' && e.target.closest('div[id^="edit-answer-form-"]')) {
+            const form = e.target.closest('form');
+            e.preventDefault();
+            const formDiv = form.closest('div[id^="edit-answer-form-"]');
+            const answerId = formDiv.id.replace('edit-answer-form-', '');
+            const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
+            handleAjaxSubmit(form, formDiv, display, display, null, document.getElementById('edit-answer-btn-' + answerId));
         }
     });
 
-    // Generic AJAX function (for future use, maybe)
+    const answerForm = document.getElementById('answer-form');
+    if(answerForm) {
+        answerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = new FormData(answerForm);
+
+            const res = await fetch(answerForm.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': answerForm.querySelector('[name="_token"]').value,
+                    'Accept': 'application/json'
+                },
+                body: data
+            });
+
+            const json = await res.json();
+            container.insertAdjacentHTML('afterbegin', json.answer_html);
+            answerForm.reset();
+        });
+    }
+
     async function handleAjaxSubmit(form, containerToHide, elementToShow, bodyTextElement, titleElement = null, triggerBtn = null) {
         const formData = new FormData(form);
-        const url = form.action;
-
         try {
-            const response = await fetch(url, {
+            const response = await fetch(form.action, {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
                 body: formData
             });
-
-            if (!response.ok) throw new Error('Network error');
+            if(!response.ok) throw new Error('Network error');
             const data = await response.json();
 
-            if (data.success) {
-
+            if(data.success) {
                 if(titleElement) titleElement.textContent = data.title;
                 bodyTextElement.textContent = data.body;
-
                 containerToHide.classList.add('hidden');
-
-                if(elementToShow.classList.contains('hidden')) {
-                    elementToShow.classList.remove('hidden'); 
-                }
-                
-
+                if(elementToShow.classList.contains('hidden')) elementToShow.classList.remove('hidden');
                 if(triggerBtn) triggerBtn.classList.remove('hidden');
-
                 showSuccessMessage(data.message);
             }
-        } catch (error) {
-            console.error(error);
+        } catch (err) {
+            console.error(err);
             alert('Error updating content.');
         }
     }
@@ -291,15 +302,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function showSuccessMessage(message) {
         const successBox = document.getElementById('js-success-message');
         const successText = document.getElementById('js-success-text');
-        const sessionBox = document.getElementById('session-success-message');
-        
-        if(sessionBox) sessionBox.style.display = 'none';
-        
+
         successText.textContent = message;
         successBox.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
 });
 </script>
 

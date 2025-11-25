@@ -27,42 +27,73 @@ class AnswerController extends Controller
 
         $content->refresh();
 
-        Answer::create([
+        $answer = Answer::create([
             'id'          => $content->id,
             'id_question' => $question->id,
         ]);
 
+        if ($request->wantsJson()) {
+        $editBtn = auth()->user()->can('update', $answer) ? 
+            '<button id="edit-answer-btn-' . $answer->id . '" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">Edit</button>' : '';
+
+        $deleteForm = auth()->user()->can('delete', $answer) ?
+            '<form action="' . route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) . '" method="POST" onsubmit="return confirm(\'Are you sure?\');" class="inline-block">
+                ' . csrf_field() . method_field('DELETE') . '
+                <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
+            </form>' : '';
+
+        $html = '
+        <div id="answer-' . $answer->id . '">
+            <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
+                <p id="display-answer-' . $answer->id . '" class="text-gray-700 mb-2">' . nl2br(e($answer->content->content_body)) . '</p>
+                <p class="text-xs text-gray-500">Author: ' . auth()->user()->username . ' | Votes: 0</p>
+                <div class="absolute bottom-2 right-2 flex gap-2">' . $editBtn . $deleteForm . '</div>
+            </div>
+            <div id="edit-answer-form-' . $answer->id . '" class="hidden border p-4 rounded bg-gray-50 mb-4">
+                <form action="' . route('answers.update', $answer->id) . '" method="POST" class="space-y-2">
+                    ' . csrf_field() . method_field('PATCH') . '
+                    <textarea name="content_body" rows="3" class="w-full border rounded p-2">' . e($answer->content->content_body) . '</textarea>
+                    <div class="flex gap-2">
+                        <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Save</button>
+                        <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>';
+        
+        return response()->json(['answer_html' => $html]);
+    }
+
+
         return redirect()->route('questions.show', $question->id)
-                         ->with('success', 'Your answer has been posted!');
-    }
+                        ->with('success', 'Your answer has been posted!');
+        }
 
-    public function update(Request $request, $id)
-{
-    $answer = \App\Models\Answer::with('content')->findOrFail($id);
-    
-    $this->authorize('update', $answer);
+    public function update(Request $request, Answer $answer)
+    {
+        $this->authorize('update', $answer);
 
-    $request->validate([
-        'content_body' => 'required|string',
-    ]);
-
-    $answer->content->update([
-        'content_body' => $request->content_body,
-        'last_edited_date' => now()->toDateString(),
-        'id_last_editor' => \Illuminate\Support\Facades\Auth::id(),
-    ]);
-
-    if ($request->wantsJson()) {
-        return response()->json([
-            'success' => true,
-            'message' => 'Answer successfully updated!', 
-            'body' => $answer->content->content_body,
-            'id' => $answer->id
+        $request->validate([
+            'content_body' => 'required|string',
         ]);
-    }
 
-    return redirect()->back()->with('success', 'Answer successfully updated!');
-}
+        $answer->content->update([
+            'content_body' => $request->content_body,
+            'last_edited_date' => now()->toDateString(),
+            'id_last_editor' => \Illuminate\Support\Facades\Auth::id(),
+        ]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Answer successfully updated!', 
+                'body' => $answer->content->content_body,
+                'id' => $answer->id
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Answer successfully updated!');
+    }
 
     public function destroy($questionId, $answerId)
     {
