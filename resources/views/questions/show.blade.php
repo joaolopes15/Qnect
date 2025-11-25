@@ -220,9 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const container = document.getElementById('answers-container');
     
-    // *** NEW/MODIFIED LISTENER FOR EDITING AND CANCELING ANSWERS (click event) ***
     container.addEventListener('click', (e) => {
-        // ... (Existing Edit Button Click Logic)
         if(e.target && e.target.id.startsWith('edit-answer-btn-')) {
             const answerId = e.target.id.replace('edit-answer-btn-', '');
             const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
@@ -233,7 +231,6 @@ document.addEventListener('DOMContentLoaded', () => {
             e.target.classList.add('hidden');
         }
 
-        // ... (Existing Cancel Button Click Logic)
         if(e.target && e.target.classList.contains('cancel-btn')) {
             const formDiv = e.target.closest('div[id^="edit-answer-form-"]');
             if(!formDiv) return;
@@ -273,16 +270,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await response.json();
 
                 if (data.success) {
-                    const answerCard = document.getElementById('answer-' + data.id);
-                    if (answerCard) {
-                        answerCard.style.transition = "opacity 0.5s ease";
-                        answerCard.style.opacity = "0";
-                        setTimeout(() => {
-                            answerCard.remove();
-                            if (container.children.length === 0) {
-                                container.innerHTML = '<p class="text-gray-600">No answers yet.</p>';
-                            }
-                        }, 500);
+                    const answerDiv = document.getElementById('answer-' + data.id);
+                    
+                    if (answerDiv) {
+                        const displayBody = answerDiv.querySelector('#display-answer-' + data.id);
+                        if (displayBody) {
+                            displayBody.textContent = '[deleted]';
+                        }
+                        
+                        const actionsDiv = answerDiv.querySelector('.answer-card .absolute.bottom-2.right-2');
+                        if (actionsDiv) {
+                            actionsDiv.classList.add('hidden');
+                        }
+
+                        const editForm = document.getElementById('edit-answer-form-' + data.id);
+                        if (editForm) {
+                            editForm.classList.add('hidden');
+                        }
                     }
                     showSuccessMessage(data.message);
                 }
@@ -316,6 +320,14 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const json = await res.json();
+            
+            if (container.children.length === 1) {
+                const firstChild = container.firstElementChild;
+                if (firstChild.tagName === 'P' && firstChild.textContent.trim() === 'No answers yet.') {
+                    firstChild.remove();
+                }
+            }
+
             container.insertAdjacentHTML('afterbegin', json.answer_html);
             answerForm.reset();
         });
