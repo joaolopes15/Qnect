@@ -9,6 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use App\Models\Question;
 use App\Models\Answer;
 use Illuminate\Database\Eloquent\Builder;
+use \Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
@@ -85,5 +86,15 @@ class User extends Authenticatable
     public function getRouteKeyName(): string
     {
         return 'username';
+    }
+
+    public function administrator(): HasOne
+    {
+        return $this->hasOne(Administrator::class, 'id_reader');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->administrator()->exists();
     }
 }
