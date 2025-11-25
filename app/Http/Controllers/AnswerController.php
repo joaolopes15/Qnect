@@ -37,7 +37,7 @@ class AnswerController extends Controller
             '<button id="edit-answer-btn-' . $answer->id . '" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">Edit</button>' : '';
 
         $deleteForm = auth()->user()->can('delete', $answer) ?
-            '<form action="' . route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) . '" method="POST" onsubmit="return confirm(\'Are you sure?\');" class="inline-block">
+            '<form action="' . route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) . '" method="POST" class="delete-answer-form inline-block">
                 ' . csrf_field() . method_field('DELETE') . '
                 <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
             </form>' : '';
@@ -95,7 +95,7 @@ class AnswerController extends Controller
         return redirect()->back()->with('success', 'Answer successfully updated!');
     }
 
-    public function destroy($questionId, $answerId)
+    public function destroy(Request $request, $questionId, $answerId)
     {
         $answer = Answer::findOrFail($answerId);
 
@@ -111,6 +111,14 @@ class AnswerController extends Controller
             'id_last_editor' => auth()->id(),
             'last_edited_date' => now()->toDateString(),
         ]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true, 
+                'message' => 'Answer deleted successfully.',
+                'id' => $answerId
+            ]);
+        }
 
         return redirect()->back()->with('success', 'Answer deleted successfully.');
     }

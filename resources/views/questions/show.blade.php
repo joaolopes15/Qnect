@@ -156,7 +156,7 @@
 
         @can('delete', $answer)
             <form action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}" method="POST" 
-                onsubmit="return confirm('Are you sure you want to delete this answer?');" class="inline-block">
+                class="delete-answer-form inline-block">
                 @csrf
                 @method('DELETE')
                 <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
@@ -219,7 +219,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const container = document.getElementById('answers-container');
+    
+    // *** NEW/MODIFIED LISTENER FOR EDITING AND CANCELING ANSWERS (click event) ***
     container.addEventListener('click', (e) => {
+        // ... (Existing Edit Button Click Logic)
         if(e.target && e.target.id.startsWith('edit-answer-btn-')) {
             const answerId = e.target.id.replace('edit-answer-btn-', '');
             const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
@@ -230,6 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.target.classList.add('hidden');
         }
 
+        // ... (Existing Cancel Button Click Logic)
         if(e.target && e.target.classList.contains('cancel-btn')) {
             const formDiv = e.target.closest('div[id^="edit-answer-form-"]');
             if(!formDiv) return;
@@ -242,14 +246,57 @@ document.addEventListener('DOMContentLoaded', () => {
             display.classList.remove('hidden');
             if(editBtn) editBtn.classList.remove('hidden');
         }
+    });
 
-        if(e.target && e.target.tagName === 'BUTTON' && e.target.type === 'submit' && e.target.closest('div[id^="edit-answer-form-"]')) {
-            const form = e.target.closest('form');
-            e.preventDefault();
-            const formDiv = form.closest('div[id^="edit-answer-form-"]');
-            const answerId = formDiv.id.replace('edit-answer-form-', '');
-            const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
-            handleAjaxSubmit(form, formDiv, display, display, null, document.getElementById('edit-answer-btn-' + answerId));
+    container.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        
+        if (form.classList.contains('delete-answer-form')) {
+            if (!confirm('Are you sure you want to delete this answer?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: new FormData(form)
+                });
+
+                if (!response.ok) throw new Error('Network error');
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const answerCard = document.getElementById('answer-' + data.id);
+                    if (answerCard) {
+                        answerCard.style.transition = "opacity 0.5s ease";
+                        answerCard.style.opacity = "0";
+                        setTimeout(() => {
+                            answerCard.remove();
+                            if (container.children.length === 0) {
+                                container.innerHTML = '<p class="text-gray-600">No answers yet.</p>';
+                            }
+                        }, 500);
+                    }
+                    showSuccessMessage(data.message);
+                }
+            } catch (error) {
+                console.error('Error deleting answer:', error);
+                alert('An error occurred while deleting the answer.');
+            }
+        } 
+        
+        else if (form.closest('div[id^="edit-answer-form-"]')) {
+             const formDiv = form.closest('div[id^="edit-answer-form-"]');
+             const answerId = formDiv.id.replace('edit-answer-form-', '');
+             const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
+             handleAjaxSubmit(form, formDiv, display, display, null, document.getElementById('edit-answer-btn-' + answerId));
         }
     });
 
@@ -287,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if(data.success) {
                 if(titleElement) titleElement.textContent = data.title;
-                bodyTextElement.textContent = data.body;
+                bodyTextElement.textContent = data.body; 
                 containerToHide.classList.add('hidden');
                 if(elementToShow.classList.contains('hidden')) elementToShow.classList.remove('hidden');
                 if(triggerBtn) triggerBtn.classList.remove('hidden');
