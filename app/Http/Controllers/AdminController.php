@@ -8,9 +8,13 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $users = User::orderBy('id', 'asc')->paginate(20);
+
+        if ($request->wantsJson()) {
+            return $this->sendResponse($users, 'Users retrieved successfully.');
+        }
 
         return view('admin.admin', compact('users'));
     }
@@ -29,13 +33,17 @@ class AdminController extends Controller
             'is_banned' => 'boolean',
         ]);
 
-        User::create([
+        $user = User::create([
             'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'registration_date' => now(),
             'is_banned' => $request->is_banned ?? false,
         ]);
+
+        if ($request->wantsJson()) {
+            return $this->sendResponse($user, 'User created successfully.');
+        }
 
         return redirect()->route('admin.index')->with('success', 'User created successfully.');
     }
@@ -60,6 +68,10 @@ class AdminController extends Controller
             'password' => $request->password ? Hash::make($request->password) : $user->password,
             'is_banned' => $request->is_banned ?? false,
         ]);
+
+        if ($request->wantsJson()) {
+            return $this->sendResponse($user, 'User updated successfully.');
+        }
 
         return redirect()->route('admin.index')->with('success', 'User updated successfully.');
     }

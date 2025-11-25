@@ -39,13 +39,6 @@ class Question extends Model
         return $this->hasMany(Answer::class, 'id_question', 'id');
     }
 
-
-    // Convenience method to get the author directly
-    public function author()
-    {
-        return $this->content()->with('author');
-    }
-
     // Tags (via content_tag pivot)
     public function tags(): BelongsToMany
     {

@@ -11,9 +11,14 @@ use Illuminate\Http\JsonResponse;
 
 class ProfileController extends Controller
 {
-    public function show(): View
+    public function show(Request $request)
     {
         $user = Auth::user();
+
+        if ($request->wantsJson()) {
+            return $this->sendResponse($user, 'Profile retrieved successfully.');
+        }
+
         return view('pages.profile', ['user' => $user]);
     }
 
@@ -37,10 +42,7 @@ class ProfileController extends Controller
         $user->save();
 
         if ($request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Profile successfully updated!',
-            ]);
+            return $this->sendResponse($user, 'Profile successfully updated!');
         }
 
         return redirect()->route('profile.show')
@@ -64,10 +66,7 @@ class ProfileController extends Controller
         $user->save();
 
         if ($request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Password changed successfully!',
-            ]);
+            return $this->sendResponse([], 'Password changed successfully!');
         }
 
         return redirect()->route('profile.show')

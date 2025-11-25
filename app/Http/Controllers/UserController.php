@@ -5,27 +5,36 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use App\Models\Question;
 use App\Models\Answer;
 
 class UserController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(User::all());
+        $users = User::all();
+        return $this->sendResponse($users, 'Users retrieved successfully.');
     }
 
-    public function show(User $user): RedirectResponse|View
+    public function show(Request $request, User $user)
     {
         if ($user->id == auth()->id()) {
+            if ($request->wantsJson()) {
+                return $this->sendResponse($user, 'User retrieved successfully.');
+            }
             return redirect()->route('profile.show');
+        }
+
+        if ($request->wantsJson()) {
+            return $this->sendResponse($user, 'User retrieved successfully.');
         }
 
         return view('pages.profile', compact('user'));
     }
 
-    public function questions(?User $user): View
+    public function questions(Request $request, ?User $user)
     {
         $questions = $user->questions()
             ->with('content')
@@ -33,10 +42,14 @@ class UserController extends Controller
             ->with(['content' => fn($q) => $q->withCount('votes')])
             ->get();
 
+        if ($request->wantsJson()) {
+            return $this->sendResponse($questions, 'User questions retrieved successfully.');
+        }
+
         return view('dashboard.questions', ['questions' => $questions, 'profileUser' => $user]);
     }
 
-    public function answers(?User $user): View
+    public function answers(Request $request, ?User $user)
     {
         $answers = $user->answers()
             ->with('content')
@@ -44,6 +57,10 @@ class UserController extends Controller
             ->withCount('comments')
             ->with(['content' => fn($q) => $q->withCount('votes')])
             ->get();
+
+        if ($request->wantsJson()) {
+            return $this->sendResponse($answers, 'User answers retrieved successfully.');
+        }
 
         return view('dashboard.answers', ['answers' => $answers, 'profileUser' => $user]);
     }

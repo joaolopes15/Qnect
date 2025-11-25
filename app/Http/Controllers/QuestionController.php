@@ -2,54 +2,72 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Content;
 use Illuminate\Http\Request;
 use App\Models\Question;
-use Illuminate\Support\Facades\Auth;
+use App\Repositories\QuestionRepository;
+use Illuminate\Support\Facades\Log;
+use Exception;
 
 class QuestionController extends Controller
 {
-    public function index(Request $request)
+    protected QuestionRepository $questionRepository;
+
+    public function __construct(QuestionRepository $questionRepository)
     {
-        $limit = $request->query('limit', 20);
-        $offset = $request->query('offset', 0);
-        $sort = $request->query('sort', 'votes'); // optional
-        $tag = $request->query('tag'); // optional
-
-        $query = Question::query()
-            ->join('content', 'question.id', '=', 'content.id')
-            ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
-            ->select('question.id', 'question.title', 'content.content_body', 'content.id_author')
-            ->selectRaw('COALESCE(SUM(CASE vote.value WHEN \'+1\' THEN 1 WHEN \'-1\' THEN -1 END), 0) as votes')
-            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author') // fixed table name
-            ->with(['author', 'tags']); // eager load relationships
-
-        if ($sort === 'votes') {
-            $query->orderByDesc('votes');
-        } else {
-            $query->orderByDesc('content.creation_date');
-        }
-
-        if ($tag) {
-            $query->whereHas('tags', function ($q) use ($tag) {
-                $q->where('name', $tag);
-            });
-        }
-
-        $questions = $query->simplePaginate($limit)->withQueryString();
-
-        return view('questions.index', compact('questions', 'limit', 'offset', 'sort', 'tag'));
+        $this->questionRepository = $questionRepository;
     }
 
-    public function show($id)
+    public function index(Request $request)
     {
-        $question = Question::with(['content.author', 'tags', 'answers'])->findOrFail($id);
+        try {
+            $perPage = $request->query('limit', 20);
+            $sort = $request->query('sort', 'votes');
+            $tag = $request->query('tag');
 
-        $question->answers = $question->answers->sortByDesc(function($answer) {
-            return $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
-        });
+            $questions = $this->questionRepository->getFeed($perPage, $sort, $tag);
 
-        return view('questions.show', compact('question'));
+            if ($request->wantsJson()) {
+                return $this->sendResponse($questions, 'Questions retrieved successfully.');
+            }
+
+            return view('questions.index', compact('questions', 'sort', 'tag'));
+        } catch (Exception $e) {
+            Log::error("Error fetching questions: " . $e->getMessage());
+            if ($request->wantsJson()) {
+                return $this->sendError('Unable to load questions at this time.', [], 500);
+            }
+            return view('questions.index', [
+                'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
+                'sort' => $sort,
+                'tag' => $tag
+            ])->withErrors('Unable to load questions at this time.');
+        }
+    }
+
+    public function show(Request $request, $id)
+    {
+        try {
+            $question = $this->questionRepository->findByIdWithDetails($id);
+
+            if (!$question) {
+                if ($request->wantsJson()) {
+                    return $this->sendError('Question not found.', [], 404);
+                }
+                abort(404);
+            }
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse($question, 'Question retrieved successfully.');
+            }
+
+            return view('questions.show', compact('question'));
+        } catch (Exception $e) {
+            Log::error("Error fetching question {$id}: " . $e->getMessage());
+            if ($request->wantsJson()) {
+                return $this->sendError('Error fetching question.', [], 500);
+            }
+            abort(404);
+        }
     }
 
     public function store(Request $request)
@@ -59,78 +77,84 @@ class QuestionController extends Controller
             'content_body' => 'required|string',
         ]);
 
-        $content = Content::create([
-            'content_body'     => $request->content_body,
-            'id_author'        => Auth::id(),
-            'creation_date'    => now()->toDateString(),
-            'last_edited_date' => now()->toDateString(),
-            'id_last_editor'   => Auth::id(),
-            'is_deleted'       => false,
-        ]);
+        try {
+            $question = $this->questionRepository->create($request->only('title', 'content_body'));
 
-        Question::create([
-            'id'    => $content->id,   
-            'title' => $request->title,
-        ]);
+            if ($request->wantsJson()) {
+                return $this->sendResponse($question, 'Your question has been posted!');
+            }
 
-        return redirect()
-            ->route('questions.show', $content->id)
-            ->with('success', 'Your question has been posted!');
+            return redirect()
+                ->route('questions.show', $question->id)
+                ->with('success', 'Your question has been posted!');
+        } catch (Exception $e) {
+            Log::error("Error creating question: " . $e->getMessage());
+            if ($request->wantsJson()) {
+                return $this->sendError('An error occurred while posting your question.', [], 500);
+            }
+            return back()->withInput()->withErrors('An error occurred while posting your question.');
+        }
     }
 
     public function update(Request $request, Question $question)
-{
-    $this->authorize('update', $question);
-
-    $request->validate([
-        'title'        => 'sometimes|required|string|max:255',
-        'content_body' => 'sometimes|required|string',
-    ]);
-
-    $question->update($request->only('title'));
-    $question->content->update($request->only('content_body', 'last_edited_date', 'id_last_editor') + [
-        'last_edited_date' => now()->toDateString(),
-        'id_last_editor'   => Auth::id(),
-    ]);
-
-    if ($request->wantsJson()) {
-        return response()->json([
-            'success' => true,
-            'message' => 'Question successfully updated!',
-            'title' => $question->title,
-            'body' => $question->content->content_body,
-        ]);
-    }
-
-    // Fallback to old method (in case the above one fails)
-    return redirect()
-        ->route('questions.show', $question->id)
-        ->with('success', 'Question successfully updated!');
-}
-
-    public function destroy($id)
     {
-        $question = Question::with('content')->findOrFail($id);
+        $this->authorize('update', $question);
 
-        $this->authorize('delete', $question);
+        $request->validate([
+            'title'        => 'sometimes|required|string|max:255',
+            'content_body' => 'sometimes|required|string',
+        ]);
 
-        if (auth()->id() !== $question->content->id_author) {
-            abort(403, 'Unauthorized');
+        try {
+            $this->questionRepository->update($question, $request->only('title', 'content_body'));
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse([
+                    'title' => $question->title,
+                    'body' => $question->content->content_body,
+                ], 'Question successfully updated!');
+            }
+
+            return redirect()
+                ->route('questions.show', $question->id)
+                ->with('success', 'Question successfully updated!');
+        } catch (Exception $e) {
+            Log::error("Error updating question {$question->id}: " . $e->getMessage());
+            if ($request->wantsJson()) {
+                return $this->sendError('Update failed.', [], 500);
+            }
+            return back()->withErrors('An error occurred while updating the question.');
         }
-
-        $question->content->update([
-            'is_deleted' => true,
-            'content_body' => '[deleted]',
-            'id_last_editor' => auth()->id(),
-            'last_edited_date' => now()->toDateString(),
-        ]);
-
-        $question->update([
-            'title' => '[deleted]',
-        ]);
-
-        return redirect()->route('questions.list')
-                        ->with('success', 'Question deleted.');
     }
 
+    public function destroy(Request $request, $id)
+    {
+        try {
+            $question = $this->questionRepository->find($id);
+
+            if (!$question) {
+                if ($request->wantsJson()) {
+                    return $this->sendError('Question not found.', [], 404);
+                }
+                abort(404);
+            }
+
+            $this->authorize('delete', $question);
+
+            $this->questionRepository->delete($question);
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse([], 'Question deleted.');
+            }
+
+            return redirect()->route('questions.list')
+                            ->with('success', 'Question deleted.');
+        } catch (Exception $e) {
+            Log::error("Error deleting question {$id}: " . $e->getMessage());
+            if ($request->wantsJson()) {
+                return $this->sendError('Unable to delete question.', [], 500);
+            }
+            return back()->withErrors('Unable to delete question.');
+        }
+    }
 }
