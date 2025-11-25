@@ -19,10 +19,12 @@ class QuestionController extends Controller
         $query = Question::query()
             ->join('content', 'question.id', '=', 'content.id')
             ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
-            ->select('question.id', 'question.title', 'content.content_body', 'content.id_author')
+            ->select('question.id', 'question.title', 'content.content_body', 'content.id_author','content.is_deleted')
             ->selectRaw('COALESCE(SUM(CASE vote.value WHEN \'+1\' THEN 1 WHEN \'-1\' THEN -1 END), 0) as votes')
-            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author') // fixed table name
+            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author','content.is_deleted') // fixed table name
             ->with(['author', 'tags']); // eager load relationships
+
+        $query->orderBy('content.is_deleted', 'asc');
 
         if ($sort === 'votes') {
             $query->orderByDesc('votes');
