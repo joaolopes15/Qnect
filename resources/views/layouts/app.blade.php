@@ -31,6 +31,12 @@
             @auth
                 <div class="flex items-center space-x-4">
                     <a href="{{ route('profile.show') }}" class="text-gray-700">{{ Auth::user()->username }}</a>
+                    @can('access', \App\Models\Administrator::class)
+                        <a href="{{ route('admin.index') }}"
+                            class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition inline-block">
+                            Admin Panel
+                        </a>
+                    @endcan
                     <form action="{{ route('logout') }}" method="POST" class="inline">
                         @csrf
                         <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition">

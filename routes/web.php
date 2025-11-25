@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
@@ -39,7 +40,7 @@ Route::controller(ProfileController::class)->group(function () {
 // Question related endpoints
 Route::controller(QuestionController::class)->group(function () {
     Route::get('/questions', 'index')->name('questions.list');
-    Route::get('/questions/{id}', 'show')->name('questions.show'); 
+    Route::get('/questions/{id}', 'show')->name('questions.show');
 });
 
 Route::controller(QuestionController::class)->group(function () {
@@ -54,3 +55,16 @@ Route::controller(AnswerController::class)->group(function () {
     Route::patch('/answers/{answer}', 'update')->name('answers.update');
     Route::delete('/questions/{question}/answers/{answer}', 'destroy')->name('answers.destroy');
 })->middleware('auth');
+
+// Admin related endpoints
+Route::controller(AdminController::class)
+    ->prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/users/create', 'createUserPage')->name('users.create');
+        Route::post('/users', 'storeUser')->name('users.store');
+        Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
+        Route::patch('/users/{user}', 'updateUser')->name('users.update');
+    });
