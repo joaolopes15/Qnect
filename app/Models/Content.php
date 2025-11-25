@@ -30,6 +30,8 @@ class Content extends Model
             'creation_date' => 'datetime',
             'last_edited_date' => 'datetime',
             'is_deleted' => 'boolean',
+            'id_author' => 'integer',
+            'id_last_editor' => 'integer',
         ];
     }
 

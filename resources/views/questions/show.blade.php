@@ -137,7 +137,7 @@
 {{-- Answers --}}
 <h2 class="text-2xl font-semibold mb-4">Answers</h2>
 <div id="answers-container" class="space-y-4">
-    @forelse($question->answers->sortByDesc(fn($a) => $a->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1)) as $answer)
+    @forelse($question->answers as $answer)
         <div id="answer-{{ $answer->id }}">
         <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
         <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-2">{!! nl2br(e($answer->content->content_body)) !!}</p>
@@ -253,25 +253,132 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Delegated listener for DELETE forms
+    container.addEventListener('submit', (e) => {
+        const form = e.target;
+        const methodInput = form.querySelector('input[name="_method"]');
+        
+        if (methodInput && methodInput.value === 'DELETE') {
+            e.preventDefault(); // Stop standard submit
+            handleAjaxDelete(form);
+        }
+    });
+
     const answerForm = document.getElementById('answer-form');
     if(answerForm) {
         answerForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const data = new FormData(answerForm);
 
-            const res = await fetch(answerForm.action, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': answerForm.querySelector('[name="_token"]').value,
-                    'Accept': 'application/json'
-                },
-                body: data
+            try {
+                const res = await fetch(answerForm.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: data
+                });
+
+                if (!res.ok) throw new Error('Network response was not ok');
+
+                const json = await res.json();
+                if (json.success) {
+                    const newAnswerHtml = createAnswerHtml(json.data);
+                    container.insertAdjacentHTML('afterbegin', newAnswerHtml);
+                    answerForm.reset();
+                    showSuccessMessage(json.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error posting answer.');
+            }
+        });
+    }
+
+    async function handleAjaxDelete(form) {
+        const formData = new FormData(form);
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST', // Laravel handles DELETE via _method
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: formData
             });
 
-            const json = await res.json();
-            container.insertAdjacentHTML('afterbegin', json.answer_html);
-            answerForm.reset();
-        });
+            if (!response.ok) throw new Error('Network error');
+            const json = await response.json();
+
+            if (json.success) {
+                const data = json.data;
+                // Update UI
+                const answerId = data.id;
+                const answerContainer = document.getElementById('answer-' + answerId);
+                if (answerContainer) {
+                    const displayBody = answerContainer.querySelector('#display-answer-' + answerId);
+                    if (displayBody) displayBody.textContent = data.content_body;
+                    
+                    // Remove buttons
+                    const buttonsContainer = answerContainer.querySelector('.absolute.bottom-2.right-2');
+                    if (buttonsContainer) buttonsContainer.remove();
+                }
+                showSuccessMessage(json.message);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error deleting answer.');
+        }
+    }
+
+    function createAnswerHtml(data) {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+        
+        // Escape content for display (preserve newlines as <br>)
+        const tempDiv = document.createElement('div');
+        tempDiv.textContent = data.content_body;
+        const safeContent = tempDiv.innerHTML.replace(/\n/g, '<br>');
+        const safeRawContent = tempDiv.innerHTML; // For textarea
+
+        // Edit button
+        let editBtn = '';
+        if (data.can_update) {
+            editBtn = `<button id="edit-answer-btn-${data.id}" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">Edit</button>`;
+        }
+
+        // Delete form
+        let deleteForm = '';
+        if (data.can_delete) {
+            deleteForm = `
+                <form action="${data.delete_url}" method="POST" onsubmit="return confirm('Are you sure?');" class="inline-block delete-answer-form">
+                    <input type="hidden" name="_token" value="${csrfToken}">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
+                </form>
+            `;
+        }
+
+        return `
+            <div id="answer-${data.id}">
+                <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
+                    <p id="display-answer-${data.id}" class="text-gray-700 mb-2">${safeContent}</p>
+                    <p class="text-xs text-gray-500">Author: ${data.author} | Votes: 0</p>
+                    <div class="absolute bottom-2 right-2 flex gap-2">
+                        ${editBtn}
+                        ${deleteForm}
+                    </div>
+                </div>
+                <div id="edit-answer-form-${data.id}" class="hidden border p-4 rounded bg-gray-50 mb-4">
+                    <form action="${data.update_url}" method="POST" class="space-y-2">
+                        <input type="hidden" name="_token" value="${csrfToken}">
+                        <input type="hidden" name="_method" value="PATCH">
+                        <textarea name="content_body" rows="3" class="w-full border rounded p-2">${safeRawContent}</textarea>
+                        <div class="flex gap-2">
+                            <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Save</button>
+                            <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        `;
     }
 
     async function handleAjaxSubmit(form, containerToHide, elementToShow, bodyTextElement, titleElement = null, triggerBtn = null) {
@@ -283,15 +390,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: formData
             });
             if(!response.ok) throw new Error('Network error');
-            const data = await response.json();
+            const json = await response.json();
 
-            if(data.success) {
-                if(titleElement) titleElement.textContent = data.title;
-                bodyTextElement.textContent = data.body;
+            if(json.success) {
+                const payload = json.data;
+                if(titleElement && payload.title) titleElement.textContent = payload.title;
+                
+                if (payload.body) {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.textContent = payload.body;
+                    bodyTextElement.innerHTML = tempDiv.innerHTML.replace(/\n/g, '<br>');
+                }
+
                 containerToHide.classList.add('hidden');
                 if(elementToShow.classList.contains('hidden')) elementToShow.classList.remove('hidden');
                 if(triggerBtn) triggerBtn.classList.remove('hidden');
-                showSuccessMessage(data.message);
+                showSuccessMessage(json.message);
             }
         } catch (err) {
             console.error(err);

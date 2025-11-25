@@ -38,7 +38,7 @@ class QuestionPolicy
     public function update(User $user, Question $question)
     {
         return !$question->content->is_deleted
-            && ($user->id === $question->content->id_author);
+            && ($user->id == $question->content->id_author);
     }
 
     /**
@@ -47,7 +47,7 @@ class QuestionPolicy
     public function delete(User $user, Question $question)
     {
         return !$question->content->is_deleted
-            && ($user->id === $question->content->id_author);
+            && ($user->id == $question->content->id_author);
     }
 
     /**

@@ -42,13 +42,21 @@ class QuestionRepository extends BaseRepository
 
     public function findByIdWithDetails(int $id): ?Question
     {
-        $question = $this->model->with(['content.author', 'tags', 'answers'])->find($id);
+        $question = $this->model->with([
+            'content.author', 
+            'tags', 
+            'answers.content.author',
+            'answers.votes'
+        ])->find($id);
 
         if ($question) {
             // Sort answers by votes
-            $question->setRelation('answers', $question->answers->sortByDesc(function ($answer) {
-                return $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
-            }));
+            $sortedAnswers = $question->answers
+                ->sortByDesc(function ($answer) {
+                    return $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
+                });
+
+            $question->setRelation('answers', $sortedAnswers->values());
         }
 
         return $question;
