@@ -2,17 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Reader; 
+use App\Models\User; 
 
 class Content extends Model
 {
-    use HasFactory;
-
     protected $table = 'content';
     protected $primaryKey = 'id';
     public $timestamps = false;
@@ -27,16 +24,23 @@ class Content extends Model
         'is_deleted'
     ];
 
-
-    public function author()
+    protected function casts(): array
     {
-        // A main decidiu usar 'Reader' em vez de 'User'. Respeitamos isso.
-        return $this->belongsTo(Reader::class, 'id_author');
+        return [
+            'creation_date' => 'datetime',
+            'last_edited_date' => 'datetime',
+            'is_deleted' => 'boolean',
+        ];
     }
 
-    public function lastEditor()
+    public function author(): BelongsTo
     {
-        return $this->belongsTo(Reader::class, 'id_last_editor');
+        return $this->belongsTo(User::class, 'id_author');
+    }
+
+    public function lastEditor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'id_last_editor');
     }
 
     // --- AS TUAS RELAÇÕES (Adicionamos para o US401/US402 funcionar) ---

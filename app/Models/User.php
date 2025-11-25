@@ -58,6 +58,7 @@ class User extends Authenticatable
     {
         return [
             'registration_date' => 'datetime',
+            'is_banned' => 'boolean',
             // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
         ];
@@ -71,12 +72,12 @@ class User extends Authenticatable
         return $this->hasMany(Content::class, 'id_author');
     }
 
-    public function questions(): HasMany|Builder
+    public function questions(): Builder
     {
         return Question::whereHas('content', fn($q) => $q->where('id_author', $this->id));
     }
 
-    public function answers(): HasMany|Builder
+    public function answers(): Builder
     {
         return Answer::whereHas('content', fn($q) => $q->where('id_author', $this->id));
     }

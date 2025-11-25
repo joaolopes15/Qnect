@@ -3,29 +3,50 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Repositories\UserRepository;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Exception;
 
 class AdminController extends Controller
 {
+    protected UserRepository $userRepository;
+
+    public function __construct(UserRepository $userRepository)
+    {
+        $this->userRepository = $userRepository;
+    }
+
     public function index(Request $request)
     {
-        $users = User::orderBy('id', 'asc')->paginate(20);
+        $this->authorize('viewAny', User::class);
 
-        if ($request->wantsJson()) {
-            return $this->sendResponse($users, 'Users retrieved successfully.');
+        try {
+            $perPage = $request->query('limit', 20);
+            $users = $this->userRepository->getPaginated($perPage);
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse($users, 'Users retrieved successfully.');
+            }
+
+            return view('admin.admin', compact('users'));
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
+                return $this->sendError('Error retrieving users.', [], 500);
+            }
+            return back()->withErrors('Error retrieving users.');
         }
-
-        return view('admin.admin', compact('users'));
     }
 
     public function createUserPage()
     {
+        $this->authorize('create', User::class);
         return view('admin.create');
     }
 
     public function storeUser(Request $request)
     {
+        $this->authorize('create', User::class);
+
         $request->validate([
             'username' => 'required|string|max:255|unique:reader',
             'email' => 'required|string|email|max:255|unique:reader',
@@ -33,28 +54,32 @@ class AdminController extends Controller
             'is_banned' => 'boolean',
         ]);
 
-        $user = User::create([
-            'username' => $request->username,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'registration_date' => now(),
-            'is_banned' => $request->is_banned ?? false,
-        ]);
+        try {
+            $user = $this->userRepository->create($request->only('username', 'email', 'password', 'is_banned'));
 
-        if ($request->wantsJson()) {
-            return $this->sendResponse($user, 'User created successfully.');
+            if ($request->wantsJson()) {
+                return $this->sendResponse($user, 'User created successfully.');
+            }
+
+            return redirect()->route('admin.index')->with('success', 'User created successfully.');
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
+                return $this->sendError('Error creating user.', [], 500);
+            }
+            return back()->withInput()->withErrors('Error creating user.');
         }
-
-        return redirect()->route('admin.index')->with('success', 'User created successfully.');
     }
 
     public function editUserPage(User $user)
     {
+        $this->authorize('update', $user);
         return view('admin.edit', compact('user'));
     }
 
     public function updateUser(Request $request, User $user)
     {
+        $this->authorize('update', $user);
+
         $request->validate([
             'username' => 'required|string|max:255|unique:reader,username,'.$user->id,
             'email' => 'required|string|email|max:255|unique:reader,email,'.$user->id,
@@ -62,17 +87,19 @@ class AdminController extends Controller
             'is_banned' => 'boolean',
         ]);
 
-        $user->update([
-            'username' => $request->username,
-            'email' => $request->email,
-            'password' => $request->password ? Hash::make($request->password) : $user->password,
-            'is_banned' => $request->is_banned ?? false,
-        ]);
+        try {
+            $this->userRepository->update($user, $request->only('username', 'email', 'password', 'is_banned'));
 
-        if ($request->wantsJson()) {
-            return $this->sendResponse($user, 'User updated successfully.');
+            if ($request->wantsJson()) {
+                return $this->sendResponse($user, 'User updated successfully.');
+            }
+
+            return redirect()->route('admin.index')->with('success', 'User updated successfully.');
+        } catch (Exception $e) {
+             if ($request->wantsJson()) {
+                return $this->sendError('Error updating user.', [], 500);
+            }
+            return back()->withErrors('Error updating user.');
         }
-
-        return redirect()->route('admin.index')->with('success', 'User updated successfully.');
     }
 }

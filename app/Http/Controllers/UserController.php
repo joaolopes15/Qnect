@@ -3,18 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Repositories\UserRepository;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
-use App\Models\Question;
-use App\Models\Answer;
+use Exception;
 
 class UserController extends Controller
 {
+    protected UserRepository $userRepository;
+
+    public function __construct(UserRepository $userRepository)
+    {
+        $this->userRepository = $userRepository;
+    }
+
     public function index(Request $request): JsonResponse
     {
-        $users = User::all();
+        $perPage = $request->query('limit', 20);
+        $users = $this->userRepository->getPaginated($perPage);
         return $this->sendResponse($users, 'Users retrieved successfully.');
     }
 
@@ -36,32 +42,47 @@ class UserController extends Controller
 
     public function questions(Request $request, ?User $user)
     {
-        $questions = $user->questions()
-            ->with('content')
-            ->withCount('answers')
-            ->with(['content' => fn($q) => $q->withCount('votes')])
-            ->get();
+        try {
+            if (!$user) {
+                abort(404);
+            }
 
-        if ($request->wantsJson()) {
-            return $this->sendResponse($questions, 'User questions retrieved successfully.');
+            $perPage = $request->query('limit', 10);
+            $questions = $this->userRepository->getUserQuestions($user, $perPage);
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse($questions, 'User questions retrieved successfully.');
+            }
+
+            return view('dashboard.questions', ['questions' => $questions, 'profileUser' => $user]);
+        } catch (Exception $e) {
+             if ($request->wantsJson()) {
+                return $this->sendError('Error fetching questions.', [], 500);
+            }
+            return back()->withErrors('Error fetching questions.');
         }
-
-        return view('dashboard.questions', ['questions' => $questions, 'profileUser' => $user]);
     }
 
     public function answers(Request $request, ?User $user)
     {
-        $answers = $user->answers()
-            ->with('content')
-            ->with('question.content')
-            ->withCount('comments')
-            ->with(['content' => fn($q) => $q->withCount('votes')])
-            ->get();
+         try {
+            if (!$user) {
+                abort(404);
+            }
 
-        if ($request->wantsJson()) {
-            return $this->sendResponse($answers, 'User answers retrieved successfully.');
+            $perPage = $request->query('limit', 10);
+            $answers = $this->userRepository->getUserAnswers($user, $perPage);
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse($answers, 'User answers retrieved successfully.');
+            }
+
+            return view('dashboard.answers', ['answers' => $answers, 'profileUser' => $user]);
+         } catch (Exception $e) {
+             if ($request->wantsJson()) {
+                return $this->sendError('Error fetching answers.', [], 500);
+            }
+            return back()->withErrors('Error fetching answers.');
         }
-
-        return view('dashboard.answers', ['answers' => $answers, 'profileUser' => $user]);
     }
 }

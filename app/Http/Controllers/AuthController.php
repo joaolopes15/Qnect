@@ -3,14 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Repositories\UserRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Exception;
 
 class AuthController extends Controller
 {
+    protected UserRepository $userRepository;
+
+    public function __construct(UserRepository $userRepository)
+    {
+        $this->userRepository = $userRepository;
+    }
+
     public function loginForm(): RedirectResponse|View
     {
         if (Auth::check()) {
@@ -52,21 +60,19 @@ class AuthController extends Controller
             'password' => 'required|min:8|confirmed',
         ]);
 
-        User::create([
-            'username' => $request->username,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'registration_date' => now(),
-            'is_banned' => false,
-        ]);
+        try {
+            $this->userRepository->create($request->only('username', 'email', 'password'));
 
-        $credentials = $request->only('email', 'password');
-        Auth::attempt($credentials);
+            $credentials = $request->only('email', 'password');
+            Auth::attempt($credentials);
 
-        $request->session()->regenerate();
+            $request->session()->regenerate();
 
-        return redirect()->route('home')
-            ->withSuccess('You have successfully registered & logged in!');
+            return redirect()->route('home')
+                ->withSuccess('You have successfully registered & logged in!');
+        } catch (Exception $e) {
+            return back()->withInput()->withErrors('Registration failed. Please try again.');
+        }
     }
 
     public function logout(Request $request)

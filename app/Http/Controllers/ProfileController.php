@@ -2,15 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
-use Illuminate\Http\JsonResponse; 
+use App\Repositories\UserRepository;
+use Exception;
 
 class ProfileController extends Controller
 {
+    protected UserRepository $userRepository;
+
+    public function __construct(UserRepository $userRepository)
+    {
+        $this->userRepository = $userRepository;
+    }
+
     public function show(Request $request)
     {
         $user = Auth::user();
@@ -28,7 +35,7 @@ class ProfileController extends Controller
         return view('pages.profile-edit', ['user' => $user]);
     }
 
-    public function update(Request $request) 
+    public function update(Request $request)
     {
         $user = Auth::user();
 
@@ -37,19 +44,24 @@ class ProfileController extends Controller
             'email' => 'required|email|max:255|unique:reader,email,'.$user->id,
         ]);
 
-        $user->username = $validated['username'];
-        $user->email = $validated['email'];
-        $user->save();
+        try {
+            $this->userRepository->update($user, $validated);
 
-        if ($request->wantsJson()) {
-            return $this->sendResponse($user, 'Profile successfully updated!');
+            if ($request->wantsJson()) {
+                return $this->sendResponse($user, 'Profile successfully updated!');
+            }
+
+            return redirect()->route('profile.show')
+                ->with('status', 'profile-updated');
+        } catch (Exception $e) {
+             if ($request->wantsJson()) {
+                return $this->sendError('Error updating profile.', [], 500);
+            }
+            return back()->withErrors('Error updating profile.');
         }
-
-        return redirect()->route('profile.show')
-            ->with('status', 'profile-updated');
     }
 
-    public function updatePassword(Request $request) 
+    public function updatePassword(Request $request)
     {
         $user = Auth::user();
 
@@ -62,14 +74,20 @@ class ProfileController extends Controller
             'new_password' => 'required|string|min:8|confirmed',
         ]);
 
-        $user->password = Hash::make($validated['new_password']);
-        $user->save();
+        try {
+            $this->userRepository->update($user, ['password' => $validated['new_password']]);
 
-        if ($request->wantsJson()) {
-            return $this->sendResponse([], 'Password changed successfully!');
+            if ($request->wantsJson()) {
+                return $this->sendResponse([], 'Password changed successfully!');
+            }
+
+            return redirect()->route('profile.show')
+                ->with('status', 'password-updated');
+        } catch (Exception $e) {
+             if ($request->wantsJson()) {
+                return $this->sendError('Error changing password.', [], 500);
+            }
+            return back()->withErrors('Error changing password.');
         }
-
-        return redirect()->route('profile.show')
-            ->with('status', 'password-updated');
     }
 }
