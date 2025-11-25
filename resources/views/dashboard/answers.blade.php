@@ -38,10 +38,6 @@
                                 </span>
                             </div>
 
-                            <button
-                                class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-1 px-3 rounded text-xs transition">
-                                Edit
-                            </button>
                         </div>
                     </div>
                 </div>
