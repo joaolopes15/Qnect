@@ -156,7 +156,7 @@
 
         @can('delete', $answer)
             <form action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}" method="POST" 
-                onsubmit="return confirm('Are you sure you want to delete this answer?');" class="inline-block">
+                class="inline-block">
                 @csrf
                 @method('DELETE')
                 <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
@@ -259,6 +259,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const methodInput = form.querySelector('input[name="_method"]');
         
         if (methodInput && methodInput.value === 'DELETE') {
+            if (!confirm('Are you sure you want to delete this answer?')) {
+                e.preventDefault(); // Prevent submission if user cancels
+                return;
+            }
             e.preventDefault(); // Stop standard submit
             handleAjaxDelete(form);
         }
@@ -348,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let deleteForm = '';
         if (data.can_delete) {
             deleteForm = `
-                <form action="${data.delete_url}" method="POST" onsubmit="return confirm('Are you sure?');" class="inline-block delete-answer-form">
+                <form action="${data.delete_url}" method="POST" class="inline-block delete-answer-form">
                     <input type="hidden" name="_token" value="${csrfToken}">
                     <input type="hidden" name="_method" value="DELETE">
                     <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\User; 
+use App\Models\User;
 
 class Content extends Model
 {
@@ -44,8 +44,6 @@ class Content extends Model
     {
         return $this->belongsTo(User::class, 'id_last_editor');
     }
-
-    // --- AS TUAS RELAÇÕES (Adicionamos para o US401/US402 funcionar) ---
 
     /**
      * Get the question associated with this content (if any).

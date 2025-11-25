@@ -43,8 +43,8 @@ class QuestionRepository extends BaseRepository
     public function findByIdWithDetails(int $id): ?Question
     {
         $question = $this->model->with([
-            'content.author', 
-            'tags', 
+            'content.author',
+            'tags',
             'answers.content.author',
             'answers.votes'
         ])->find($id);
@@ -84,12 +84,10 @@ class QuestionRepository extends BaseRepository
     public function update(Model $model, array $data): bool
     {
         return DB::transaction(function () use ($model, $data) {
-            // Update Question-specific fields
             if (isset($data['title'])) {
                 $model->update(['title' => $data['title']]);
             }
 
-            // Update Content fields
             $contentData = [
                 'last_edited_date' => now()->toDateString(),
                 'id_last_editor'   => Auth::id(),

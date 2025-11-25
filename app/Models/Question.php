@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;    
-use Illuminate\Database\Eloquent\Relations\HasMany;      
-use Illuminate\Database\Eloquent\Relations\BelongsToMany; 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Question extends Model
 {
@@ -32,17 +32,14 @@ class Question extends Model
      */
     public function answers(): HasMany
     {
-        // Usamos as chaves explícitas da MAIN ('id_question', 'id')
         return $this->hasMany(Answer::class, 'id_question', 'id');
     }
 
-    // Tags (via content_tag pivot)
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'content_tag', 'id_content', 'id_tag');
     }
 
-    // Votes (linked to content)
     public function votes(): HasMany
     {
         return $this->hasMany(Vote::class, 'id_content', 'id');
