@@ -71,3 +71,8 @@ Route::controller(AdminController::class)
 
 // File related endpoints
 Route::post('/file/upload', [FileController::class, 'upload']);
+
+// About Us page
+Route::get('/about', function () {
+    return view('pages.about');
+})->name('about');
