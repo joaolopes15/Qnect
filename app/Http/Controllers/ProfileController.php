@@ -90,4 +90,34 @@ class ProfileController extends Controller
             return back()->withErrors('Error changing password.');
         }
     }
+
+    public function updateProfilePicture(Request $request)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'profile_picture' => 'required|image|mimes:png,jpg,jpeg,gif|max:2048',
+        ]);
+
+        try {
+            $file = $request->file('profile_picture');
+            $fileName = $file->hashName();
+
+            $file->storeAs('profiles', $fileName, 'qnect');
+
+            $this->userRepository->update($user, ['profile_picture' => $fileName]);
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse(['profile_picture' => $user->getProfilePicture()], 'Profile picture updated successfully!');
+            }
+
+            return redirect()->route('profile.show')
+                ->with('status', 'profile-picture-updated');
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
+                return $this->sendError('Error updating profile picture.', [], 500);
+            }
+            return back()->withErrors('Error updating profile picture.');
+        }
+    }
 }

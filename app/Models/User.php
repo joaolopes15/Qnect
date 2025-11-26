@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\FileController;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -95,5 +96,10 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->administrator()->exists();
+    }
+
+    public function getProfilePicture(): string
+    {
+        return FileController::get('profiles', $this->id);
     }
 }

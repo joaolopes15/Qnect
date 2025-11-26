@@ -15,18 +15,20 @@
             </div>
         @endif
 
+        @if (session('status') === 'profile-picture-updated')
+            <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
+                <span class="block sm:inline">Your profile picture was successfully updated!</span>
+            </div>
+        @endif
+
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-600 p-6">
             <div class="flex items-center justify-between">
 
                 <div class="flex items-center">
                     <div
                         class="h-20 w-20 rounded-full bg-gray-300 flex items-center justify-center text-2xl font-bold text-gray-600 overflow-hidden border border-gray-400">
-                        @if ($user->profile_picture)
-                            <img src="{{ $user->profile_picture }}" alt="{{ $user->username }}"
-                                class="h-full w-full object-cover">
-                        @else
-                            {{ substr($user->username, 0, 1) }}
-                        @endif
+                        <img src="{{ $user->getProfilePicture() }}" alt="{{ $user->username }}"
+                            class="h-full w-full object-cover">
                     </div>
 
                     <div class="ml-6">

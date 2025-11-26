@@ -1,10 +1,9 @@
 <?php
 
-use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CardController;
-use App\Http\Controllers\ItemController;
+use App\Http\Controllers\FileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
@@ -35,6 +34,7 @@ Route::controller(ProfileController::class)->group(function () {
     Route::get('/profile/edit', 'edit')->name('profile.edit');
     Route::patch('/profile', 'update')->name('profile.update');
     Route::put('/profile/password', 'updatePassword')->name('profile.update.password');
+    Route::post('/profile/picture', 'updateProfilePicture')->name('profile.update.picture');
 })->middleware('auth');
 
 // Question related endpoints
@@ -68,3 +68,6 @@ Route::controller(AdminController::class)
         Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
         Route::patch('/users/{user}', 'updateUser')->name('users.update');
     });
+
+// File related endpoints
+Route::post('/file/upload', [FileController::class, 'upload']);
