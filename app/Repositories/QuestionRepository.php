@@ -4,9 +4,9 @@ namespace App\Repositories;
 
 use App\Models\Content;
 use App\Models\Question;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class QuestionRepository extends BaseRepository
 {
@@ -15,21 +15,11 @@ class QuestionRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    public function getFeed(int $perPage, string $sort, ?string $tag)
+    public function getFeed(int $perPage, string $sort, ?string $tag, ?string $search = null)
     {
-        $query = $this->model->query()
-            ->join('content', 'question.id', '=', 'content.id')
-            ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
-            ->select('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
-            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as votes")
-            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
-            ->with(['content.author', 'tags']);
-
-        if ($sort === 'votes') {
-            $query->orderByDesc('votes');
-        } else {
-            $query->orderByDesc('content.creation_date');
-        }
+        $query = $search
+            ? $this->buildSearchQuery($search)
+            : $this->buildDefaultQuery($sort);
 
         if ($tag) {
             $query->whereHas('tags', function ($q) use ($tag) {
@@ -40,20 +30,98 @@ class QuestionRepository extends BaseRepository
         return $query->paginate($perPage)->withQueryString();
     }
 
+    private function buildSearchQuery(string $search)
+    {
+        $searchTerm = trim($search);
+
+        $isPhraseSearch = (
+            str_starts_with($searchTerm, '"') &&
+            str_ends_with($searchTerm, '"') &&
+            strlen($searchTerm) > 2
+        );
+
+        if ($isPhraseSearch) {
+            $phrase = trim($searchTerm, '"');
+
+            return $this->model->query()
+                ->join('content', 'question.id', '=', 'content.id')
+                ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
+                ->select(
+                    'question.id',
+                    'question.title',
+                    'content.content_body',
+                    'content.id_author',
+                    'content.creation_date'
+                )
+                ->selectRaw('COALESCE(SUM(CASE vote.value WHEN \'+1\' THEN 1 WHEN \'-1\' THEN -1 END), 0) as votes')
+                ->selectRaw("
+                    ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank
+                ", [$phrase])
+                ->whereRaw("
+                    question.document_tsv @@ phraseto_tsquery('english', ?)
+                ", [$phrase])
+                ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
+                ->orderByDesc('rank')
+                ->orderByDesc('votes')
+                ->with(['content.author', 'tags']);
+        }
+
+        return $this->model->query()
+            ->join('content', 'question.id', '=', 'content.id')
+            ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
+            ->select(
+                'question.id',
+                'question.title',
+                'content.content_body',
+                'content.id_author',
+                'content.creation_date'
+            )
+            ->selectRaw('COALESCE(SUM(CASE vote.value WHEN \'+1\' THEN 1 WHEN \'-1\' THEN -1 END), 0) as votes')
+            ->selectRaw("
+                GREATEST(
+                    ts_rank_cd(question.document_tsv, plainto_tsquery('english', ?), 32),
+                    ts_rank_cd(question.document_tsv, to_tsquery('english', ? || ':*'), 32)
+                ) as rank
+            ", [$searchTerm, $searchTerm])
+            ->whereRaw("
+                question.document_tsv @@ plainto_tsquery('english', ?)
+                OR question.document_tsv @@ to_tsquery('english', ? || ':*')
+            ", [$searchTerm, $searchTerm])
+            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
+            ->orderByDesc('rank')
+            ->orderByDesc('votes')
+            ->with(['content.author', 'tags']);
+    }
+
+    private function buildDefaultQuery(string $sort)
+    {
+        $query = $this->model->query()
+            ->join('content', 'question.id', '=', 'content.id')
+            ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
+            ->select('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
+            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as votes")
+            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
+            ->with(['content.author', 'tags']);
+
+        return $sort === 'votes'
+            ? $query->orderByDesc('votes')
+            : $query->orderByDesc('content.creation_date');
+    }
+
     public function findByIdWithDetails(int $id): ?Question
     {
         $question = $this->model->with([
             'content.author',
             'tags',
             'answers.content.author',
-            'answers.votes'
+            'answers.votes',
         ])->find($id);
 
         if ($question) {
             // Sort answers by votes
             $sortedAnswers = $question->answers
                 ->sortByDesc(function ($answer) {
-                    return $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
+                    return $answer->votes->sum(fn ($v) => $v->value === '+1' ? 1 : -1);
                 });
 
             $question->setRelation('answers', $sortedAnswers->values());
@@ -66,16 +134,16 @@ class QuestionRepository extends BaseRepository
     {
         return DB::transaction(function () use ($data) {
             $content = Content::create([
-                'content_body'     => $data['content_body'],
-                'id_author'        => Auth::id(),
-                'creation_date'    => now()->toDateString(),
+                'content_body' => $data['content_body'],
+                'id_author' => Auth::id(),
+                'creation_date' => now()->toDateString(),
                 'last_edited_date' => now()->toDateString(),
-                'id_last_editor'   => Auth::id(),
-                'is_deleted'       => false,
+                'id_last_editor' => Auth::id(),
+                'is_deleted' => false,
             ]);
 
             return $this->model->create([
-                'id'    => $content->id,
+                'id' => $content->id,
                 'title' => $data['title'],
             ]);
         });
@@ -90,7 +158,7 @@ class QuestionRepository extends BaseRepository
 
             $contentData = [
                 'last_edited_date' => now()->toDateString(),
-                'id_last_editor'   => Auth::id(),
+                'id_last_editor' => Auth::id(),
             ];
 
             if (isset($data['content_body'])) {
@@ -105,9 +173,9 @@ class QuestionRepository extends BaseRepository
     {
         return DB::transaction(function () use ($model) {
             $model->content->update([
-                'is_deleted'       => true,
-                'content_body'     => '[deleted]',
-                'id_last_editor'   => Auth::id(),
+                'is_deleted' => true,
+                'content_body' => '[deleted]',
+                'id_last_editor' => Auth::id(),
                 'last_edited_date' => now()->toDateString(),
             ]);
 

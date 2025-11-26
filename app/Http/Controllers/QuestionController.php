@@ -23,14 +23,15 @@ class QuestionController extends Controller
             $perPage = $request->query('limit', 20);
             $sort = $request->query('sort', 'votes');
             $tag = $request->query('tag');
+            $search = $request->query('search');
 
-            $questions = $this->questionRepository->getFeed($perPage, $sort, $tag);
+            $questions = $this->questionRepository->getFeed($perPage, $sort, $tag, $search);
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }
 
-            return view('questions.index', compact('questions', 'sort', 'tag'));
+            return view('questions.index', compact('questions', 'sort', 'tag', 'search'));
         } catch (Exception $e) {
             Log::error("Error fetching questions: " . $e->getMessage());
             if ($request->wantsJson()) {
@@ -39,7 +40,8 @@ class QuestionController extends Controller
             return view('questions.index', [
                 'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
                 'sort' => $sort,
-                'tag' => $tag
+                'tag' => $tag,
+                'search' => $search
             ])->withErrors('Unable to load questions at this time.');
         }
     }
