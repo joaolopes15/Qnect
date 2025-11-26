@@ -48,10 +48,16 @@
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 py-6">
+    <main class="max-w-6xl mx-auto px-4 py-6 min-h-screen">
         @yield('content')
     </main>
 
+    <footer class="bg-dark text-white py-4">
+        <div class="container text-center">
+            <a href="{{ route('about') }}" class="text-black hover:text-blue-600 transition me-3">About Us</a>
+            <p class="mt-2 mb-0 text-black">&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
+        </div>
+    </footer>
 </body>
 
 </html>
