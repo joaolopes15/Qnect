@@ -2,33 +2,41 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\FileController;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
-// Import Eloquent relationship classes.
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    // Disable default created_at and updated_at timestamps for this model.
-    public $timestamps  = false;
+    // Desativar timestamps padrão (created_at, updated_at)
+    public $timestamps = false;
+
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'reader';
 
     /**
      * The attributes that are mass assignable.
      *
-     * Only these fields may be filled using methods like create() or update().
-     * This protects against mass-assignment vulnerabilities.
-     *
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'username',
         'email',
         'password',
+        'profile_picture',
+        'registration_date',
+        'is_banned',
     ];
 
     /**
@@ -50,20 +58,48 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            'registration_date' => 'datetime',
+            'is_banned' => 'boolean',
             // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
         ];
     }
 
     /**
-     * Get the cards owned by this user.
-     *
-     * Defines a one-to-many relationship:
-     * a user can have multiple cards.
+     * Get all the content (questions, answers, comments) written by this user.
      */
-    public function cards(): HasMany
+    public function content(): HasMany
     {
-        return $this->hasMany(Card::class);
+        return $this->hasMany(Content::class, 'id_author');
+    }
+
+    public function questions(): Builder
+    {
+        return Question::whereHas('content', fn($q) => $q->where('id_author', $this->id));
+    }
+
+    public function answers(): Builder
+    {
+        return Answer::whereHas('content', fn($q) => $q->where('id_author', $this->id));
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'username';
+    }
+
+    public function administrator(): HasOne
+    {
+        return $this->hasOne(Administrator::class, 'id_reader');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->administrator()->exists();
+    }
+
+    public function getProfilePicture(): string
+    {
+        return FileController::get('profiles', $this->id);
     }
 }
