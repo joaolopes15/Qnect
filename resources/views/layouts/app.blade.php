@@ -20,69 +20,52 @@
     @vite('resources/css/app.css')
 </head>
 
-<body class="bg-gray-50 font-sans text-gray-800">
+<body class="bg-gray-50 font-sans text-gray-800 md:flex">
 
-    <header class="bg-white shadow">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 class="text-2xl font-bold">
-                <a href="{{ route('questions.list') }}" class="hover:text-blue-600 transition">Qnect</a>
-            </h1>
+    @include('layouts.partials.sidebar')
 
-            <form action="{{ route('questions.list') }}" method="GET" class="flex-1 max-w-2xl">
-                    <div class="flex gap-2">
-                        <input 
-                            type="text" 
-                            name="search" 
-                            value="{{ request('search') }}"
-                            placeholder="Search questions..." 
-                            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                        <button 
-                            type="submit" 
-                            class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition whitespace-nowrap"
-                        >
-                            Search
-                        </button>
-                    </div>
-                    
-                    @if(request('sort'))
-                        <input type="hidden" name="sort" value="{{ request('sort') }}">
-                    @endif
-                    @if(request('tag'))
-                        <input type="hidden" name="tag" value="{{ request('tag') }}">
-                    @endif
-                </form>
+    <div class="flex-1 flex flex-col">
+        <main class="flex-1 max-w-6xl mx-auto px-4 py-6 w-full">
+            @yield('content')
+        </main>
+    </div>
 
-            @auth
-                <div class="flex items-center space-x-4">
-                    <a href="{{ route('profile.show') }}" class="text-gray-700">{{ Auth::user()->username }}</a>
-                    @if(Auth::user()->isAdmin())
-                        <a href="{{ route('admin.index') }}"
-                            class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition inline-block">
-                            Admin Panel
-                        </a>
-                    @endif
-                    <form action="{{ route('logout') }}" method="POST" class="inline">
-                        @csrf
-                        <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition">
-                            Logout
-                        </button>
-                    </form>
-                </div>
-            @endauth
-        </div>
-    </header>
+    <!-- Mobile sidebar opener (floating) -->
+    <button id="sidebarOpen"
+        class="md:hidden fixed bottom-4 right-4 z-50 p-3 rounded-full shadow-lg bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        aria-label="Open menu">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+            stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+        </svg>
+    </button>
+    <script>
+        (function() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const openBtn = document.getElementById('sidebarOpen');
+            const closeBtn = document.getElementById('sidebarClose');
 
-    <main class="max-w-6xl mx-auto px-4 py-6 min-h-screen">
-        @yield('content')
-    </main>
+            function openSidebar() {
+                sidebar.classList.remove('-translate-x-full');
+                overlay && overlay.classList.remove('hidden');
+            }
 
-    <footer class="bg-dark text-white py-4">
-        <div class="container text-center">
-            <a href="{{ route('about') }}" class="text-black hover:text-blue-600 transition me-3">About Us</a>
-            <p class="mt-2 mb-0 text-black">&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
-        </div>
-    </footer>
+            function closeSidebar() {
+                sidebar.classList.add('-translate-x-full');
+                overlay && overlay.classList.add('hidden');
+            }
+
+            openBtn && openBtn.addEventListener('click', openSidebar);
+            closeBtn && closeBtn.addEventListener('click', closeSidebar);
+            overlay && overlay.addEventListener('click', closeSidebar);
+
+            // Close on Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeSidebar();
+            });
+        })();
+    </script>
 </body>
 
 </html>
