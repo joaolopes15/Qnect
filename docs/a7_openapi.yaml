@@ -1,30 +1,45 @@
 openapi: 3.1.0
 
 info:
-  title: 'Qnect'
-  description: 'Web Resources Specification (A7) for Qnect'
-  version: 1.0.0
+  title: Qnect
+  description: Web Resources Specification (A7) aligned with current routes.
 
-servers:
-  - url: https://db.fe.up.pt/
-    description: 'Production server'
+  info:
+    title: Qnect
+    description: Web Resources Specification (A7) aligned with current routes.
+    version: 1.0.0
 
-tags:
-  - name: 'M01: Authentication'
-    description: 'Endpoints for user sign-in, sign-out, and registration.'
-  - name: 'M02: User Profile'
-    description: 'Endpoints for user related tasks.'
-  - name: 'M03: Content'
-    description: 'Endpoints for content related tasks.'
-  - name: 'M04: Admin Management'
-    description: 'Endpoints for managing administrative tasks.'
+  servers:
+    - url: https://db.fe.up.pt/
+      description: Production server
 
-paths:
-  /auth/signin:
+  tags:
+    - name: 'M01: Authentication'
+      description: Endpoints for sign-in, registration, and logout.
+    - name: 'M02: Profile'
+      description: Endpoints for managing the authenticated user's profile.
+    - name: 'M03: Users'
+      description: Endpoints for public user resources.
+    - name: 'M04: Questions'
+      description: Endpoints for question resources.
+    - name: 'M05: Answers'
+      description: Endpoints for answer resources.
+    - name: 'M06: Admin'
+      description: Endpoints for administrative tasks.
+    - name: 'M07: Files'
+      description: Endpoints for file uploads.
+    - name: 'M08: Pages'
+      description: Public pages served by the app.
+  /login:
+    get:
+      summary: Login page
+      tags: ['M01: Authentication']
+      responses:
+        '200':
+          description: HTML login form
     post:
-      summary: 'User login'
-      tags:
-        - 'M01: Authentication'
+      summary: User login
+      tags: ['M01: Authentication']
       requestBody:
         required: true
         content:
@@ -32,39 +47,21 @@ paths:
             schema:
               $ref: '#/components/schemas/AuthRequest'
       responses:
-        '200':
-          description: 'Successful login'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserPrivateProfile'
+        '302':
+          description: Redirect on success
         '401':
-          description: 'Invalid email or password'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid email or password
 
-  /auth/signout:
-    post:
-      summary: 'User logout'
-      tags:
-        - 'M01: Authentication'
+  /register:
+    get:
+      summary: Registration page
+      tags: ['M01: Authentication']
       responses:
-        '204':
-          description: 'Successful logout'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /auth/signup:
+        '200':
+          description: HTML registration form
     post:
-      summary: 'Create a new user'
-      tags:
-        - 'M01: Authentication'
+      summary: Create a new user
+      tags: [M01: Authentication]
       requestBody:
         required: true
         content:
@@ -72,49 +69,98 @@ paths:
             schema:
               $ref: '#/components/schemas/UserCreate'
       responses:
-        '201':
-          description: 'User created successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserPrivateProfile'
+        '302':
+          description: Redirect on success
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
         '409':
-          description: 'Conflict'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
 
-  /users/me:
-    get:
-      summary: 'Get my profile'
-      tags:
-        - 'M02: User Profile'
+  /logout:
+    post:
+      summary: User logout
+      tags: [M01: Authentication]
       responses:
-        '200':
-          description: 'Successful retrieval of your profile'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserPrivateProfile'
+        '302':
+          description: Redirect on success
         '401':
           description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+
+  /users:
+    get:
+      summary: Get list of users
+      description: Returns a list of public user profiles.
+      tags: ['M03: Users']
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful retrieval of user list
+
+  /users/{user}:
+    get:
+      summary: Get public user profile
+      tags: ['M03: Users']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful retrieval of public user profile
+        '404':
+          description: User not found
+
+  /users/{user}/questions:
+    get:
+      summary: Get a user's questions
+      tags: ['M03: Users']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful retrieval of user's questions
+
+  /users/{user}/answers:
+    get:
+      summary: Get a user's answers
+      tags: ['M03: Users']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful retrieval of user's answers
+
+  /profile:
+    get:
+      summary: Get my profile
+      tags: ['M02: Profile']
+      responses:
+        '200':
+          description: Successful retrieval of your profile
+        '401':
+          description: Unauthorized
     patch:
-      summary: 'Update my profile'
-      tags:
-        - 'M02: User Profile'
+      summary: Update my profile
+      tags: ['M02: Profile']
       requestBody:
-        description: 'Fields to update'
         required: true
         content:
           application/json:
@@ -122,50 +168,29 @@ paths:
               $ref: '#/components/schemas/UserUpdate'
       responses:
         '200':
-          description: 'User updated successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserPrivateProfile'
+          description: User updated successfully
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
         '409':
-          description: 'Conflict'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    delete:
-      summary: 'Delete my account'
-      tags:
-        - 'M02: User Profile'
-      responses:
-        '204':
-          description: 'User deleted successfully'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
 
-  /users/me/password:
+  /profile/edit:
+    get:
+      summary: Edit profile page
+      tags: ['M02: Profile']
+      responses:
+        '200':
+          description: HTML edit profile page
+        '401':
+          description: Unauthorized
+
+  /profile/password:
     put:
-      summary: 'Change my password'
-      tags:
-        - 'M02: User Profile'
+      summary: Change my password
+      tags: ['M02: Profile']
       requestBody:
-        description: 'Current and new password'
         required: true
         content:
           application/json:
@@ -173,99 +198,55 @@ paths:
               $ref: '#/components/schemas/PasswordUpdate'
       responses:
         '200':
-          description: 'Password changed successfully'
+          description: Password changed successfully
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
         '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
 
-  /users/{username}:
+  /profile/picture:
+    post:
+      summary: Update my profile picture
+      tags: [M02: Profile]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                picture:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Profile picture updated successfully
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+  /questions:
     get:
-      summary: Get public user profile by username
-      tags:
-        - 'M02: User Profile'
+      summary: Get list of questions
+      tags: ['M04: Questions']
       parameters:
-        - name: username
-          in: path
-          required: true
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
           schema:
             type: string
       responses:
         '200':
-          description: 'Successful retrieval of public user profile'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserPublicProfile'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'User not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /users:
-    get:
-      summary: 'Get list of users'
-      description: 'Returns a paginated list of public user profiles.'
-      tags:
-        - 'M02: User Profile'
-      parameters:
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 20
-        - name: offset
-          in: query
-          schema:
-            type: integer
-            default: 0
-      responses:
-        '200':
-          description: 'Successful retrieval of user list'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedUsers'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /questions:
+          description: Successful retrieval of question list
     post:
-      summary: 'Create a new question'
-      tags:
-        - 'M03: Content'
+      summary: Create a new question
+      tags: ['M04: Questions']
       requestBody:
         required: true
         content:
@@ -274,99 +255,38 @@ paths:
               $ref: '#/components/schemas/QuestionCreate'
       responses:
         '201':
-          description: 'Question created successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Question'
+          description: Question created successfully
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    get:
-      summary: 'Get list of questions'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 20
-        - name: offset
-          in: query
-          schema:
-            type: integer
-            default: 0
-        - name: tag
-          in: query
-          schema:
-            type: string
-            description: 'Filter questions by tag name'
-      responses:
-        '200':
-          description: 'Successful retrieval of question list'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedQuestions'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
 
-  /questions/{questionId}:
+  /questions/{id}:
     get:
-      summary: 'Get a question by ID'
-      tags:
-        - 'M03: Content'
+      summary: Get a question by ID
+      tags: ['M04: Questions']
       parameters:
-        - name: questionId
+        - name: id
           in: path
           required: true
           schema:
             type: string
-            format: uuid
       responses:
         '200':
-          description: 'Successful retrieval of question'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Question'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Successful retrieval of question
         '404':
-          description: 'Question not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Question not found
+
+  /questions/{question}:
     patch:
-      summary: 'Update a question'
-      tags:
-        - 'M03: Content'
+      summary: Update a question
+      tags: ['M04: Questions']
       parameters:
-        - name: questionId
+        - name: question
           in: path
           required: true
           schema:
             type: string
-            format: uuid
       requestBody:
         required: true
         content:
@@ -375,80 +295,44 @@ paths:
               $ref: '#/components/schemas/QuestionUpdate'
       responses:
         '200':
-          description: 'Question updated successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Question'
+          description: Question updated successfully
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
         '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
         '404':
-          description: 'Question not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Question not found
     delete:
-      summary: 'Delete a question'
-      tags:
-        - 'M03: Content'
+      summary: Delete a question
+      tags: [M04: Questions]
       parameters:
-        - name: questionId
+        - name: question
           in: path
           required: true
           schema:
             type: string
-            format: uuid
       responses:
         '204':
-          description: 'Question deleted successfully'
+          description: Question deleted successfully
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
         '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
         '404':
-          description: 'Question not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Question not found
 
-  /questions/{questionId}/answers:
+  /questions/{question}/answers:
     post:
-      summary: 'Post an answer to a question'
-      tags:
-        - 'M03: Content'
+      summary: Post an answer to a question
+      tags: ['M05: Answers']
       parameters:
-        - name: questionId
+        - name: question
           in: path
           required: true
           schema:
             type: string
-            format: uuid
       requestBody:
         required: true
         content:
@@ -457,124 +341,24 @@ paths:
               $ref: '#/components/schemas/AnswerCreate'
       responses:
         '201':
-          description: 'Answer posted successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Answer'
+          description: Answer posted successfully
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
         '404':
-          description: 'Question not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    get:
-      summary: 'Get answers for a question'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 20
-        - name: offset
-          in: query
-          schema:
-            type: integer
-            default: 0
-      responses:
-        '200':
-          description: 'Successful retrieval of answers'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedAnswers'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Question not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Question not found
 
-  /questions/{questionId}/answers/{answerId}:
-    get:
-      summary: 'Get an answer by ID'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: answerId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: 'Successful retrieval of answer'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Answer'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Answer not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+  /answers/{answer}:
     patch:
-      summary: 'Update an answer'
-      tags:
-        - 'M03: Content'
+      summary: Update an answer
+      tags: ['M05: Answers']
       parameters:
-        - name: questionId
+        - name: answer
           in: path
           required: true
           schema:
             type: string
-            format: uuid
-        - name: answerId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
       requestBody:
         required: true
         content:
@@ -583,686 +367,232 @@ paths:
               $ref: '#/components/schemas/AnswerUpdate'
       responses:
         '200':
-          description: 'Answer updated successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Answer'
+          description: Answer updated successfully
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
         '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
         '404':
-          description: 'Answer not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Answer not found
+
+  /questions/{question}/answers/{answer}:
     delete:
-      summary: 'Delete an answer'
-      tags:
-        - 'M03: Content'
+      summary: Delete an answer
+      tags: ['M05: Answers']
       parameters:
-        - name: questionId
+        - name: question
           in: path
           required: true
           schema:
             type: string
-            format: uuid
-        - name: answerId
+        - name: answer
           in: path
           required: true
           schema:
             type: string
-            format: uuid
       responses:
         '204':
-          description: 'Answer deleted successfully'
+          description: Answer deleted successfully
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
         '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
         '404':
-          description: 'Answer not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Answer not found
 
-  /questions/{questionId}/vote:
-    post:
-      summary: 'Vote on a question'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        description: 'Vote value: 1 for upvote, -1 for downvote, 0 to remove vote'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VoteRequest'
+  /admin:
+    get:
+      summary: Admin dashboard
+      tags: ['M06: Admin']
       responses:
         '200':
-          description: 'Question vote updated successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Question'
-        '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Admin page
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Question not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          description: Forbidden
 
-  /questions/{questionId}/answers/{answerId}/vote:
-    post:
-      summary: 'Vote on an answer'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: answerId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        description: 'Vote value: 1 for upvote, -1 for downvote, 0 to remove vote'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VoteRequest'
+  /admin/users/create:
+    get:
+      summary: Admin create user page
+      tags: ['M06: Admin']
       responses:
         '200':
-          description: 'Answer vote updated successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Answer'
-        '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Admin user creation page
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Answer not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          description: Forbidden
 
-  /questions/{questionId}/comments:
+  /admin/users:
     post:
-      summary: 'Post a comment to a question'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      summary: Admin create user
+      tags: ['M06: Admin']
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CommentCreate'
+              $ref: '#/components/schemas/UserCreate'
       responses:
         '201':
-          description: 'Comment posted successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Comment'
+          description: User created successfully
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Question not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    get:
-      summary: 'Get comments for a question'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 20
-        - name: offset
-          in: query
-          schema:
-            type: integer
-            default: 0
-      responses:
-        '200':
-          description: 'Successful retrieval of comments'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedComments'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Question not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          description: Forbidden
 
-  /questions/{questionId}/comments/{commentId}:
+  /admin/users/{user}/edit:
     get:
-      summary: 'Get a comment by ID'
-      tags:
-        - 'M03: Content'
+      summary: Admin edit user page
+      tags: ['M06: Admin']
       parameters:
-        - name: questionId
+        - name: user
           in: path
           required: true
           schema:
             type: string
-            format: uuid
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
       responses:
         '200':
-          description: 'Successful retrieval of comment'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Comment'
+          description: Admin user edit page
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          description: Forbidden
         '404':
-          description: 'Comment not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: User not found
+
+  /admin/users/{user}:
     patch:
-      summary: 'Update a comment'
-      tags:
-        - 'M03: Content'
+      summary: Admin update user
+      tags: ['M06: Admin']
       parameters:
-        - name: questionId
+        - name: user
           in: path
           required: true
           schema:
             type: string
-            format: uuid
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CommentUpdate'
+              $ref: '#/components/schemas/UserUpdate'
       responses:
         '200':
-          description: 'Comment updated successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Comment'
+          description: User updated successfully
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
         '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
         '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
         '404':
-          description: 'Comment not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    delete:
-      summary: 'Delete a comment'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '204':
-          description: 'Comment deleted successfully'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Comment not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: User not found
 
-  /questions/{questionId}/answers/{answerId}/comments:
+  /file/upload:
     post:
-      summary: 'Post a comment to an answer'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: answerId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      summary: Upload a file
+      tags: ['M07: Files']
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              $ref: '#/components/schemas/CommentCreate'
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
       responses:
-        '201':
-          description: 'Comment posted successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Comment'
+        '200':
+          description: File uploaded successfully
         '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Answer not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    get:
-      summary: 'Get comments for an answer'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: answerId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 20
-        - name: offset
-          in: query
-          schema:
-            type: integer
-            default: 0
-      responses:
-        '200':
-          description: 'Successful retrieval of comments'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedComments'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Answer not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
 
-  /questions/{questionId}/answers/{answerId}/comments/{commentId}:
+  /about:
     get:
-      summary: 'Get a comment by ID'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: answerId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      summary: About page
+      tags: ['M08: Pages']
       responses:
         '200':
-          description: 'Successful retrieval of comment'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Comment'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Comment not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    patch:
-      summary: 'Update a comment'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: answerId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CommentUpdate'
-      responses:
-        '200':
-          description: 'Comment updated successfully'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Comment'
-        '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Comment not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    delete:
-      summary: 'Delete a comment'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: answerId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '204':
-          description: 'Comment deleted successfully'
-        '401':
-          description: 'Unauthorized'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: 'Forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: 'Comment not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: About page
 
-  /search:
-    get:
-      summary: 'Search for content'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: q
-          in: query
-          required: true
-          schema:
-            type: string
-          description: 'The search query string.'
-        - name: type
-          in: query
-          schema:
-            type: string
-            enum: ['question', 'user', 'tag']
-          description: 'Optionally limit search to a specific content type.'
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 20
-        - name: offset
-          in: query
-          schema:
-            type: integer
-            default: 0
-      responses:
-        '200':
-          description: 'Search results'
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  questions:
-                    $ref: '#/components/schemas/PaginatedQuestions'
-                  users:
-                    $ref: '#/components/schemas/PaginatedUsers'
-                  tags:
-                    $ref: '#/components/schemas/PaginatedTags'
-        '400':
-          description: 'Bad request'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /tags:
-    get:
-      summary: 'Get list of all tags'
-      tags:
-        - 'M03: Content'
-      parameters:
-        - name: limit
-          in: query
-          schema:
+components:
+  schemas:
+    AuthRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        remember:
+          type: boolean
+          default: false
+      required: [email, password]
+    UserCreate:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        username:
+          type: string
+          maxLength: 30
+      required: [email, password, username]
+    UserUpdate:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+          maxLength: 30
+    PasswordUpdate:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+      required: [currentPassword, newPassword]
+    QuestionCreate:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+      required: [title, body]
+    QuestionUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+    AnswerCreate:
+      type: object
+      properties:
+        body:
+          type: string
+      required: [body]
+    AnswerUpdate:
+      type: object
+      properties:
+        body:
+          type: string
             type: integer
             default: 20
         - name: offset
