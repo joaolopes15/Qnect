@@ -1,6 +1,25 @@
 @extends('layouts.app')
 
 @section('content')
+    <div class="mb-8">
+        <form action="{{ route('questions.list') }}" method="GET" class="w-full">
+            <div class="flex justify-center gap-2">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search questions..."
+                    class="w-full max-w-xl px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit"
+                    class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition whitespace-nowrap">
+                    Search
+                </button>
+            </div>
+
+            @if (request('sort'))
+                <input type="hidden" name="sort" value="{{ request('sort') }}">
+            @endif
+            @if (request('tag'))
+                <input type="hidden" name="tag" value="{{ request('tag') }}">
+            @endif
+        </form>
+    </div>
 
     {{-- Create Question --}}
     @auth

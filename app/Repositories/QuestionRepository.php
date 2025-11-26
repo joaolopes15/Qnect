@@ -57,9 +57,11 @@ class QuestionRepository extends BaseRepository
                 ->selectRaw("
                     ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank
                 ", [$phrase])
-                ->whereRaw("
-                    question.document_tsv @@ phraseto_tsquery('english', ?)
-                ", [$phrase])
+                ->where(function ($q) use ($phrase) {
+                    $q->where('question.title', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%')
+                        ->orWhere('content.content_body', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%');
+                })
+                ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase])
                 ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
                 ->orderByDesc('rank')
                 ->orderByDesc('votes')
@@ -76,17 +78,11 @@ class QuestionRepository extends BaseRepository
                 'content.id_author',
                 'content.creation_date'
             )
-            ->selectRaw('COALESCE(SUM(CASE vote.value WHEN \'+1\' THEN 1 WHEN \'-1\' THEN -1 END), 0) as votes')
+            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as votes")
             ->selectRaw("
-                GREATEST(
-                    ts_rank_cd(question.document_tsv, plainto_tsquery('english', ?), 32),
-                    ts_rank_cd(question.document_tsv, to_tsquery('english', ? || ':*'), 32)
-                ) as rank
-            ", [$searchTerm, $searchTerm])
-            ->whereRaw("
-                question.document_tsv @@ plainto_tsquery('english', ?)
-                OR question.document_tsv @@ to_tsquery('english', ? || ':*')
-            ", [$searchTerm, $searchTerm])
+                ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank
+            ", [$searchTerm])
+            ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$searchTerm])
             ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
             ->orderByDesc('rank')
             ->orderByDesc('votes')
