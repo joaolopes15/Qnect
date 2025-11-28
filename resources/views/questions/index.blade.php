@@ -2,7 +2,8 @@
 
 @section('content')
     <div class="mb-8">
-        <form action="{{ route('questions.list') }}" method="GET" class="w-full">
+        {{-- ADDED id="search-form" to link with JS --}}
+        <form action="{{ route('questions.list') }}" method="GET" class="w-full" id="search-form">
             <div class="flex justify-center gap-2">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search questions..."
                     class="w-full max-w-xl px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -12,9 +13,9 @@
                 </button>
             </div>
 
-            @if (request('sort'))
-                <input type="hidden" name="sort" value="{{ request('sort') }}">
-            @endif
+            {{-- ALWAYS include this input so JS can easily manage the current sort state --}}
+            <input type="hidden" name="sort" id="sort-input" value="{{ request('sort', 'votes') }}">
+            
             @if (request('tag'))
                 <input type="hidden" name="tag" value="{{ request('tag') }}">
             @endif
@@ -49,32 +50,128 @@
         </p>
     @endguest
 
-    <h1 class="text-3xl font-bold mb-6">Top Questions</h1>
-
-    <div class="space-y-4">
-        @forelse($questions as $question)
-            <div class="question-card bg-white border rounded shadow p-4 hover:shadow-lg transition">
-                <h2 class="text-xl font-semibold mb-2">
-                    <a href="{{ route('questions.show', $question->id) }}" class="text-blue-600 hover:underline">
-                        {{ $question->title }}
-                    </a>
-                </h2>
-                <p class="text-sm text-gray-500 mb-2">
-                    Author: {{ $question->content->author->username ?? 'Unknown' }} |
-                    Votes: {{ $question->votes }}
-                </p>
-                <div class="tags flex flex-wrap gap-2">
-                    @foreach ($question->tags as $tag)
-                        <span class="bg-blue-200 text-blue-800 px-2 py-1 rounded text-sm">{{ $tag->name }}</span>
-                    @endforeach
-                </div>
-            </div>
-        @empty
-            <p class="text-gray-600">No questions found.</p>
-        @endforelse
+    {{-- Sort Navigation Bar --}}
+    <div class="flex border-b border-gray-200 mb-6">
+        <button type="button"
+            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ request('sort', 'votes') === 'votes' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            data-sort="votes">
+            Top
+        </button>
+        <button type="button"
+            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ request('sort') === 'date' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            data-sort="date">
+            Recent
+        </button>
     </div>
 
-    <div class="mt-6">
-        {{ $questions->links() }}
+    {{-- Dynamic Content Container Wrapper --}}
+    <div id="questions-container-wrapper" class="relative overflow-hidden min-h-[200px]">
+        <div id="questions-container" class="transition-transform duration-500 ease-in-out transform translate-x-0">
+            @include('partials.questions_list', ['questions' => $questions])
+        </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const buttons = document.querySelectorAll('.sort-btn');
+    const wrapper = document.getElementById('questions-container-wrapper');
+    let currentContainer = document.getElementById('questions-container');
+    const sortInput = document.getElementById('sort-input');
+    const searchForm = document.getElementById('search-form'); 
+    
+    const TRANSITION_DURATION = 500; 
+    
+    let currentSort = sortInput && sortInput.value ? sortInput.value : 'votes';
+
+    function getCurrentFilters() {
+        const formData = new FormData(searchForm);
+        const params = new URLSearchParams();
+        for (const [key, value] of formData.entries()) {
+            if (value) params.append(key, value);
+        }
+        return params;
+    }
+
+    function fetchQuestions(sort, direction) {
+        const params = getCurrentFilters();
+        params.set('sort', sort);
+        params.delete('page'); 
+
+        const url = `${searchForm.action}?${params.toString()}`;
+
+        const slideOutClass = direction === 'forward' ? 'translate-x-[-100%]' : 'translate-x-[100%]';
+        const slideInStartClass = direction === 'forward' ? 'translate-x-[100%]' : 'translate-x-[-100%]';
+
+        wrapper.style.height = `${currentContainer.offsetHeight}px`;
+
+        const newContainer = document.createElement('div');
+        newContainer.className = `absolute inset-0 w-full transition-transform duration-500 ease-in-out transform ${slideInStartClass}`;
+        
+        fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network response error');
+            return response.text();
+        })
+        .then(html => {
+            newContainer.innerHTML = html;
+            wrapper.appendChild(newContainer);
+
+            void newContainer.offsetWidth;
+
+            currentContainer.classList.add('absolute', 'inset-0', 'w-full', slideOutClass);
+            currentContainer.classList.remove('translate-x-0');
+            
+            newContainer.classList.remove(slideInStartClass);
+            newContainer.classList.add('translate-x-0');
+
+            setTimeout(() => {
+                currentContainer.remove();
+                
+                newContainer.id = 'questions-container';
+                newContainer.classList.remove('absolute', 'inset-0', 'w-full');
+                
+                currentContainer = newContainer;
+                wrapper.style.height = ''; 
+                
+                window.history.pushState({}, '', url);
+            }, TRANSITION_DURATION);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            wrapper.style.height = '';
+        });
+    }
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const newSort = btn.dataset.sort;
+
+            if (newSort === currentSort) return;
+
+            let direction = 'forward';
+            
+            if (currentSort === 'date' && newSort === 'votes') {
+                direction = 'backward';
+            }
+
+            buttons.forEach(b => {
+                b.classList.remove('border-blue-600', 'text-blue-600');
+                b.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+            });
+            btn.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+            btn.classList.add('border-blue-600', 'text-blue-600');
+
+            if(sortInput) sortInput.value = newSort;
+            
+            fetchQuestions(newSort, direction);
+            
+            currentSort = newSort;
+        });
+    });
+});
+</script>
+@endpush
