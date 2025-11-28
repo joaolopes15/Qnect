@@ -8,7 +8,8 @@
             </h2>
             <p class="text-sm text-gray-500 mb-2">
                 Author: {{ $question->content->author->username ?? 'Unknown' }} |
-                Votes: {{ $question->votes }}
+                Votes: {{ $question->votes }} |
+                Date: {{ $question->content->creation_date->format('M d, Y') }}
             </p>
             <div class="tags flex flex-wrap gap-2">
                 @foreach ($question->tags as $tag)

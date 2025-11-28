@@ -18,7 +18,7 @@ class QuestionRepository extends BaseRepository
     public function getFeed(int $perPage, string $sort, ?string $tag, ?string $search = null)
     {
         $query = $search
-            ? $this->buildSearchQuery($search)
+            ? $this->buildSearchQuery($search, $sort)
             : $this->buildDefaultQuery($sort);
 
         if ($tag) {
@@ -30,7 +30,7 @@ class QuestionRepository extends BaseRepository
         return $query->paginate($perPage)->withQueryString();
     }
 
-    private function buildSearchQuery(string $search)
+    private function buildSearchQuery(string $search, string $sort)
     {
         $searchTerm = trim($search);
 
@@ -40,35 +40,7 @@ class QuestionRepository extends BaseRepository
             strlen($searchTerm) > 2
         );
 
-        if ($isPhraseSearch) {
-            $phrase = trim($searchTerm, '"');
-
-            return $this->model->query()
-                ->join('content', 'question.id', '=', 'content.id')
-                ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
-                ->select(
-                    'question.id',
-                    'question.title',
-                    'content.content_body',
-                    'content.id_author',
-                    'content.creation_date'
-                )
-                ->selectRaw('COALESCE(SUM(CASE vote.value WHEN \'+1\' THEN 1 WHEN \'-1\' THEN -1 END), 0) as votes')
-                ->selectRaw("
-                    ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank
-                ", [$phrase])
-                ->where(function ($q) use ($phrase) {
-                    $q->where('question.title', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%')
-                        ->orWhere('content.content_body', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%');
-                })
-                ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase])
-                ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
-                ->orderByDesc('rank')
-                ->orderByDesc('votes')
-                ->with(['content.author', 'tags']);
-        }
-
-        return $this->model->query()
+        $baseQuery = $this->model->query()
             ->join('content', 'question.id', '=', 'content.id')
             ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
             ->select(
@@ -78,15 +50,54 @@ class QuestionRepository extends BaseRepository
                 'content.id_author',
                 'content.creation_date'
             )
-            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as votes")
-            ->selectRaw("
-                ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank
-            ", [$searchTerm])
-            ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$searchTerm])
-            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
-            ->orderByDesc('rank')
-            ->orderByDesc('votes')
-            ->with(['content.author', 'tags']);
+            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as votes");
+
+        if ($isPhraseSearch) {
+            $phrase = trim($searchTerm, '"');
+
+            $query = $baseQuery
+                ->selectRaw("
+                    ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank
+                ", [$phrase])
+                ->where(function ($q) use ($phrase) {
+                    $q->where('question.title', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%')
+                        ->orWhere('content.content_body', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%');
+                })
+                ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase]);
+
+
+        } else {
+            $query = $baseQuery
+                ->selectRaw("
+                    ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank
+                ", [$searchTerm])
+                ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$searchTerm]);
+        }
+
+        $query->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
+              ->with(['content.author', 'tags']);
+
+        $orderClause = '';
+
+        switch ($sort) {
+            case 'votes':
+                // Primary: Votes (Community judgment), Secondary: Rank
+                $orderClause = 'votes DESC, rank DESC';
+                break;
+            case 'date':
+                // Primary: Date (Timeliness), Secondary: Rank
+                $orderClause = 'content.creation_date DESC, rank DESC';
+                break;
+            case 'relevance':
+            default:
+                // Primary: Rank (Search quality), Secondary: Votes
+                $orderClause = 'rank DESC, votes DESC';
+                break;
+        }
+
+        $query->orderByRaw($orderClause);
+
+        return $query;
     }
 
     private function buildDefaultQuery(string $sort)
@@ -99,7 +110,10 @@ class QuestionRepository extends BaseRepository
             ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
             ->with(['content.author', 'tags']);
 
-        return $sort === 'votes'
+        // When no search is present, 'relevance' is handled as 'votes'
+        $isTopSort = ($sort === 'relevance' || $sort === 'votes');
+
+        return $isTopSort
             ? $query->orderByDesc('votes')
             : $query->orderByDesc('content.creation_date');
     }
