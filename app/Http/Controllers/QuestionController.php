@@ -58,11 +58,27 @@ class QuestionController extends Controller
                 abort(404);
             }
 
+            $question->load([
+                'answers.content.author',
+                'answers.votes',
+                'answers.comments.content.author',
+                'answers.comments.votes'
+            ]);
+
+            $answers = $question->answers->sortByDesc(function ($answer) {
+                return $answer->votes->where('value', '+1')->count() - 
+                       $answer->votes->where('value', '-1')->count();
+            });
+
             if ($request->wantsJson()) {
                 return $this->sendResponse($question, 'Question retrieved successfully.');
             }
 
-            return view('questions.show', compact('question'));
+            return view('questions.show', [
+                'question' => $question,
+                'answers'  => $answers 
+            ]);
+
         } catch (Exception $e) {
             Log::error("Error fetching question {$id}: " . $e->getMessage());
             if ($request->wantsJson()) {
