@@ -15,7 +15,7 @@ class QuestionRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    public function getFeed(int $perPage, string $sort, ?string $tag, ?string $search = null)
+    public function getFeed(int $perPage, string $sort, ?string $tag, ?string $search = null, ?string $filterSolved = null, ?string $filterUnsolved = null)
     {
         $query = $search
             ? $this->buildSearchQuery($search, $sort)
@@ -27,7 +27,30 @@ class QuestionRepository extends BaseRepository
             });
         }
 
+        $this->applySolvedFilters($query, $filterSolved, $filterUnsolved);
+
         return $query->paginate($perPage)->withQueryString();
+    }
+
+    private function applySolvedFilters($query, ?string $filterSolved, ?string $filterUnsolved)
+    {
+        if ($filterSolved && $filterUnsolved) {
+            return;
+        }
+        
+        if ($filterSolved && !$filterUnsolved) {
+            $query->whereHas('acceptedAnswer');
+            return;
+        }
+        
+        if (!$filterSolved && $filterUnsolved) {
+            $query->whereDoesntHave('acceptedAnswer');
+            return;
+        }
+
+        if (!$filterSolved && !$filterUnsolved) {
+            $query->whereRaw('FALSE');
+        }
     }
 
     private function buildSearchQuery(string $search, string $sort)

@@ -20,12 +20,24 @@ class QuestionController extends Controller
     public function index(Request $request)
     {
         try {
+            // Default values
+            $defaultSort = 'votes';
+            $defaultFilterSolved = 1;
+            $defaultFilterUnsolved = 1;
+
+            // Redirect if no sort/filter is set
+            if (!$request->hasAny(['sort', 'filter_solved', 'filter_unsolved'])) {
+                return redirect()->to("/questions?sort={$defaultSort}&filter_solved={$defaultFilterSolved}&filter_unsolved={$defaultFilterUnsolved}");
+            }
+
             $perPage = $request->query('limit', 20);
             $sort = $request->query('sort', 'votes');
             $tag = $request->query('tag');
             $search = $request->query('search');
+            $filterSolved = $request->query('filter_solved');
+            $filterUnsolved = $request->query('filter_unsolved');
 
-            $questions = $this->questionRepository->getFeed($perPage, $sort, $tag, $search);
+            $questions = $this->questionRepository->getFeed($perPage, $sort, $tag, $search, $filterSolved, $filterUnsolved);
 
             if ($request->ajax()) {
                 return view('partials.questions_list', compact('questions'))->render();
@@ -35,7 +47,7 @@ class QuestionController extends Controller
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }
 
-            return view('questions.index', compact('questions', 'sort', 'tag', 'search'));
+            return view('questions.index', compact('questions', 'sort', 'tag', 'search', 'filterSolved', 'filterUnsolved'));
         } catch (Exception $e) {
             Log::error("Error fetching questions: " . $e->getMessage());
             if ($request->wantsJson()) {

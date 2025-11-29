@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Question extends Model
@@ -43,5 +44,10 @@ class Question extends Model
     public function votes(): HasMany
     {
         return $this->hasMany(Vote::class, 'id_content', 'id');
+    }
+
+    public function acceptedAnswer()
+    {
+        return $this->hasOne(\App\Models\AcceptedAnswer::class, 'question_id');
     }
 }

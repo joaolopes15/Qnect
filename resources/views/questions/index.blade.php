@@ -55,24 +55,38 @@
         </p>
     @endguest
 
-    {{-- Sort Navigation Bar --}}
-    <div class="flex border-b border-gray-200 mb-6">
-        <button type="button"
-            class="sort-btn px-4 py-2 text-sm font-medium rounded-l-md shadow-sm {{ $currentSort === 'relevant' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
-            data-sort="relevant">
-            Relevant
-        </button>
-        
-        <button type="button"
-            class="sort-btn px-4 py-2 text-sm font-medium rounded-none shadow-sm {{ $currentSort === 'votes' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
-            data-sort="votes">
-            Top
-        </button>
-        <button type="button"
-            class="sort-btn px-4 py-2 text-sm font-medium rounded-r-md shadow-sm {{ $currentSort === 'date' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
-            data-sort="date">
-            Recent
-        </button>
+    {{-- Sort/Filter Navigation Bar --}}
+    <div class="flex items-center justify-between border-b border-gray-200 mb-6">
+        <div class="flex">
+            <button type="button"
+                class="sort-btn px-4 py-2 text-sm font-medium rounded-l-md shadow-sm {{ $currentSort === 'relevant' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
+                data-sort="relevant">
+                Relevant
+            </button>
+            
+            <button type="button"
+                class="sort-btn px-4 py-2 text-sm font-medium rounded-none shadow-sm {{ $currentSort === 'votes' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
+                data-sort="votes">
+                Top
+            </button>
+
+            <button type="button"
+                class="sort-btn px-4 py-2 text-sm font-medium rounded-r-md shadow-sm {{ $currentSort === 'date' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
+                data-sort="date">
+                Recent
+            </button>
+        </div>
+
+        <div class="flex space-x-2">
+            <label class="inline-flex items-center gap-1 px-3 py-2 bg-gray-100 rounded-md shadow-sm cursor-pointer hover:bg-gray-200">
+                <input type="checkbox" name="filter_solved" checked class="w-4 h-4 text-blue-600 rounded">
+                <span>Solved</span>
+            </label>
+            <label class="inline-flex items-center gap-1 px-3 py-2 bg-gray-100 rounded-md shadow-sm cursor-pointer hover:bg-gray-200">
+                <input type="checkbox" name="filter_unsolved" checked class="w-4 h-4 text-blue-600 rounded">
+                <span>Unsolved</span>
+            </label>
+        </div>
     </div>
 
     {{-- Dynamic Content Container Wrapper --}}
@@ -102,6 +116,18 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const [key, value] of formData.entries()) {
             if (value) params.append(key, value);
         }
+        const solvedCheckbox = document.querySelector('input[name="filter_solved"]');
+        const unsolvedCheckbox = document.querySelector('input[name="filter_unsolved"]');
+        if (solvedCheckbox && solvedCheckbox.checked) {
+            params.set('filter_solved', '1');
+        } else {
+            params.delete('filter_solved');
+        }
+        if (unsolvedCheckbox && unsolvedCheckbox.checked) {
+            params.set('filter_unsolved', '1');
+        } else {
+            params.delete('filter_unsolved');
+        }
         return params;
     }
 
@@ -111,6 +137,27 @@ document.addEventListener('DOMContentLoaded', () => {
         params.delete('page'); 
 
         const url = `${searchForm.action}?${params.toString()}`;
+
+        if (direction === 'fade') {
+            const container = currentContainer;
+            container.style.transition = 'opacity 0.3s';
+            container.style.opacity = 0;
+
+            setTimeout(() => {
+                fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(r => r.text())
+                    .then(html => {
+                        container.innerHTML = html;
+                        container.style.opacity = 1;
+                        window.history.pushState({}, '', url);
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        container.style.opacity = 1;
+                    });
+            }, 300); 
+            return;
+        }
 
         const slideOutClass = direction === 'forward' ? 'translate-x-[-100%]' : 'translate-x-[100%]';
         const slideInStartClass = direction === 'forward' ? 'translate-x-[100%]' : 'translate-x-[-100%]';
@@ -185,6 +232,28 @@ document.addEventListener('DOMContentLoaded', () => {
             
             currentSort = newSort;
         });
+    });
+
+    document.querySelectorAll('input[name^="filter_"]').forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+            const solved = document.querySelector('input[name="filter_solved"]');
+            const unsolved = document.querySelector('input[name="filter_unsolved"]');
+
+            if (!solved.checked && !unsolved.checked) {
+                checkbox.checked = true;
+                return;
+            }
+
+            fetchQuestions(currentSort, 'fade');
+        });
+    });
+
+    searchForm.addEventListener('submit', (e) => {
+        const solved = document.querySelector('input[name="filter_solved"]');
+        const unsolved = document.querySelector('input[name="filter_unsolved"]');
+
+        if (solved && !searchForm.contains(solved)) searchForm.appendChild(solved);
+        if (unsolved && !searchForm.contains(unsolved)) searchForm.appendChild(unsolved);
     });
 });
 </script>
