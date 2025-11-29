@@ -56,14 +56,14 @@
     @endguest
 
     {{-- Sort/Filter Navigation Bar --}}
-    <div class="flex items-center justify-between border-b border-gray-200 mb-6">
-        <div class="flex">
+    <div class="flex flex-wrap items-center justify-between border-b border-gray-200 mb-6 gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <button type="button"
                 class="sort-btn px-4 py-2 text-sm font-medium rounded-l-md shadow-sm {{ $currentSort === 'relevant' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
                 data-sort="relevant">
                 Relevant
             </button>
-            
+
             <button type="button"
                 class="sort-btn px-4 py-2 text-sm font-medium rounded-none shadow-sm {{ $currentSort === 'votes' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
                 data-sort="votes">
@@ -77,12 +77,17 @@
             </button>
         </div>
 
-        <div class="flex space-x-2">
-            <label class="inline-flex items-center gap-1 px-3 py-2 bg-gray-100 rounded-md shadow-sm cursor-pointer hover:bg-gray-200">
+        <div class="ml-4 flex-1 min-w-35">
+            <input type="text" name="filter_tag" id="filter-tag-input" placeholder="Filter by tag..."
+                class="h-10 w-full min-w-0 px-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="flex space-x-2 ml-4">
+            <label class="inline-flex items-center gap-1 h-10 px-3 bg-gray-100 rounded-md shadow-sm cursor-pointer hover:bg-gray-200">
                 <input type="checkbox" name="filter_solved" checked class="w-4 h-4 text-blue-600 rounded">
                 <span>Solved</span>
             </label>
-            <label class="inline-flex items-center gap-1 px-3 py-2 bg-gray-100 rounded-md shadow-sm cursor-pointer hover:bg-gray-200">
+            <label class="inline-flex items-center gap-1 h-10 px-3 bg-gray-100 rounded-md shadow-sm cursor-pointer hover:bg-gray-200">
                 <input type="checkbox" name="filter_unsolved" checked class="w-4 h-4 text-blue-600 rounded">
                 <span>Unsolved</span>
             </label>
@@ -119,6 +124,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const solvedCheckbox = document.querySelector('input[name="filter_solved"]');
         const unsolvedCheckbox = document.querySelector('input[name="filter_unsolved"]');
+        const tagInput = document.getElementById('filter-tag-input');
+        const tagValue = tagInput.value.trim();
+        if (tagValue) params.set('tag', tagValue);
         if (solvedCheckbox && solvedCheckbox.checked) {
             params.set('filter_solved', '1');
         } else {
