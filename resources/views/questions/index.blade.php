@@ -107,6 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchForm = document.getElementById('search-form'); 
     
     const TRANSITION_DURATION = 500; 
+    const FADE_DURATION = 300; // Constant for the fade transition time
     
     let currentSort = sortInput && sortInput.value ? sortInput.value : 'votes';
 
@@ -140,24 +141,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (direction === 'fade') {
             const container = currentContainer;
-            container.style.transition = 'opacity 0.3s';
+            container.style.transition = `opacity ${FADE_DURATION}ms ease-in-out`;
             container.style.opacity = 0;
 
             setTimeout(() => {
                 fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                    .then(r => r.text())
+                    .then(r => {
+                        if (!r.ok) throw new Error('Network response error');
+                        return r.text();
+                    })
                     .then(html => {
                         container.innerHTML = html;
                         container.style.opacity = 1;
                         window.history.pushState({}, '', url);
+                        setTimeout(() => {
+                            container.style.transition = '';
+                        }, FADE_DURATION); 
                     })
                     .catch(err => {
                         console.error(err);
                         container.style.opacity = 1;
+                        container.style.transition = ''; 
                     });
-            }, 300); 
+            }, FADE_DURATION); 
             return;
         }
+        currentContainer.style.transition = '';
+        currentContainer.style.opacity = '';
 
         const slideOutClass = direction === 'forward' ? 'translate-x-[-100%]' : 'translate-x-[100%]';
         const slideInStartClass = direction === 'forward' ? 'translate-x-[100%]' : 'translate-x-[-100%]';
