@@ -59,19 +59,19 @@
     <div class="flex flex-wrap items-center justify-between border-b border-gray-200 mb-6 gap-2">
         <div class="flex flex-wrap items-center gap-2">
             <button type="button"
-                class="sort-btn px-4 py-2 text-sm font-medium rounded-l-md shadow-sm {{ $currentSort === 'relevant' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
+                class="sort-btn px-4 py-2 text-sm font-medium rounded-md shadow-sm {{ $currentSort === 'relevant' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
                 data-sort="relevant">
                 Relevant
             </button>
 
             <button type="button"
-                class="sort-btn px-4 py-2 text-sm font-medium rounded-none shadow-sm {{ $currentSort === 'votes' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
+                class="sort-btn px-4 py-2 text-sm font-medium rounded-md shadow-sm {{ $currentSort === 'votes' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
                 data-sort="votes">
                 Top
             </button>
 
             <button type="button"
-                class="sort-btn px-4 py-2 text-sm font-medium rounded-r-md shadow-sm {{ $currentSort === 'date' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
+                class="sort-btn px-4 py-2 text-sm font-medium rounded-md shadow-sm {{ $currentSort === 'date' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
                 data-sort="date">
                 Recent
             </button>
@@ -79,7 +79,8 @@
 
         <div class="ml-4 flex-1 min-w-35">
             <input type="text" name="filter_tag" id="filter-tag-input" placeholder="Filter by tag..."
-                class="h-10 w-full min-w-0 px-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                class="h-10 w-full min-w-0 px-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value="{{ request('tag') }}">
         </div>
 
         <div class="flex space-x-2 ml-4">
@@ -110,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentContainer = document.getElementById('questions-container');
     const sortInput = document.getElementById('sort-input');
     const searchForm = document.getElementById('search-form'); 
+    const tagInput = document.getElementById('filter-tag-input');
     
     const TRANSITION_DURATION = 500; 
     const FADE_DURATION = 300; // Constant for the fade transition time
@@ -120,13 +122,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const formData = new FormData(searchForm);
         const params = new URLSearchParams();
         for (const [key, value] of formData.entries()) {
-            if (value) params.append(key, value);
+            if (value && key !== 'sort' && key !== 'tag') params.append(key, value);
         }
         const solvedCheckbox = document.querySelector('input[name="filter_solved"]');
         const unsolvedCheckbox = document.querySelector('input[name="filter_unsolved"]');
-        const tagInput = document.getElementById('filter-tag-input');
+        
         const tagValue = tagInput.value.trim();
-        if (tagValue) params.set('tag', tagValue);
+        if (tagValue) params.set('tag', tagValue); // Key is 'tag' for the backend
+
         if (solvedCheckbox && solvedCheckbox.checked) {
             params.set('filter_solved', '1');
         } else {
@@ -266,29 +269,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    tagInput.addEventListener('change', () => {
+        fetchQuestions(currentSort, 'fade');
+    });
+
+    tagInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            fetchQuestions(currentSort, 'fade');
+        }
+    });
+
     searchForm.addEventListener('submit', (e) => {
-        document.querySelectorAll('#search-form input[type=hidden].filter-hidden').forEach(el => el.remove());
-
-        const solved = document.querySelector('input[name="filter_solved"]');
-        const unsolved = document.querySelector('input[name="filter_unsolved"]');
-
-        if (solved && solved.checked) {
-            const hidden = document.createElement('input');
-            hidden.type = 'hidden';
-            hidden.name = 'filter_solved';
-            hidden.value = '1';
-            hidden.classList.add('filter-hidden');
-            searchForm.appendChild(hidden);
-        }
-
-        if (unsolved && unsolved.checked) {
-            const hidden = document.createElement('input');
-            hidden.type = 'hidden';
-            hidden.name = 'filter_unsolved';
-            hidden.value = '1';
-            hidden.classList.add('filter-hidden');
-            searchForm.appendChild(hidden);
-        }
+        e.preventDefault();
+        fetchQuestions(currentSort, 'fade');
     });
 });
 </script>
