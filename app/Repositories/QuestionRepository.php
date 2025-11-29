@@ -88,7 +88,7 @@ class QuestionRepository extends BaseRepository
                 // Primary: Date (Timeliness), Secondary: Rank
                 $orderClause = 'content.creation_date DESC, rank DESC';
                 break;
-            case 'relevance':
+            case 'relevant':
             default:
                 // Primary: Rank (Search quality), Secondary: Votes
                 $orderClause = 'rank DESC, votes DESC';
@@ -110,8 +110,8 @@ class QuestionRepository extends BaseRepository
             ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
             ->with(['content.author', 'tags']);
 
-        // When no search is present, 'relevance' is handled as 'votes'
-        $isTopSort = ($sort === 'relevance' || $sort === 'votes');
+        // When no search is present, 'relevant' is handled as 'votes'
+        $isTopSort = ($sort === 'relevant' || $sort === 'votes');
 
         return $isTopSort
             ? $query->orderByDesc('votes')

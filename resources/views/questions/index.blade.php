@@ -15,7 +15,7 @@
 
             @php
                 $hasSearch = request('search');
-                $defaultSort = $hasSearch ? 'relevance' : 'votes';
+                $defaultSort = $hasSearch ? 'relevant' : 'votes';
                 $currentSort = request('sort', $defaultSort);
             @endphp
             
@@ -58,18 +58,18 @@
     {{-- Sort Navigation Bar --}}
     <div class="flex border-b border-gray-200 mb-6">
         <button type="button"
-            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'relevance' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
-            data-sort="relevance">
-            Relevance
+            class="sort-btn px-4 py-2 text-sm font-medium rounded-l-md shadow-sm {{ $currentSort === 'relevant' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
+            data-sort="relevant">
+            Relevant
         </button>
         
         <button type="button"
-            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'votes' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            class="sort-btn px-4 py-2 text-sm font-medium rounded-none shadow-sm {{ $currentSort === 'votes' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
             data-sort="votes">
             Top
         </button>
         <button type="button"
-            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'date' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            class="sort-btn px-4 py-2 text-sm font-medium rounded-r-md shadow-sm {{ $currentSort === 'date' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
             data-sort="date">
             Recent
         </button>
@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (newSort === currentSort) return;
 
             let direction = 'forward';
-            const sortOrder = ['relevance', 'votes', 'date'];
+            const sortOrder = ['relevant', 'votes', 'date'];
             const currentIndex = sortOrder.indexOf(currentSort);
             const newIndex = sortOrder.indexOf(newSort);
             
@@ -173,11 +173,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             buttons.forEach(b => {
-                b.classList.remove('border-blue-600', 'text-blue-600');
-                b.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+                b.classList.remove('bg-blue-600', 'text-white');
+                b.classList.add('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
             });
-            btn.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700');
-            btn.classList.add('border-blue-600', 'text-blue-600');
+            btn.classList.remove('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+            btn.classList.add('bg-blue-600', 'text-white');
 
             if(sortInput) sortInput.value = newSort;
             
