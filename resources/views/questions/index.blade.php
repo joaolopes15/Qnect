@@ -249,11 +249,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     searchForm.addEventListener('submit', (e) => {
+        document.querySelectorAll('#search-form input[type=hidden].filter-hidden').forEach(el => el.remove());
+
         const solved = document.querySelector('input[name="filter_solved"]');
         const unsolved = document.querySelector('input[name="filter_unsolved"]');
 
-        if (solved && !searchForm.contains(solved)) searchForm.appendChild(solved);
-        if (unsolved && !searchForm.contains(unsolved)) searchForm.appendChild(unsolved);
+        if (solved && solved.checked) {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'filter_solved';
+            hidden.value = '1';
+            hidden.classList.add('filter-hidden');
+            searchForm.appendChild(hidden);
+        }
+
+        if (unsolved && unsolved.checked) {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'filter_unsolved';
+            hidden.value = '1';
+            hidden.classList.add('filter-hidden');
+            searchForm.appendChild(hidden);
+        }
     });
 });
 </script>
