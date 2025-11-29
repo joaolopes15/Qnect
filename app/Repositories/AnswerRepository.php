@@ -47,7 +47,7 @@ class AnswerRepository extends BaseRepository
             }
 
             return $model->content->update($contentData);
-        });
+        }); 
     }
 
     public function delete(Model $model): bool
@@ -60,5 +60,20 @@ class AnswerRepository extends BaseRepository
                 'last_edited_date' => now()->toDateString(),
             ]);
         });
+    }
+
+    public function findByIdWithDetails(int $id): ?Answer
+    {
+        return $this->model
+            ->with([
+                'content.author',      
+                'question.content',     
+                'votes',                
+                'comments.content.author', 
+                'comments.votes',          
+                'comments.replies.content.author', 
+                'comments.replies.votes'
+            ])
+            ->find($id);
     }
 }

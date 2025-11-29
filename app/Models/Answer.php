@@ -18,7 +18,6 @@ class Answer extends Model
         'id_question',
     ];
 
-
     public function question(): BelongsTo
     {
         return $this->belongsTo(Question::class, 'id_question', 'id');
