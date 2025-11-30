@@ -55,6 +55,20 @@
         </p>
     @endguest
 
+    {{-- Tag Error Message --}}
+    <div id="js-tag-error-message" class="hidden mb-6 rounded-md bg-red-50 p-4 border border-red-200">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v4a1 1 0 102 0V7zm-1 6a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p id="js-tag-error-text" class="text-sm font-medium text-red-800"></p>
+            </div>
+        </div>
+    </div>
+
     {{-- Sort/Filter Navigation Bar --}}
     <div class="flex flex-wrap items-center justify-between border-b border-gray-200 mb-6 gap-2">
         <div class="flex flex-wrap items-center gap-2">
@@ -157,9 +171,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setTimeout(() => {
                 fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                    .then(r => {
-                        if (!r.ok) throw new Error('Network response error');
-                        return r.text();
+                    .then(async response => {
+                        if (!response.ok) {
+                            if (response.status === 422) {
+                                const data = await response.json();
+                                if (data.message) showTagErrorMessage(data.message);
+                                throw new Error(data.message);
+                            } else {
+                                throw new Error('Network response error');
+                            }
+                        }
+                        return response.text();
                     })
                     .then(html => {
                         container.innerHTML = html;
@@ -172,7 +194,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     .catch(err => {
                         console.error(err);
                         container.style.opacity = 1;
-                        container.style.transition = ''; 
+                        container.style.transition = '';
+                        if (err.message) {
+                            showTagErrorMessage(err.message);
+                        }
                     });
             }, FADE_DURATION); 
             return;
@@ -223,6 +248,24 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Error:', error);
             wrapper.style.height = '';
         });
+    }
+
+    let tagErrorTimeout;
+
+    function showTagErrorMessage(message) {
+        const errorBox = document.getElementById('js-tag-error-message');
+        const errorText = document.getElementById('js-tag-error-text');
+
+        errorText.textContent = message;
+        errorBox.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (tagErrorTimeout) clearTimeout(tagErrorTimeout);
+
+        tagErrorTimeout = setTimeout(() => {
+            errorBox.classList.add('hidden');
+            errorText.textContent = '';
+        }, 5000);
     }
 
     buttons.forEach(btn => {

@@ -37,6 +37,22 @@ class QuestionController extends Controller
             $filterSolved = $request->query('filter_solved');
             $filterUnsolved = $request->query('filter_unsolved');
 
+            if ($tag) {
+                $tagExists = \App\Models\Tag::where('name', $tag)->exists();
+                if (!$tagExists) {
+                    $message = "Tag '{$tag}' does not exist.";
+                    if ($request->ajax()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => $message,
+                        ], 422);
+                    }
+                    return redirect()->route('questions.list')
+                        ->withInput($request->query())
+                        ->withErrors(['tag' => $message]);
+                }
+            }
+
             $questions = $this->questionRepository->getFeed($perPage, $sort, $tag, $search, $filterSolved, $filterUnsolved);
 
             if ($request->ajax()) {
