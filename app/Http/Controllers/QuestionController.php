@@ -32,7 +32,7 @@ class QuestionController extends Controller
 
             $perPage = $request->query('limit', 20);
             $sort = $request->query('sort', 'votes');
-            $tag = $request->query('tag');
+            $tag = strtolower($request->query('tag'));
             $search = $request->query('search');
             $filterSolved = $request->query('filter_solved');
             $filterUnsolved = $request->query('filter_unsolved');

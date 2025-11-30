@@ -126,7 +126,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortInput = document.getElementById('sort-input');
     const searchForm = document.getElementById('search-form'); 
     const tagInput = document.getElementById('filter-tag-input');
-    
     const TRANSITION_DURATION = 500; 
     const FADE_DURATION = 300; // Constant for the fade transition time
     
@@ -257,14 +256,52 @@ document.addEventListener('DOMContentLoaded', () => {
         const errorText = document.getElementById('js-tag-error-text');
 
         errorText.textContent = message;
-        errorBox.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
         if (tagErrorTimeout) clearTimeout(tagErrorTimeout);
 
+        errorBox.style.display = 'block';
+        errorBox.style.transition = 'none';
+        errorBox.style.opacity = '1';
+        errorBox.style.height = 'auto';
+        errorBox.style.padding = '';
+        errorBox.style.marginBottom = '';
+        errorBox.style.borderWidth = '';
+
+        const fullHeight = errorBox.scrollHeight + 'px';
+
+        errorBox.style.opacity = '0';
+        errorBox.style.height = '0';
+        errorBox.style.padding = '0';
+        errorBox.style.marginBottom = '0';
+        errorBox.style.borderWidth = '0';
+        errorBox.style.overflow = 'hidden';
+
+        void errorBox.offsetHeight; 
+
+        errorBox.style.transition = 'opacity 0.5s ease, height 0.5s ease, margin 0.5s ease, padding 0.5s ease, border-width 0.5s ease';
+        requestAnimationFrame(() => {
+            errorBox.style.opacity = '1';
+            errorBox.style.height = fullHeight;
+            errorBox.style.padding = '1rem';
+            errorBox.style.marginBottom = '1.5rem';
+            errorBox.style.borderWidth = '1px';
+        });
+
         tagErrorTimeout = setTimeout(() => {
-            errorBox.classList.add('hidden');
-            errorText.textContent = '';
+            errorBox.style.opacity = '0';
+            errorBox.style.height = '0';
+            errorBox.style.padding = '0';
+            errorBox.style.marginBottom = '0';
+            errorBox.style.borderWidth = '0';
+            setTimeout(() => {
+                errorBox.style.display = 'none';
+                errorBox.style.transition = '';
+                errorBox.style.opacity = '';
+                errorBox.style.height = '';
+                errorBox.style.padding = '';
+                errorBox.style.marginBottom = '';
+                errorBox.style.borderWidth = '';
+                errorText.textContent = '';
+            }, 500);
         }, 5000);
     }
 
@@ -326,6 +363,12 @@ document.addEventListener('DOMContentLoaded', () => {
     searchForm.addEventListener('submit', (e) => {
         e.preventDefault();
         fetchQuestions(currentSort, 'fade');
+    });
+
+    tagInput.addEventListener('input', () => {
+        const pos = tagInput.selectionStart;
+        tagInput.value = tagInput.value.toLowerCase();
+        tagInput.setSelectionRange(pos, pos);
     });
 });
 </script>
