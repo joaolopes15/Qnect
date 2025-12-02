@@ -1794,6 +1794,7 @@ OVERRIDING SYSTEM VALUE VALUES
 (8,'python'),
 (9,'java'),
 (10,'csharp');
+SELECT setval('tag_id_seq', (SELECT MAX(id) FROM tag));
 
 -- content_tag (map question content ids to tags)
 INSERT INTO content_tag (id_content, id_tag) VALUES
