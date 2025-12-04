@@ -56,6 +56,11 @@ Route::controller(AnswerController::class)->group(function () {
     Route::delete('/questions/{question}/answers/{answer}', 'destroy')->name('answers.destroy');
 })->middleware('auth');
 
+// Vote related endpoints
+Route::controller(VoteController::class)->group(function () {
+    Route::post('/answers/{answer}/vote', 'voteAnswer')->name('answers.vote');
+})->middleware('auth');
+
 // Admin related endpoints
 Route::controller(AdminController::class)
     ->prefix('admin')
