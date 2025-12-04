@@ -17,7 +17,7 @@
     @stack('scripts')
 
     <!-- Tailwind -->
-    @vite('resources/css/app.css')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body class="bg-gray-50 font-sans text-gray-800 md:flex">
