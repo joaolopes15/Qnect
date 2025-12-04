@@ -74,6 +74,10 @@ Route::controller(CommentController::class)->middleware('auth')->group(function 
     Route::post('/answers/{answer}/comments', 'storeAnswerComment')->name('answers.comments.store');
     Route::post('/comments/{comment}/comments', 'storeCommentReply')->name('comments.comments.store');
 });
+// Vote related endpoints
+Route::controller(VoteController::class)->group(function () {
+    Route::post('/answers/{answer}/vote', 'voteAnswer')->name('answers.vote');
+})->middleware('auth');
 
 // Admin related endpoints
 Route::controller(AdminController::class)
