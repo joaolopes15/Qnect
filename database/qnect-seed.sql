@@ -529,7 +529,7 @@ BEGIN;
 -- Readers (special + 500 users)
 INSERT INTO reader (id, username, email, password, profile_picture, registration_date, is_banned, id_oauth)
 OVERRIDING SYSTEM VALUE VALUES
-(1,'deleted','deleted@example.com','', NULL, '0001-01-01', FALSE, NULL),
+(1,'john0','paul0@example.com','$2y$12$KMYfMJVw8868ru/RfuPgCOVydB3VE/Om0l7E9g.Evsx1puuecmLvm', NULL, '2025-11-28', FALSE, NULL),
 (2,'paul1','paul1@example.com','$2y$12$KMYfMJVw8868ru/RfuPgCOVydB3VE/Om0l7E9g.Evsx1puuecmLvm',NULL,CURRENT_DATE,FALSE,NULL),
 (3,'tom2','tom2@example.com','$2y$12$foc6KJv6yHhMuFehMu3OXegayExVvoFRDbmjQnGhftXffxTiozc26',NULL,CURRENT_DATE,FALSE,NULL),
 (4,'tom3','tom3@example.com','$2y$12$JDjO1MI.FHvwxzGvJ17X1.dXZ9TG.edS7gHLY6Gv.Bpf.oKg5RmXC',NULL,CURRENT_DATE,FALSE,NULL),
