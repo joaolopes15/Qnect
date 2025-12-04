@@ -21,6 +21,12 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('/logout', 'logout')->name('logout');
 });
 
+Route::controller(GoogleController::class)->group(function () {
+    Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
+});
+
+
 // User related endpoints
 Route::controller(UserController::class)->group(function () {
     Route::get('/users', 'index')->name('users.index');
