@@ -83,7 +83,7 @@ CREATE TABLE reader (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     username TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
-    password TEXT NOT NULL,
+    password TEXT,
     profile_picture TEXT,
     registration_date DATE NOT NULL CHECK (registration_date <= CURRENT_DATE),
     is_banned BOOLEAN NOT NULL DEFAULT FALSE,
