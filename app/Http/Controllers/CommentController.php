@@ -2,55 +2,90 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Content;
-use App\Models\Comment;
 use App\Models\Answer;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Comment;
+use App\Repositories\CommentRepository;
+use Illuminate\Http\Request;
+use Exception;
 
 class CommentController extends Controller
 {
+    protected CommentRepository $commentRepository;
 
-    public function storeAnswerComment(Request $request, $answerId)
+    public function __construct(CommentRepository $commentRepository)
     {
-        $request->validate(['content_body' => 'required|string|max:1000']);
-
-        $content = $this->createContent($request->content_body);
-
-        $comment = new Comment();
-        $comment->id = $content->id; 
-        $comment->parent_answer_id = $answerId;
-        $comment->parent_comment_id = null; 
-        $comment->save();
-
-        return redirect()->back()->with('success', 'Comment added successfully!');
+        $this->commentRepository = $commentRepository;
     }
 
-
-    public function storeCommentReply(Request $request, $commentId)
+    public function storeAnswerComment(Request $request, Answer $answer)
     {
-        $request->validate(['content_body' => 'required|string|max:1000']);
+        if ($answer->content->is_deleted) {
+            return back()->withErrors('Cannot comment on a deleted answer.');
+        }
 
-        $content = $this->createContent($request->content_body);
+        $request->validate(['content_body' => 'required|string']);
 
-        $comment = new Comment();
-        $comment->id = $content->id;
-        $comment->parent_answer_id = null; 
-        $comment->parent_comment_id = $commentId;
-        $comment->save();
+        try {
+            $this->authorize('create', Comment::class);
 
-        return redirect()->back()->with('success', 'Reply added successfully!');
+            $this->commentRepository->createForAnswer(
+                $request->only('content_body'),
+                $answer->id
+            );
+
+            return back()->with('success', 'Comment posted successfully!');
+
+        } catch (Exception $e) {
+            return back()->withErrors('Error posting comment.');
+        }
     }
 
-    private function createContent($body)
+    public function storeCommentReply(Request $request, Comment $comment)
     {
-        return Content::create([
-            'content_body' => $body,
-            'id_author' => Auth::id(),
-            'creation_date' => now(),
-            'last_edited_date' => now(),
-            'id_last_editor' => Auth::id(),
-            'is_deleted' => false
-        ]);
+        if ($comment->content->is_deleted) {
+            return back()->withErrors('Cannot reply to a deleted comment.');
+        }
+
+        $request->validate(['content_body' => 'required|string']);
+
+        try {
+            $this->authorize('create', Comment::class);
+
+            $this->commentRepository->createForComment(
+                $request->only('content_body'),
+                $comment->id
+            );
+
+            return back()->with('success', 'Reply posted successfully!');
+
+        } catch (Exception $e) {
+            return back()->withErrors('Error posting reply.');
+        }
+    }
+
+    public function update(Request $request, Comment $comment)
+    {
+        $this->authorize('update', $comment);
+        $request->validate(['content_body' => 'required|string']);
+
+        try {
+            $this->commentRepository->update($comment, $request->only('content_body'));
+            return back()->with('success', 'Comment updated successfully!');
+
+        } catch (Exception $e) {
+            return back()->withErrors('Error updating comment.');
+        }
+    }
+
+    public function destroy(Request $request, Comment $comment)
+    {
+        try {
+            $this->authorize('delete', $comment);
+            $this->commentRepository->delete($comment);
+            return back()->with('success', 'Comment deleted successfully.');
+
+        } catch (Exception $e) {
+            return back()->withErrors('Error deleting comment.');
+        }
     }
 }

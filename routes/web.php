@@ -66,6 +66,9 @@ Route::controller(AnswerController::class)->group(function () {
 Route::controller(CommentController::class)->middleware('auth')->group(function () {
     Route::post('/answers/{answer}/comments', 'storeAnswerComment')->name('answers.comments.store');
     Route::post('/comments/{comment}/comments', 'storeCommentReply')->name('comments.comments.store');
+    Route::post('/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::put('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
 
 // Admin related endpoints

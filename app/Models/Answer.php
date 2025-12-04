@@ -10,7 +10,7 @@ class Answer extends Model
 {
     protected $table = 'answer';
     protected $primaryKey = 'id';
-    public $incrementing = true; 
+    public $incrementing = false; 
     public $timestamps = false;
 
     protected $fillable = [
