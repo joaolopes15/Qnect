@@ -7,6 +7,7 @@ use App\Http\Controllers\FileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\CommentController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/questions')->name('home');
@@ -50,6 +51,11 @@ Route::controller(QuestionController::class)->group(function () {
 })->middleware('auth');
 
 // Answer related endpoints
+
+Route::controller(AnswerController::class)->group(function () {
+    Route::get('/answers/{id}', 'show')->name('answers.show');
+});
+
 Route::controller(AnswerController::class)->group(function () {
     Route::post('/questions/{question}/answers', 'store')->name('answers.store');
     Route::patch('/answers/{answer}', 'update')->name('answers.update');
@@ -60,6 +66,12 @@ Route::controller(AnswerController::class)->group(function () {
 Route::controller(VoteController::class)->group(function () {
     Route::post('/answers/{answer}/vote', 'voteAnswer')->name('answers.vote');
 })->middleware('auth');
+
+// Comment related endpoints
+Route::controller(CommentController::class)->middleware('auth')->group(function () {
+    Route::post('/answers/{answer}/comments', 'storeAnswerComment')->name('answers.comments.store');
+    Route::post('/comments/{comment}/comments', 'storeCommentReply')->name('comments.comments.store');
+});
 
 // Admin related endpoints
 Route::controller(AdminController::class)

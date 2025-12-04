@@ -1,0 +1,900 @@
+openapi: 3.1.0
+
+info:
+  title: Qnect
+  description: Web Resources Specification (A7) aligned with current routes.
+  version: 1.0.0
+
+servers:
+  - url: https://db.fe.up.pt/
+    description: Production server
+
+tags:
+  - name: 'M01: Authentication'
+    description: Endpoints for sign-in, registration, and logout.
+  - name: 'M02: Profile'
+    description: Endpoints for managing the authenticated user's profile.
+  - name: 'M03: Users'
+    description: Endpoints for public user resources.
+  - name: 'M04: Questions'
+    description: Endpoints for question resources.
+  - name: 'M05: Answers'
+    description: Endpoints for answer resources.
+  - name: 'M06: Admin'
+    description: Endpoints for administrative tasks.
+  - name: 'M07: Files'
+    description: Endpoints for file uploads.
+  - name: 'M08: Pages'
+    description: Public pages served by the app.
+
+paths:
+  /login:
+    get:
+      summary: Login page
+      tags: ['M01: Authentication']
+      responses:
+        '200':
+          description: HTML login form
+    post:
+      summary: User login
+      tags: ['M01: Authentication']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+      responses:
+        '302':
+          description: Redirect on success
+        '401':
+          description: Invalid email or password
+
+  /register:
+    get:
+      summary: Registration page
+      tags: ['M01: Authentication']
+      responses:
+        '200':
+          description: HTML registration form
+    post:
+      summary: Create a new user
+      tags: ['M01: Authentication']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '302':
+          description: Redirect on success
+        '400':
+          description: Bad request
+        '409':
+          description: Conflict
+
+  /logout:
+    post:
+      summary: User logout
+      tags: ['M01: Authentication']
+      responses:
+        '302':
+          description: Redirect on success
+        '401':
+          description: Unauthorized
+
+  /users:
+    get:
+      summary: Get list of users
+      description: Returns a list of public user profiles.
+      tags: ['M03: Users']
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Successful retrieval of user list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUsers'
+
+  /users/{user}:
+    get:
+      summary: Get public user profile
+      description: User can be identified by username (route key binding)
+      tags: ['M03: Users']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Username of the user
+      responses:
+        '200':
+          description: Successful retrieval of public user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPublicProfile'
+        '302':
+          description: Redirect to profile if viewing own profile
+        '404':
+          description: User not found
+
+  /users/{user}/questions:
+    get:
+      summary: Get a user's questions
+      tags: ['M03: Users']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Username of the user
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Successful retrieval of user's questions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedQuestions'
+        '404':
+          description: User not found
+
+  /users/{user}/answers:
+    get:
+      summary: Get a user's answers
+      tags: ['M03: Users']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Username of the user
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Successful retrieval of user's answers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAnswers'
+        '404':
+          description: User not found
+
+  /profile:
+    get:
+      summary: Get my profile
+      tags: ['M02: Profile']
+      responses:
+        '200':
+          description: Successful retrieval of your profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPrivateProfile'
+        '401':
+          description: Unauthorized
+    patch:
+      summary: Update my profile
+      tags: ['M02: Profile']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPrivateProfile'
+        '302':
+          description: Redirect to profile page
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '409':
+          description: Conflict
+
+  /profile/edit:
+    get:
+      summary: Edit profile page
+      tags: ['M02: Profile']
+      responses:
+        '200':
+          description: HTML edit profile page
+        '401':
+          description: Unauthorized
+
+  /profile/password:
+    put:
+      summary: Change my password
+      tags: ['M02: Profile']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordUpdate'
+      responses:
+        '200':
+          description: Password changed successfully
+        '302':
+          description: Redirect to profile page
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /profile/picture:
+    post:
+      summary: Update my profile picture
+      tags: ['M02: Profile']
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                profile_picture:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Profile picture updated successfully
+        '302':
+          description: Redirect to profile page
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+  /questions:
+    get:
+      summary: Get list of questions
+      tags: ['M04: Questions']
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: sort
+          in: query
+          schema:
+            type: string
+            default: votes
+        - name: tag
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Successful retrieval of question list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedQuestions'
+    post:
+      summary: Create a new question
+      tags: ['M04: Questions']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionCreate'
+      responses:
+        '201':
+          description: Question created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+        '302':
+          description: Redirect to question page
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+  /questions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Get a question by ID
+      tags: ['M04: Questions']
+      responses:
+        '200':
+          description: Successful retrieval of question
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+        '404':
+          description: Question not found
+
+  /questions/{question}:
+    parameters:
+      - name: question
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      summary: Update a question
+      tags: ['M04: Questions']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionUpdate'
+      responses:
+        '200':
+          description: Question updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+        '302':
+          description: Redirect to question page
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Question not found
+    delete:
+      summary: Delete a question
+      tags: ['M04: Questions']
+      responses:
+        '204':
+          description: Question deleted successfully
+        '302':
+          description: Redirect to questions list
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Question not found
+
+  /questions/{question}/answers:
+    post:
+      summary: Post an answer to a question
+      tags: ['M05: Answers']
+      parameters:
+        - name: question
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerCreate'
+      responses:
+        '201':
+          description: Answer posted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '302':
+          description: Redirect to question page
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '404':
+          description: Question not found
+
+  /answers/{answer}:
+    parameters:
+      - name: answer
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      summary: Update an answer
+      tags: ['M05: Answers']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerUpdate'
+      responses:
+        '200':
+          description: Answer updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '302':
+          description: Redirect back
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Answer not found
+
+  /questions/{question}/answers/{answer}:
+    delete:
+      summary: Delete an answer
+      tags: ['M05: Answers']
+      parameters:
+        - name: question
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: answer
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Answer deleted successfully
+        '302':
+          description: Redirect back
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Answer not found
+
+  /admin:
+    get:
+      summary: Admin dashboard
+      tags: ['M06: Admin']
+      responses:
+        '200':
+          description: Admin page
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /admin/users/create:
+    get:
+      summary: Admin create user page
+      tags: ['M06: Admin']
+      responses:
+        '200':
+          description: Admin user creation page
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /admin/users:
+    post:
+      summary: Admin create user
+      tags: ['M06: Admin']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserCreate'
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPrivateProfile'
+        '302':
+          description: Redirect to admin dashboard
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /admin/users/{user}:
+    parameters:
+      - name: user
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Username of the user
+    patch:
+      summary: Admin update user
+      tags: ['M06: Admin']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserUpdate'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPrivateProfile'
+        '302':
+          description: Redirect to admin dashboard
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: User not found
+
+  /admin/users/{user}/edit:
+    get:
+      summary: Admin edit user page
+      tags: ['M06: Admin']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Username of the user
+      responses:
+        '200':
+          description: Admin user edit page
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: User not found
+
+  /file/upload:
+    post:
+      summary: Upload a file
+      tags: ['M07: Files']
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: File uploaded successfully
+        '400':
+          description: Bad request
+
+  /about:
+    get:
+      summary: About page
+      tags: ['M08: Pages']
+      responses:
+        '200':
+          description: About page
+
+components:
+  schemas:
+    AuthRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        remember:
+          type: boolean
+          description: 'Whether to use the remember_token for persistent login.'
+          default: false
+      required:
+        - email
+        - password
+    UserCreate:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+      required:
+        - email
+        - password
+        - username
+    UserUpdate:
+      type: object
+      description: Fields a user is allowed to update about themselves.
+      properties:
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+    AdminUserCreate:
+      type: object
+      description: Fields required for admin to create a user.
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+        is_banned:
+          type: boolean
+          default: false
+      required:
+        - email
+        - password
+        - username
+    AdminUserUpdate:
+      type: object
+      description: Fields an admin can update about a user.
+      properties:
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+        password:
+          type: string
+          minLength: 8
+        is_banned:
+          type: boolean
+    PasswordUpdate:
+      type: object
+      description: 'Current and new password'
+      properties:
+        current_password:
+          type: string
+        new_password:
+          type: string
+          minLength: 8
+        new_password_confirmation:
+          type: string
+          minLength: 8
+      required:
+        - current_password
+        - new_password
+        - new_password_confirmation
+    UserPublicProfile:
+      type: object
+      description: Data safe to show to any other user.
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        profile_picture:
+          type: string
+          description: 'URL or filename of profile picture'
+      required:
+        - id
+        - username
+    PaginatedUsers:
+      type: object
+      description: A paginated list of users.
+      properties:
+        current_page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserPublicProfile'
+    PaginatedQuestions:
+      type: object
+      description: A paginated list of questions.
+      properties:
+        current_page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+    PaginatedAnswers:
+      type: object
+      description: A paginated list of answers.
+      properties:
+        current_page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Answer'
+    UserPrivateProfile:
+      type: object
+      description: The full user object, only shown to the user themselves or an admin.
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        profile_picture:
+          type: string
+          description: 'URL or filename of profile picture'
+        registration_date:
+          type: string
+          format: date-time
+        is_banned:
+          type: boolean
+      required:
+        - id
+        - username
+        - email
+    Question:
+      type: object
+      description: A question posted by a user.
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content_body:
+          type: string
+          description: 'The body/content of the question'
+        author:
+          $ref: '#/components/schemas/UserPublicProfile'
+        votes:
+          type: integer
+          description: 'Net vote score for the question (upvotes - downvotes).'
+          default: 0
+      required:
+        - id
+        - title
+        - content_body
+    QuestionCreate:
+      type: object
+      description: 'Fields required to create a new question.'
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        content_body:
+          type: string
+      required:
+        - title
+        - content_body
+    QuestionUpdate:
+      type: object
+      description: 'Fields allowed to update on a question.'
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        content_body:
+          type: string
+    Answer:
+      type: object
+      description: 'An answer to a question.'
+      properties:
+        id:
+          type: integer
+        content_body:
+          type: string
+          description: 'The body/content of the answer'
+        author:
+          $ref: '#/components/schemas/UserPublicProfile'
+        id_question:
+          type: integer
+          description: 'The ID of the question this answer belongs to'
+        votes:
+          type: integer
+          description: 'Net vote score for the answer (upvotes - downvotes).'
+          default: 0
+      required:
+        - id
+        - content_body
+        - id_question
+    AnswerCreate:
+      type: object
+      description: 'Fields required to create a new answer.'
+      properties:
+        content_body:
+          type: string
+      required:
+        - content_body
+    AnswerUpdate:
+      type: object
+      description: 'Fields allowed to update on an answer.'
+      properties:
+        content_body:
+          type: string
+      required:
+        - content_body
+    ErrorResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+        message:
+          type: string
+        error:
+          type: string
+      required:
+        - statusCode
+        - message
