@@ -38,26 +38,52 @@
     </div>
 
     {{-- Question --}}
+    @php
+        $questionVoteCount = $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
+        $questionUserVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
+    @endphp
     <div id="question-{{ $question->id }}" class="question-card bg-white border rounded shadow p-6 mb-6 relative">
         <h1 id="display-title-{{ $question->id }}" class="text-3xl font-bold mb-3">{{ $question->title }}</h1>
         <p id="display-body-{{ $question->id }}" class="mb-4 text-gray-700">{!! nl2br(e($question->content->content_body)) !!}</p>
         <p class="text-sm text-gray-500 mb-4">
             Author: {{ $question->content->author->username ?? 'Unknown' }} |
-            Votes: {{ $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1) }}
+            Votes: <span id="vote-count-question-{{ $question->id }}">{{ $questionVoteCount }}</span>
         </p>
         <div class="tags flex flex-wrap gap-2">
             @foreach ($question->tags as $tag)
                 <span class="bg-blue-200 text-blue-800 px-2 py-1 rounded text-sm">{{ $tag->name }}</span>
             @endforeach
         </div>
-
+    
+        {{-- Vote Section for Question --}}
+        @auth
+            <div class="absolute top-4 right-4 flex items-center gap-2">
+                <button 
+                    class="vote-btn question-upvote-btn {{ $questionUserVote === '+1' ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-700' }} w-6 h-6 flex items-center justify-center rounded text-xs hover:bg-green-500 hover:text-white transition leading-none"
+                    data-question-id="{{ $question->id }}"
+                    data-vote-value="+1"
+                    {{ $question->content->id_author === auth()->id() ? 'disabled title="Cannot vote on your own question"' : '' }}
+                >
+                    ▲
+                </button>
+                <button 
+                    class="vote-btn question-downvote-btn {{ $questionUserVote === '-1' ? 'bg-red-600 text-white' : 'bg-gray-200 text-gray-700' }} w-6 h-6 flex items-center justify-center rounded text-xs hover:bg-red-500 hover:text-white transition leading-none"
+                    data-question-id="{{ $question->id }}"
+                    data-vote-value="-1"
+                    {{ $question->content->id_author === auth()->id() ? 'disabled title="Cannot vote on your own question"' : '' }}
+                >
+                    ▼
+                </button>
+            </div>
+        @endauth
+    
         @auth
             @can('update', $question)
                 <div class="absolute bottom-4 right-4 flex gap-2">
                     <button id="edit-btn-{{ $question->id }}" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
                         Edit
                     </button>
-                @endcan
+                @endcan                    
 
                 @can('delete', $question)
                     <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
@@ -72,7 +98,7 @@
             @endcan
         @endauth
     </div>
-
+    
     {{-- Edit Question --}}
     <div id="edit-form-{{ $question->id }}" class="hidden border p-4 rounded bg-gray-50 mb-6">
         <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-2">

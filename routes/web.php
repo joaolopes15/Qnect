@@ -66,6 +66,7 @@ Route::controller(AnswerController::class)->group(function () {
 // Vote related endpoints
 Route::controller(VoteController::class)->group(function () {
     Route::post('/answers/{answer}/vote', 'voteAnswer')->name('answers.vote');
+    Route::post('/questions/{question}/vote', 'voteQuestion')->name('questions.vote');
 })->middleware('auth');
 
 // Comment related endpoints
