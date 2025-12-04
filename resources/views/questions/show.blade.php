@@ -92,7 +92,7 @@
                     <button id="edit-btn-{{ $question->id }}" class="bg-gray-200 px-3 py-1.5 rounded text-sm hover:bg-gray-300">
                         Edit
                     </button>
-                @endcan
+                @endcan                    
 
                 @can('delete', $question)
                     <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
@@ -106,7 +106,7 @@
                 </div>
             @endcan
         @endauth
-    </div>   
+    </div>
     
     {{-- Edit Question --}}
     <div id="edit-form-{{ $question->id }}" class="hidden border p-4 rounded bg-gray-50 mb-6">

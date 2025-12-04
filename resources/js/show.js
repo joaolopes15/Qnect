@@ -38,10 +38,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (!button || button.disabled) return;
 
-        if (button.classList.contains('question-upvote-btn') || 
-            button.classList.contains('question-downvote-btn')) {
-            return;
-        }
+        if (button.classList.contains('question-upvote-btn') || button.classList.contains('question-downvote-btn')) {
+        return;
+    }
 
         const answerId = button.dataset.answerId;
         if (!answerId) return;
