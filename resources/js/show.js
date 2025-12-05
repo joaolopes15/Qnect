@@ -31,16 +31,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     }
 
-    document.addEventListener('click', async function(e) {
+        document.addEventListener('click', async function(e) {
         let button = e.target;
         if (!button.classList.contains('vote-btn')) {
             button = button.closest('.vote-btn');
         }
         if (!button || button.disabled) return;
 
-        if (button.classList.contains('question-upvote-btn') || button.classList.contains('question-downvote-btn')) {
-        return;
-    }
+        if (button.classList.contains('question-upvote-btn') || 
+            button.classList.contains('question-downvote-btn') ||
+            button.classList.contains('comment-upvote-btn') || 
+            button.classList.contains('comment-downvote-btn')) {
+            return;
+        }
 
         const answerId = button.dataset.answerId;
         if (!answerId) return;
@@ -73,17 +76,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 const currentVote = result.data.user_vote;
                 
-                upvoteBtn.classList.remove('bg-green-600', 'text-white');
-                upvoteBtn.classList.add('bg-gray-200', 'text-gray-700');
-                downvoteBtn.classList.remove('bg-red-600', 'text-white');
-                downvoteBtn.classList.add('bg-gray-200', 'text-gray-700');
+                upvoteBtn.classList.remove('text-green-600', 'font-semibold');
+                upvoteBtn.classList.add('hover:text-green-600');
+                downvoteBtn.classList.remove('text-red-600', 'font-semibold');
+                downvoteBtn.classList.add('hover:text-red-600');
                 
                 if (currentVote === '+1') {
-                    upvoteBtn.classList.remove('bg-gray-200', 'text-gray-700');
-                    upvoteBtn.classList.add('bg-green-600', 'text-white');
+                    upvoteBtn.classList.remove('hover:text-green-600');
+                    upvoteBtn.classList.add('text-green-600', 'font-semibold');
                 } else if (currentVote === '-1') {
-                    downvoteBtn.classList.remove('bg-gray-200', 'text-gray-700');
-                    downvoteBtn.classList.add('bg-red-600', 'text-white');
+                    downvoteBtn.classList.remove('hover:text-red-600');
+                    downvoteBtn.classList.add('text-red-600', 'font-semibold');
                 }
             }
         } catch (error) {
@@ -126,6 +129,61 @@ document.addEventListener('DOMContentLoaded', () => {
             const answerId = formDiv.id.replace('edit-answer-form-', '');
             const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
             handleAjaxSubmit(form, formDiv, display, display, null, document.getElementById('edit-answer-btn-' + answerId));
+        }
+    });
+
+    document.addEventListener('click', async function(e) {
+        let button = e.target;
+        if (!button.classList.contains('comment-upvote-btn') && !button.classList.contains('comment-downvote-btn')) {
+            return;
+        }
+        if (button.disabled) return;
+
+        const commentId = button.dataset.commentId;
+        const voteValue = button.dataset.voteValue;
+        const voteCountElement = document.getElementById(`vote-count-comment-${commentId}`);
+        
+        const upvoteBtn = document.querySelector(`.comment-upvote-btn[data-comment-id="${commentId}"]`);
+        const downvoteBtn = document.querySelector(`.comment-downvote-btn[data-comment-id="${commentId}"]`);
+
+        try {
+            const response = await fetch(`/comments/${commentId}/vote`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ value: voteValue })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Vote failed');
+            }
+            
+            if (result.success) {
+                voteCountElement.textContent = result.data.vote_count;
+                
+                const currentVote = result.data.user_vote;
+                
+                upvoteBtn.classList.remove('text-green-600', 'font-semibold');
+                upvoteBtn.classList.add('hover:text-green-600');
+                downvoteBtn.classList.remove('text-red-600', 'font-semibold');
+                downvoteBtn.classList.add('hover:text-red-600');
+                
+                if (currentVote === '+1') {
+                    upvoteBtn.classList.remove('hover:text-green-600');
+                    upvoteBtn.classList.add('text-green-600', 'font-semibold');
+                } else if (currentVote === '-1') {
+                    downvoteBtn.classList.remove('hover:text-red-600');
+                    downvoteBtn.classList.add('text-red-600', 'font-semibold');
+                }
+            }
+        } catch (error) {
+            console.error('Vote error:', error);
+            alert(error.message || 'Failed to register vote. Please try again.');
         }
     });
 
@@ -322,4 +380,11 @@ document.addEventListener('DOMContentLoaded', () => {
         successBox.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    window.toggleReplyForm = function(formId) {
+        const form = document.getElementById(formId);
+        if (form) {
+            form.classList.toggle('hidden');
+        }
+    };
 });

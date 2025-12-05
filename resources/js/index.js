@@ -36,17 +36,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 const currentVote = result.data.user_vote;
                 
-                upvoteBtn.classList.remove('bg-green-600', 'text-white');
-                upvoteBtn.classList.add('bg-gray-200', 'text-gray-700');
-                downvoteBtn.classList.remove('bg-red-600', 'text-white');
-                downvoteBtn.classList.add('bg-gray-200', 'text-gray-700');
+                upvoteBtn.classList.remove('text-green-600', 'font-semibold');
+                upvoteBtn.classList.add('hover:text-green-600');
+                downvoteBtn.classList.remove('text-red-600', 'font-semibold');
+                downvoteBtn.classList.add('hover:text-red-600');
                 
                 if (currentVote === '+1') {
-                    upvoteBtn.classList.remove('bg-gray-200', 'text-gray-700');
-                    upvoteBtn.classList.add('bg-green-600', 'text-white');
+                    upvoteBtn.classList.remove('hover:text-green-600');
+                    upvoteBtn.classList.add('text-green-600', 'font-semibold');
                 } else if (currentVote === '-1') {
-                    downvoteBtn.classList.remove('bg-gray-200', 'text-gray-700');
-                    downvoteBtn.classList.add('bg-red-600', 'text-white');
+                    downvoteBtn.classList.remove('hover:text-red-600');
+                    downvoteBtn.classList.add('text-red-600', 'font-semibold');
                 }
             }
         } catch (error) {
