@@ -285,6 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function handleAjaxSubmit(form, containerToHide, elementToShow, bodyTextElement, titleElement = null, triggerBtn = null) {
         const formData = new FormData(form);
+        formData.append('_token', document.querySelector('meta[name="csrf-token"]').content);
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
