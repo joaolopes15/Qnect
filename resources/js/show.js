@@ -212,73 +212,102 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function createAnswerHtml(data) {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-        
-        // Escape content for display (preserve newlines as <br>)
+
+        // Default vote count and user vote
+        const voteCount = data.vote_count || 0;
+        const userVote = data.user_vote || null;
+
+        // Conditionally render Edit button
+        const editBtn = data.can_update
+            ? `<button id="edit-answer-btn-${data.id}" class="hover:text-yellow-500 transition">Edit</button>`
+            : '';
+
+        // Conditionally render Delete form 
+        const deleteForm = data.can_delete
+            ? `<form action="${data.delete_url}" method="POST" class="inline-block">
+                <input type="hidden" name="_token" value="${csrfToken}">
+                <input type="hidden" name="_method" value="DELETE">
+                <button class="text-red-600 hover:text-red-800 transition">Delete</button>
+            </form>`
+            : '';
+
+        // Sanitize user content to prevent XSS
         const tempDiv = document.createElement('div');
         tempDiv.textContent = data.content_body;
-        const safeContent = tempDiv.innerHTML.replace(/\n/g, '<br>');
-        const safeRawContent = tempDiv.innerHTML; // For textarea
+        const safeContent = tempDiv.innerHTML.replace(/\n/g, '<br>'); 
+        const safeRawContent = tempDiv.innerHTML; 
 
-        // Edit button
-        let editBtn = '';
-        if (data.can_update) {
-            editBtn = `<button id="edit-answer-btn-${data.id}" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">Edit</button>`;
-        }
-
-        // Delete form
-        let deleteForm = '';
-        if (data.can_delete) {
-            deleteForm = `
-                <form action="${data.delete_url}" method="POST" class="inline-block delete-answer-form">
-                    <input type="hidden" name="_token" value="${csrfToken}">
-                    <input type="hidden" name="_method" value="DELETE">
-                    <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
-                </form>
-            `;
-        }
-
+        // Vote buttons HTML
         const voteButtons = `
-            <div class="absolute top-2 right-2 flex flex-col items-center gap-0.5">
-                <button 
-                    class="vote-btn upvote-btn bg-gray-200 text-gray-700 w-5 h-5 flex items-center justify-center rounded text-xs hover:bg-green-500 hover:text-white transition leading-none"
-                    data-answer-id="${data.id}"
-                    data-vote-value="+1"
-                >
-                    ▲
+            <button 
+                class="vote-btn upvote-btn ${userVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600'} transition"
+                data-answer-id="${data.id}" data-vote-value="+1">Upvote</button>
+            <button 
+                class="vote-btn downvote-btn ${userVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600'} transition"
+                data-answer-id="${data.id}" data-vote-value="-1">Downvote</button>
+        `;
+
+        // Unified action row
+        const unifiedActionRow = `
+            <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
+
+                ${voteButtons}
+
+                <button onclick="toggleReplyForm('reply-answer-form-${data.id}')" class="hover:text-blue-600 transition">
+                    Reply
                 </button>
-                <span id="vote-count-${data.id}" class="font-bold text-xs">0</span>
-                <button 
-                    class="vote-btn downvote-btn bg-gray-200 text-gray-700 w-5 h-5 flex items-center justify-center rounded text-xs hover:bg-red-500 hover:text-white transition leading-none"
-                    data-answer-id="${data.id}"
-                    data-vote-value="-1"
-                >
-                    ▼
-                </button>
+
+                ${editBtn}
+                ${deleteForm}
+
+                <span class="ml-auto">
+                    <span id="vote-count-${data.id}" class="font-semibold">${voteCount}</span>
+                    votes
+                </span>
+
             </div>
         `;
 
         return `
             <div id="answer-${data.id}">
-                <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
-                    <p id="display-answer-${data.id}" class="text-gray-700 mb-2">${safeContent}</p>
-                    <p class="text-xs text-gray-500">Author: ${data.author} | Votes: 0</p>
-                    ${voteButtons}
-                    <div class="absolute bottom-2 right-2 flex gap-2">
-                        ${editBtn}
-                        ${deleteForm}
+                <div class="answer-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
+
+                    <div class="mb-3">
+                        <span class="text-sm text-gray-600">${data.author ?? 'Unknown'}</span>
                     </div>
+
+                    <p id="display-answer-${data.id}" class="text-gray-700 mb-4 leading-relaxed">
+                        ${safeContent}
+                    </p>
+
+                    ${unifiedActionRow}
+
                 </div>
-                <div id="edit-answer-form-${data.id}" class="hidden border p-4 rounded bg-gray-50 mb-4">
-                    <form action="${data.update_url}" method="POST" class="space-y-2">
-                        <input type="hidden" name="_token" value="${csrfToken}">
-                        <input type="hidden" name="_method" value="PATCH">
-                        <textarea name="content_body" rows="3" class="w-full border rounded p-2">${safeRawContent}</textarea>
-                        <div class="flex gap-2">
-                            <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Save</button>
-                            <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Cancel</button>
-                        </div>
-                    </form>
-                </div>
+            </div>
+
+            <!-- Edit Form -->
+            <div id="edit-answer-form-${data.id}" class="hidden border p-4 rounded bg-gray-50 mb-4 mt-2">
+                <form action="${data.update_url}" method="POST" class="space-y-2">
+                    <input type="hidden" name="_token" value="${csrfToken}">
+                    <input type="hidden" name="_method" value="PATCH">
+                    <textarea name="content_body" rows="3" class="w-full border rounded p-2">${safeRawContent}</textarea>
+                    <div class="flex gap-2">
+                        <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Save</button>
+                        <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Reply Form -->
+            <div id="reply-answer-form-${data.id}" class="hidden mt-2 ml-4 border p-3 rounded bg-gray-50">
+                <form action="${data.reply_url}" method="POST">
+                    <input type="hidden" name="_token" value="${csrfToken}">
+                    <textarea name="content_body" rows="2" class="w-full border rounded p-2 text-sm" placeholder="Write a reply..."></textarea>
+                    <div class="flex justify-end mt-2 gap-2">
+                        <button type="button" onclick="toggleReplyForm('reply-answer-form-${data.id}')" class="text-xs text-gray-500">Cancel</button>
+                        <button type="submit" class="bg-blue-600 text-white text-xs px-3 py-1 rounded">Reply</button>
+                    </div>
+                </form>
             </div>
         `;
     }
