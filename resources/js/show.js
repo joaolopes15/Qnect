@@ -93,8 +93,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const container = document.getElementById('answers-container');
+    if (!container) return;
+    
     container.addEventListener('click', (e) => {
-        if(e.target && e.target.id.startsWith('edit-answer-btn-')) {
+        if(e.target &&  e.target.id.startsWith('edit-answer-btn-')) {
             const answerId = e.target.id.replace('edit-answer-btn-', '');
             const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
             const formDiv = document.getElementById('edit-answer-form-' + answerId);
