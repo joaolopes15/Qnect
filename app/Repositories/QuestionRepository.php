@@ -53,7 +53,7 @@ class QuestionRepository extends BaseRepository
                     'content.id_author',
                     'content.creation_date'
                 )
-                ->selectRaw('COALESCE(SUM(CASE vote.value WHEN \'+1\' THEN 1 WHEN \'-1\' THEN -1 END), 0) as votes')
+                ->selectRaw('COALESCE(SUM(CASE vote.value WHEN \'+1\' THEN 1 WHEN \'-1\' THEN -1 END), 0) as vote_count')
                 ->selectRaw("
                     ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank
                 ", [$phrase])
@@ -64,8 +64,8 @@ class QuestionRepository extends BaseRepository
                 ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase])
                 ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
                 ->orderByDesc('rank')
-                ->orderByDesc('votes')
-                ->with(['content.author', 'tags']);
+                ->orderByDesc('vote_count')
+                ->with(['content.author', 'tags', 'votes']);
         }
 
         return $this->model->query()
@@ -78,15 +78,15 @@ class QuestionRepository extends BaseRepository
                 'content.id_author',
                 'content.creation_date'
             )
-            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as votes")
+            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count")
             ->selectRaw("
                 ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank
             ", [$searchTerm])
             ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$searchTerm])
             ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
             ->orderByDesc('rank')
-            ->orderByDesc('votes')
-            ->with(['content.author', 'tags']);
+            ->orderByDesc('vote_count')
+            ->with(['content.author', 'tags', 'votes']);
     }
 
     private function buildDefaultQuery(string $sort)
@@ -95,12 +95,12 @@ class QuestionRepository extends BaseRepository
             ->join('content', 'question.id', '=', 'content.id')
             ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
             ->select('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
-            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as votes")
+            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count")
             ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
-            ->with(['content.author', 'tags']);
+            ->with(['content.author', 'tags', 'votes']);
 
         return $sort === 'votes'
-            ? $query->orderByDesc('votes')
+            ? $query->orderByDesc('vote_count')
             : $query->orderByDesc('content.creation_date');
     }
 

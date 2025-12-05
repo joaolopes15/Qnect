@@ -8,6 +8,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\VoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/questions')->name('home');
@@ -60,6 +61,13 @@ Route::controller(AnswerController::class)->group(function () {
     Route::post('/questions/{question}/answers', 'store')->name('answers.store');
     Route::patch('/answers/{answer}', 'update')->name('answers.update');
     Route::delete('/questions/{question}/answers/{answer}', 'destroy')->name('answers.destroy');
+})->middleware('auth');
+
+// Vote related endpoints
+Route::controller(VoteController::class)->group(function () {
+    Route::post('/answers/{answer}/vote', 'voteAnswer')->name('answers.vote');
+    Route::post('/questions/{question}/vote', 'voteQuestion')->name('questions.vote');
+    Route::post('/comments/{comment}/vote', 'voteComment')->name('comments.vote');
 })->middleware('auth');
 
 // Comment related endpoints
