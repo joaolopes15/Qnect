@@ -32,6 +32,11 @@ class QuestionPolicy
         return true;
     }
 
+    public function vote(User $user, Question $question): bool
+    {
+        return !$question->content->is_deleted;
+    }
+
     /**
      * Determine whether the user can update the model.
      */

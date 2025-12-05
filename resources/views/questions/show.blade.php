@@ -63,6 +63,7 @@
         <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
             {{-- Voting --}}
             @auth
+                @can('vote', $question)
                 <button 
                     class="vote-btn question-upvote-btn {{ $questionUserVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
                     data-question-id="{{ $question->id }}"
@@ -77,6 +78,7 @@
                 >
                     Downvote
                 </button>
+                @endcan
             @else
                 <span class="text-gray-400">Upvote</span>
                 <span class="text-gray-400">Downvote</span>
@@ -84,7 +86,7 @@
             {{-- Edit/Delete --}}
             @auth
                 @can('update', $question)
-                    <button id="edit-btn-{{ $question->id }}" class="hover:text-gray-800 transition">
+                    <button id="edit-btn-{{ $question->id }}" class="hover:text-yellow-500 transition">
                         Edit
                     </button>
                 @endcan
@@ -182,20 +184,22 @@
                     <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
                         {{-- Voting --}}
                         @auth
-                            <button 
-                                class="vote-btn upvote-btn {{ $userVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
-                                data-answer-id="{{ $answer->id }}"
-                                data-vote-value="+1"
-                            >
-                                Upvote
-                            </button>
-                            <button
-                                class="vote-btn downvote-btn {{ $userVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
-                                data-answer-id="{{ $answer->id }}"
-                                data-vote-value="-1"
-                            >
-                                Downvote
-                            </button>
+                            @can('vote', $answer)
+                                <button 
+                                    class="vote-btn upvote-btn {{ $userVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
+                                    data-answer-id="{{ $answer->id }}"
+                                    data-vote-value="+1"
+                                >
+                                    Upvote
+                                </button>
+                                <button
+                                    class="vote-btn downvote-btn {{ $userVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
+                                    data-answer-id="{{ $answer->id }}"
+                                    data-vote-value="-1"
+                                >
+                                    Downvote
+                                </button>
+                            @endcan
                         @else
                             <span class="text-gray-400">Upvote</span>
                             <span class="text-gray-400">Downvote</span>
@@ -209,7 +213,7 @@
                             @can('update', $answer)
                                 <button
                                     id="edit-answer-btn-{{ $answer->id }}"
-                                    class="hover:text-gray-800 transition"
+                                    class="hover:text-yellow-500 transition"
                                 >
                                     Edit
                                 </button>
