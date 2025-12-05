@@ -46,20 +46,22 @@
         <div class="mb-3">
             <span class="text-sm text-gray-600">{{ $question->content->author->username ?? 'Unknown' }}</span>
             <span class="text-sm text-gray-400"> on </span>
-            <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'General' }}</span>
+            <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'general' }}</span>
         </div>
-        
+
         <h1 id="display-title-{{ $question->id }}" class="text-3xl font-bold mb-3">{{ $question->title }}</h1>
-        <p id="display-body-{{ $question->id }}" class="mb-4 text-gray-700 leading-relaxed">{!! nl2br(e($question->content->content_body)) !!}</p>
-        
+        <p id="display-body-{{ $question->id }}" class="mb-4 text-gray-700 leading-relaxed">
+            {!! nl2br(e($question->content->content_body)) !!}
+        </p>
         <div class="tags flex flex-wrap gap-2 mb-4">
             @foreach ($question->tags as $tag)
                 <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">{{ $tag->name }}</span>
             @endforeach
         </div>
-    
-        {{-- Action buttons at bottom --}}
+
+        {{-- Unified action row --}}
         <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
+            {{-- Voting --}}
             @auth
                 <button 
                     class="vote-btn question-upvote-btn {{ $questionUserVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
@@ -68,7 +70,6 @@
                 >
                     Upvote
                 </button>
-                
                 <button 
                     class="vote-btn question-downvote-btn {{ $questionUserVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
                     data-question-id="{{ $question->id }}"
@@ -80,33 +81,37 @@
                 <span class="text-gray-400">Upvote</span>
                 <span class="text-gray-400">Downvote</span>
             @endauth
-            
-            <span class="ml-auto">
-                <span id="vote-count-question-{{ $question->id }}" class="font-semibold">{{ $questionVoteCount }}</span> votes
-            </span>
-        </div>
-
-        @auth
-            @can('update', $question)
-                <div class="mt-4 flex gap-2">
-                    <button id="edit-btn-{{ $question->id }}" class="bg-gray-200 px-3 py-1.5 rounded text-sm hover:bg-gray-300">
+            {{-- Edit/Delete --}}
+            @auth
+                @can('update', $question)
+                    <button id="edit-btn-{{ $question->id }}" class="hover:text-gray-800 transition">
                         Edit
                     </button>
                 @endcan
 
                 @can('delete', $question)
                     <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
-                        onsubmit="return confirm('Are you sure you want to delete this question? This cannot be undone.');">
+                        onsubmit="return confirm('Are you sure you want to delete this question? This cannot be undone.');"
+                        class="inline-block">
                         @csrf
                         @method('DELETE')
-                        <button class="bg-red-600 text-white px-3 py-1.5 rounded text-sm hover:bg-red-700">
+                        <button class="text-red-600 hover:text-red-800 transition">
                             Delete
                         </button>
                     </form>
-                </div>
-            @endcan
-        @endauth
-    </div>   
+                @endcan
+            @endauth
+
+            {{-- Vote count --}}
+            <span class="ml-auto">
+                <span id="vote-count-question-{{ $question->id }}" class="font-semibold">
+                    {{ $questionVoteCount }}
+                </span>
+                votes
+            </span>
+        </div>
+
+    </div>
     
     {{-- Edit Question --}}
     <div id="edit-form-{{ $question->id }}" class="hidden border p-4 rounded bg-gray-50 mb-6">
@@ -169,11 +174,13 @@
                     <div class="mb-3">
                         <span class="text-sm text-gray-600">{{ $answer->content->author->username ?? 'Unknown' }}</span>
                     </div>
-                    
-                    <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-4 leading-relaxed">{!! nl2br(e($answer->content->content_body)) !!}</p>
-                    
-                    {{-- Action buttons at bottom --}}
+                    <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-4 leading-relaxed">
+                        {!! nl2br(e($answer->content->content_body)) !!}
+                    </p>
+
+                    {{-- Unified action row --}}
                     <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
+                        {{-- Voting --}}
                         @auth
                             <button 
                                 class="vote-btn upvote-btn {{ $userVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
@@ -182,8 +189,7 @@
                             >
                                 Upvote
                             </button>
-                            
-                            <button 
+                            <button
                                 class="vote-btn downvote-btn {{ $userVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
                                 data-answer-id="{{ $answer->id }}"
                                 data-vote-value="-1"
@@ -194,34 +200,42 @@
                             <span class="text-gray-400">Upvote</span>
                             <span class="text-gray-400">Downvote</span>
                         @endauth
-                        
+                        {{-- Reply --}}
                         <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" class="hover:text-blue-600 transition">
                             Reply
                         </button>
-                        
-                        <span class="ml-auto">
-                            <span id="vote-count-{{ $answer->id }}" class="font-semibold">{{ $voteCount }}</span> votes
-                        </span>
-                    </div>
-    
-                    @auth
-                        @can('update', $answer)
-                            <div class="mt-3 flex gap-2">
-                                <button id="edit-answer-btn-{{ $answer->id }}" class="bg-gray-200 px-3 py-1.5 rounded text-sm hover:bg-gray-300">
+                        {{-- Edit/Delete moved here --}}
+                        @auth
+                            @can('update', $answer)
+                                <button
+                                    id="edit-answer-btn-{{ $answer->id }}"
+                                    class="hover:text-gray-800 transition"
+                                >
                                     Edit
                                 </button>
-                        @endcan
-    
-                        @can('delete', $answer)
-                            <form action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}"
-                                method="POST" class="inline-block">
-                                @csrf
-                                @method('DELETE')
-                                <button class="bg-red-600 text-white px-3 py-1.5 rounded text-sm hover:bg-red-700">Delete</button>
-                            </form>
-                            </div>
-                        @endcan
-                    @endauth
+                            @endcan
+
+                            @can('delete', $answer)
+                                <form
+                                    action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}"
+                                    method="POST" class="inline-block"
+                                >
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="text-red-600 hover:text-red-800 transition">
+                                        Delete
+                                    </button>
+                                </form>
+                            @endcan
+                        @endauth
+
+                        {{-- Vote count --}}
+                        <span class="ml-auto">
+                            <span id="vote-count-{{ $answer->id }}" class="font-semibold">{{ $voteCount }}</span>
+                            votes
+                        </span>
+
+                    </div>
                 </div>
             </div>
     
