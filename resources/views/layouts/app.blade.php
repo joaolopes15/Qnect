@@ -8,16 +8,10 @@
 
     <title>@yield('title', config('app.name', 'Laravel'))</title>
 
-    <!-- Styles -->
-    @vite('resources/css/app.css')
-    @stack('styles')
-
-    <!-- Scripts -->
-    <script src="{{ asset('js/app.js') }}" defer></script>
-    @stack('scripts')
-
-    <!-- Tailwind -->
+    <!-- Styles and Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
+    @stack('scripts')
 </head>
 
 <body class="bg-gray-50 font-sans text-gray-800 md:flex">

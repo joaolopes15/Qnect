@@ -53,7 +53,11 @@
 
     <div class="space-y-4">
         @forelse($questions as $question)
-            <div class="question-card bg-white border rounded shadow p-4 hover:shadow-lg transition">
+            @php
+                $voteCount = $question->vote_count ?? 0;
+                $userVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
+            @endphp
+            <div class="question-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
                 <h2 class="text-xl font-semibold mb-2">
                     <a href="{{ route('questions.show', $question->id) }}" class="text-blue-600 hover:underline">
                         {{ $question->title }}
@@ -61,13 +65,35 @@
                 </h2>
                 <p class="text-sm text-gray-500 mb-2">
                     Author: {{ $question->content->author->username ?? 'Unknown' }} |
-                    Votes: {{ $question->votes }}
+                    Votes: <span id="vote-count-question-{{ $question->id }}">{{ $voteCount }}</span>
                 </p>
                 <div class="tags flex flex-wrap gap-2">
                     @foreach ($question->tags as $tag)
                         <span class="bg-blue-200 text-blue-800 px-2 py-1 rounded text-sm">{{ $tag->name }}</span>
                     @endforeach
                 </div>
+    
+                {{-- Vote buttons for index page --}}
+                @auth
+                    <div class="absolute top-2 right-2 flex items-center gap-2">
+                        <button 
+                            class="vote-btn question-upvote-btn {{ $userVote === '+1' ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-700' }} w-6 h-6 flex items-center justify-center rounded text-xs hover:bg-green-500 hover:text-white transition leading-none"
+                            data-question-id="{{ $question->id }}"
+                            data-vote-value="+1"
+                            {{ $question->content && $question->content->id_author === auth()->id() ? 'disabled title="Cannot vote on your own question"' : '' }}
+                        >
+                            ▲
+                        </button>
+                        <button 
+                            class="vote-btn question-downvote-btn {{ $userVote === '-1' ? 'bg-red-600 text-white' : 'bg-gray-200 text-gray-700' }} w-6 h-6 flex items-center justify-center rounded text-xs hover:bg-red-500 hover:text-white transition leading-none"
+                            data-question-id="{{ $question->id }}"
+                            data-vote-value="-1"
+                            {{ $question->content && $question->content->id_author === auth()->id() ? 'disabled title="Cannot vote on your own question"' : '' }}
+                        >
+                            ▼
+                        </button>
+                    </div>
+                @endauth
             </div>
         @empty
             <p class="text-gray-600">No questions found.</p>
