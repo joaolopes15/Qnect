@@ -39,9 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!button || button.disabled) return;
 
         if (button.classList.contains('question-upvote-btn') || 
-            button.classList.contains('question-downvote-btn') ||
-            button.classList.contains('comment-upvote-btn') || 
-            button.classList.contains('comment-downvote-btn')) {
+            button.classList.contains('question-downvote-btn')) {
             return;
         }
 
@@ -129,61 +127,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const answerId = formDiv.id.replace('edit-answer-form-', '');
             const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
             handleAjaxSubmit(form, formDiv, display, display, null, document.getElementById('edit-answer-btn-' + answerId));
-        }
-    });
-
-    document.addEventListener('click', async function(e) {
-        let button = e.target;
-        if (!button.classList.contains('comment-upvote-btn') && !button.classList.contains('comment-downvote-btn')) {
-            return;
-        }
-        if (button.disabled) return;
-
-        const commentId = button.dataset.commentId;
-        const voteValue = button.dataset.voteValue;
-        const voteCountElement = document.getElementById(`vote-count-comment-${commentId}`);
-        
-        const upvoteBtn = document.querySelector(`.comment-upvote-btn[data-comment-id="${commentId}"]`);
-        const downvoteBtn = document.querySelector(`.comment-downvote-btn[data-comment-id="${commentId}"]`);
-
-        try {
-            const response = await fetch(`/comments/${commentId}/vote`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({ value: voteValue })
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(result.message || 'Vote failed');
-            }
-            
-            if (result.success) {
-                voteCountElement.textContent = result.data.vote_count;
-                
-                const currentVote = result.data.user_vote;
-                
-                upvoteBtn.classList.remove('text-green-600', 'font-semibold');
-                upvoteBtn.classList.add('hover:text-green-600');
-                downvoteBtn.classList.remove('text-red-600', 'font-semibold');
-                downvoteBtn.classList.add('hover:text-red-600');
-                
-                if (currentVote === '+1') {
-                    upvoteBtn.classList.remove('hover:text-green-600');
-                    upvoteBtn.classList.add('text-green-600', 'font-semibold');
-                } else if (currentVote === '-1') {
-                    downvoteBtn.classList.remove('hover:text-red-600');
-                    downvoteBtn.classList.add('text-red-600', 'font-semibold');
-                }
-            }
-        } catch (error) {
-            console.error('Vote error:', error);
-            alert(error.message || 'Failed to register vote. Please try again.');
         }
     });
 

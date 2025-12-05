@@ -1,9 +1,4 @@
 {{-- resources/views/partials/comment.blade.php --}}
-@php
-    $voteCount = $comment->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
-    $userVote = auth()->check() ? $comment->votes->firstWhere('id_voter', auth()->id())?->value : null;
-@endphp
-
 <div id="comment-{{ $comment->id }}" class="mt-4">
     <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
         <div class="mb-2">
@@ -14,34 +9,9 @@
         
         {{-- Action buttons at bottom --}}
         <div class="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-gray-100">
-            @auth
-                <button 
-                    class="vote-btn comment-upvote-btn {{ $userVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
-                    data-comment-id="{{ $comment->id }}"
-                    data-vote-value="+1"
-                >
-                    Upvote
-                </button>
-                
-                <button 
-                    class="vote-btn comment-downvote-btn {{ $userVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
-                    data-comment-id="{{ $comment->id }}"
-                    data-vote-value="-1"
-                >
-                    Downvote
-                </button>
-            @else
-                <span class="text-gray-400">Upvote</span>
-                <span class="text-gray-400">Downvote</span>
-            @endauth
-            
             <button onclick="toggleReplyForm('reply-form-{{ $comment->id }}')" class="hover:text-blue-600 transition">
                 Reply
             </button>
-            
-            <span class="ml-auto">
-                <span id="vote-count-comment-{{ $comment->id }}" class="font-semibold">{{ $voteCount }}</span> votes
-            </span>
         </div>
     </div>
 
