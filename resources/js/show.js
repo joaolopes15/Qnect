@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // ANSWER INLINE EDITING (REWRITTEN)
+    // ANSWER INLINE EDITING
 
     const container = document.getElementById('answers-container');
     if (container) {
@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const editBtn = document.getElementById(`edit-answer-btn-${answerId}`);
                 const saveBtn = document.getElementById(`save-answer-btn-${answerId}`);
                 const cancelBtn = document.getElementById(`cancel-answer-btn-${answerId}`);
-                const deleteBtn = document.getElementById(`delete-answer-btn-${answerId}`); // <- add this
+                const deleteBtn = document.getElementById(`delete-answer-btn-${answerId}`);
 
                 editContainer.classList.add('hidden');
                 display.classList.remove('hidden');
@@ -258,22 +258,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (json.success) {
                 const data = json.data;
-                const answerId = data.id;
-                const answerContainer = document.getElementById('answer-' + answerId);
-                if (answerContainer) {
-                    const displayBody = answerContainer.querySelector('#display-answer-' + answerId);
-                    if (displayBody) displayBody.textContent = data.content_body;
-                    
-                    const buttonsContainer = answerContainer.querySelector('.flex.items-center.gap-6');
+
+                const commentId = data.id;
+                const commentContainer = document.getElementById('comment-' + commentId);
+
+                if (commentContainer) {
+                    const displayBody = commentContainer.querySelector('#display-comment-' + commentId);
+                    if (displayBody) displayBody.textContent = '[deleted]';
+
+                    const buttonsContainer = commentContainer.querySelector('.flex.items-center.gap-4');
                     if (buttonsContainer) buttonsContainer.remove();
                 }
+
                 showSuccessMessage(json.message);
             }
         } catch (err) {
             console.error(err);
-            alert('Error deleting answer.');
+            alert('Error deleting comment.');
         }
     }
+
 
     function createAnswerHtml(data) {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
@@ -376,6 +380,83 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
     }
+
+    document.addEventListener('click', (e) => {
+        // Comment Edit
+        if (e.target && e.target.id.startsWith('edit-comment-btn-')) {
+            const id = e.target.id.replace('edit-comment-btn-', '');
+
+            const display = document.getElementById(`display-comment-${id}`);
+            const editBox = document.getElementById(`edit-comment-container-${id}`);
+
+            const editBtn = document.getElementById(`edit-comment-btn-${id}`);
+            const saveBtn = document.getElementById(`save-comment-btn-${id}`);
+            const cancelBtn = document.getElementById(`cancel-comment-btn-${id}`);
+            const deleteBtn = document.getElementById(`delete-comment-btn-${id}`);
+
+            display.classList.add('hidden');
+            editBox.classList.remove('hidden');
+
+            editBtn.classList.add('hidden');
+            saveBtn.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');
+            if (deleteBtn) deleteBtn.classList.add('hidden');
+        }
+
+        // Comment Cancel
+        if (e.target && e.target.id.startsWith('cancel-comment-btn-')) {
+            const id = e.target.id.replace('cancel-comment-btn-', '');
+
+            const display = document.getElementById(`display-comment-${id}`);
+            const editBox = document.getElementById(`edit-comment-container-${id}`);
+
+            const editBtn = document.getElementById(`edit-comment-btn-${id}`);
+            const saveBtn = document.getElementById(`save-comment-btn-${id}`);
+            const cancelBtn = document.getElementById(`cancel-comment-btn-${id}`);
+            const deleteBtn = document.getElementById(`delete-comment-btn-${id}`);
+
+            editBox.classList.add('hidden');
+            display.classList.remove('hidden');
+
+            editBtn.classList.remove('hidden');
+            saveBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+            if (deleteBtn) deleteBtn.classList.remove('hidden');
+        }
+
+        // Comment Save
+        if (e.target && e.target.id.startsWith('save-comment-btn-')) {
+            const id = e.target.id.replace('save-comment-btn-', '');
+
+            const editBox = document.getElementById(`edit-comment-container-${id}`);
+            const form = editBox.querySelector('form');
+
+            const display = document.getElementById(`display-comment-${id}`);
+
+            const editBtn = document.getElementById(`edit-comment-btn-${id}`);
+            const saveBtn = document.getElementById(`save-comment-btn-${id}`);
+            const cancelBtn = document.getElementById(`cancel-comment-btn-${id}`);
+            const deleteBtn = document.getElementById(`delete-comment-btn-${id}`);
+
+            e.preventDefault();
+
+            handleAjaxSubmit(form, editBox, display, display, null, [editBtn, deleteBtn], [saveBtn, cancelBtn]);
+        }
+    });
+
+    // COMMENT DELETE (delegated)
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        const methodInput = form.querySelector('input[name="_method"]');
+
+        if (methodInput && methodInput.value === 'DELETE' && form.dataset.type === 'comment-delete') {
+            e.preventDefault();
+
+            if (!confirm('Are you sure you want to delete this comment?')) return;
+
+            handleAjaxDelete(form);
+        }
+    });
 
     async function handleAjaxSubmit(form, containerToHide, elementToShow, bodyTextElement, titleElement = null, buttonsToShow = [], buttonsToHide = []) {
         const formData = new FormData(form);

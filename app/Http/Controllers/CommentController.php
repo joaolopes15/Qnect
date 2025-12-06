@@ -20,7 +20,21 @@ class CommentController extends Controller
     {
         $request->validate(['content_body' => 'required|string|max:1000']);
 
-        $this->comments->createForAnswer($request->content_body, $answerId);
+        $comment = $this->comments->createForAnswer($request->content_body, $answerId);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment added successfully!',
+                'data' => [
+                    'id' => $comment->id,
+                    'content_body' => $comment->content->content_body,
+                    'author' => $comment->content->author->username ?? 'Unknown',
+                    'update_url' => route('comments.update', $comment->id),
+                    'delete_url' => route('comments.destroy', $comment->id),
+                ],
+            ]);
+        }
 
         return back()->with('success', 'Comment added.');
     }
@@ -29,9 +43,23 @@ class CommentController extends Controller
     {
         $request->validate(['content_body' => 'required|string|max:1000']);
 
-        $this->comments->createForComment($request->content_body, $commentId);
+        $comment = $this->comments->createForComment($request->content_body, $commentId);
 
-        return back()->with('success', 'Reply added.');
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Reply added successfully!',
+                'data' => [
+                    'id' => $comment->id,
+                    'content_body' => $comment->content->content_body,
+                    'author' => $comment->content->author->username ?? 'Unknown',
+                    'update_url' => route('comments.update', $comment->id),
+                    'delete_url' => route('comments.destroy', $comment->id),
+                ],
+            ]);
+        }
+
+        return back()->with('success', 'Comment added.');
     }
 
     public function update(Request $request, Comment $comment)
@@ -42,14 +70,34 @@ class CommentController extends Controller
 
         $this->comments->update($comment, $request->only('content_body'));
 
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment updated successfully!',
+                'data' => ['body' => $request->content_body, 'id' => $comment->id],
+            ]);
+        }
+
         return back()->with('success', 'Comment updated.');
     }
 
-    public function destroy(Comment $comment)
+    public function destroy(Request $request, Comment $comment)
     {
         $this->authorize('delete', $comment);
 
         $this->comments->delete($comment);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment deleted successfully!',
+                'data' => [
+                    'id' => $comment->id,
+                    'content_body' => '[deleted]',
+                    'is_deleted' => true,
+                ],
+            ]);
+        }
 
         return back()->with('success', 'Comment deleted.');
     }
