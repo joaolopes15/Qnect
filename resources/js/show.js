@@ -1,37 +1,68 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const qCard = document.querySelector('[id^="question-"]');
+    const qCard = document.querySelector('[id^="question-card-"]');
 
     if(qCard) {
-        const questionId = qCard.id.replace('question-', '');
+        const questionId = qCard.id.replace('question-card-', '');
+        
+        // Containers & Text
+        const displayContainer = document.getElementById(`display-container-${questionId}`);
+        const editContainer = document.getElementById(`edit-container-${questionId}`);
+        const displayTitle = document.getElementById(`title-display-${questionId}`);
+        const displayBody = document.getElementById(`body-display-${questionId}`);
+
+        // Buttons
         const qEditBtn = document.getElementById(`edit-btn-${questionId}`);
-        const qEditFormContainer = document.getElementById(`edit-form-${questionId}`);
-        const displayTitle = document.getElementById(`display-title-${questionId}`);
-        const displayBody = document.getElementById(`display-body-${questionId}`);
+        const qSaveBtn = document.getElementById(`save-edit-btn-${questionId}`);
+        const qCancelBtn = document.getElementById(`cancel-edit-btn-${questionId}`);
+        const qDeleteBtn = document.getElementById(`delete-btn-${questionId}`);
 
-    if(qEditBtn && qEditFormContainer) {
-        const qCancelBtn = qEditFormContainer.querySelector('.cancel-btn');
-        const qForm = qEditFormContainer.querySelector('form');
+        // Form
+        const qForm = editContainer ? editContainer.querySelector('form') : null;
 
-        qEditBtn.addEventListener('click', () => {
-            qCard.classList.add('hidden');
-            qEditFormContainer.classList.remove('hidden');
-        });
-
-        qCancelBtn.addEventListener('click', () => {
-            qEditFormContainer.classList.add('hidden');
-            qCard.classList.remove('hidden');
-        });
-
-        if(qForm) {
-            qForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                handleAjaxSubmit(this, qEditFormContainer, qCard, displayBody, displayTitle);
+        if(qEditBtn && editContainer && displayContainer) {
+            
+            // Handle "Edit" Click
+            qEditBtn.addEventListener('click', () => {
+                displayContainer.classList.add('hidden');
+                editContainer.classList.remove('hidden');
+                qEditBtn.classList.add('hidden');
+                if(qDeleteBtn) qDeleteBtn.classList.add('hidden');
+                if(qSaveBtn) qSaveBtn.classList.remove('hidden');
+                if(qCancelBtn) qCancelBtn.classList.remove('hidden');
             });
+
+            // Handle "Cancel" Click
+            if(qCancelBtn) {
+                qCancelBtn.addEventListener('click', () => {
+                    editContainer.classList.add('hidden');
+                    displayContainer.classList.remove('hidden');
+                    qEditBtn.classList.remove('hidden');
+                    if(qSaveBtn) qSaveBtn.classList.add('hidden');
+                    qCancelBtn.classList.add('hidden');
+                    if(qDeleteBtn) qDeleteBtn.classList.remove('hidden');
+                });
+            }
+
+            // Shared submission logic
+            const performUpdate = (e) => {
+                e.preventDefault();
+
+                handleAjaxSubmit(qForm, editContainer, displayContainer, displayBody, displayTitle, [qEditBtn, qDeleteBtn], [qSaveBtn, qCancelBtn]);
+            };
+
+            // Handle "Save" Button Click
+            if(qSaveBtn && qForm) {
+                qSaveBtn.addEventListener('click', performUpdate);
+            }
+
+            // Handle "Enter" key submit
+            if(qForm) {
+                qForm.addEventListener('submit', performUpdate);
+            }
         }
     }
-    }
 
-        document.addEventListener('click', async function(e) {
+    document.addEventListener('click', async function(e) {
         let button = e.target;
         if (!button.classList.contains('vote-btn')) {
             button = button.closest('.vote-btn');
@@ -126,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const formDiv = form.closest('div[id^="edit-answer-form-"]');
             const answerId = formDiv.id.replace('edit-answer-form-', '');
             const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
-            handleAjaxSubmit(form, formDiv, display, display, null, document.getElementById('edit-answer-btn-' + answerId));
+            handleAjaxSubmit(form, formDiv, display, display, null, [document.getElementById('edit-answer-btn-' + answerId)]);
         }
     });
 
@@ -137,10 +168,10 @@ document.addEventListener('DOMContentLoaded', () => {
         
         if (methodInput && methodInput.value === 'DELETE') {
             if (!confirm('Are you sure you want to delete this answer?')) {
-                e.preventDefault(); // Prevent submission if user cancels
+                e.preventDefault(); 
                 return;
             }
-            e.preventDefault(); // Stop standard submit
+            e.preventDefault();
             handleAjaxDelete(form);
         }
     });
@@ -177,11 +208,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // HELPERS
+
     async function handleAjaxDelete(form) {
         const formData = new FormData(form);
         try {
             const response = await fetch(form.action, {
-                method: 'POST', // Laravel handles DELETE via _method
+                method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
                 body: formData
             });
@@ -191,15 +224,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (json.success) {
                 const data = json.data;
-                // Update UI
                 const answerId = data.id;
                 const answerContainer = document.getElementById('answer-' + answerId);
                 if (answerContainer) {
                     const displayBody = answerContainer.querySelector('#display-answer-' + answerId);
                     if (displayBody) displayBody.textContent = data.content_body;
                     
-                    // Remove buttons
-                    const buttonsContainer = answerContainer.querySelector('.absolute.bottom-2.right-2');
+                    const buttonsContainer = answerContainer.querySelector('.flex.items-center.gap-6');
                     if (buttonsContainer) buttonsContainer.remove();
                 }
                 showSuccessMessage(json.message);
@@ -250,9 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Unified action row
         const unifiedActionRow = `
             <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
-
                 ${voteButtons}
-
                 <button onclick="toggleReplyForm('reply-answer-form-${data.id}')" class="hover:text-blue-600 transition">
                     Reply
                 </button>
@@ -264,24 +293,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span id="vote-count-${data.id}" class="font-semibold">${voteCount}</span>
                     votes
                 </span>
-
             </div>
         `;
 
         return `
             <div id="answer-${data.id}">
                 <div class="answer-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
-
                     <div class="mb-3">
                         <span class="text-sm text-gray-600">${data.author ?? 'Unknown'}</span>
                     </div>
-
                     <p id="display-answer-${data.id}" class="text-gray-700 mb-4 leading-relaxed">
                         ${safeContent}
                     </p>
-
                     ${unifiedActionRow}
-
                 </div>
             </div>
 
@@ -312,7 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    async function handleAjaxSubmit(form, containerToHide, elementToShow, bodyTextElement, titleElement = null, triggerBtn = null) {
+    async function handleAjaxSubmit(form, containerToHide, elementToShow, bodyTextElement, titleElement = null, buttonsToShow = [], buttonsToHide = []) {
         const formData = new FormData(form);
         formData.append('_token', document.querySelector('meta[name="csrf-token"]').content);
         try {
@@ -336,7 +360,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 containerToHide.classList.add('hidden');
                 if(elementToShow.classList.contains('hidden')) elementToShow.classList.remove('hidden');
-                if(triggerBtn) triggerBtn.classList.remove('hidden');
+                buttonsToHide.forEach(btn => {
+                    if (btn) btn.classList.add('hidden');
+                });
+                buttonsToShow.forEach(btn => {
+                    if (btn) btn.classList.remove('hidden');
+                });
                 showSuccessMessage(json.message);
             }
         } catch (err) {

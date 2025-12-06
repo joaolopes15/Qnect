@@ -37,57 +37,103 @@
         </div>
     </div>
 
-    {{-- Question --}}
+     {{-- Question + Edit Mode (same container) --}}
     @php
         $questionVoteCount = $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
         $questionUserVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
     @endphp
-    <div id="question-{{ $question->id }}" class="question-card bg-white border rounded shadow p-6 mb-6">
+    <div id="question-card-{{ $question->id }}" class="bg-white border rounded shadow p-6 mb-6">
+
+        {{-- Author + Tag --}}
         <div class="mb-3">
             <span class="text-sm text-gray-600">{{ $question->content->author->username ?? 'Unknown' }}</span>
             <span class="text-sm text-gray-400"> on </span>
             <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'general' }}</span>
         </div>
+        {{-- DISPLAY CONTAINER --}}
+        <div id="display-container-{{ $question->id }}">
+            <h1 class="text-3xl font-bold mb-3" id="title-display-{{ $question->id }}">
+                {{ $question->title }}
+            </h1>
 
-        <h1 id="display-title-{{ $question->id }}" class="text-3xl font-bold mb-3">{{ $question->title }}</h1>
-        <p id="display-body-{{ $question->id }}" class="mb-4 text-gray-700 leading-relaxed">
-            {!! nl2br(e($question->content->content_body)) !!}
-        </p>
-        <div class="tags flex flex-wrap gap-2 mb-4">
-            @foreach ($question->tags as $tag)
-                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">{{ $tag->name }}</span>
-            @endforeach
+            <p class="mb-4 text-gray-700 leading-relaxed" id="body-display-{{ $question->id }}">
+                {!! nl2br(e($question->content->content_body)) !!}
+            </p>
+            <div class="tags flex flex-wrap gap-2 mb-4">
+                @foreach ($question->tags as $tag)
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">{{ $tag->name }}</span>
+                @endforeach
+            </div>
         </div>
 
-        {{-- Unified action row --}}
-        <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
+        {{-- EDIT CONTAINER --}}
+        <div id="edit-container-{{ $question->id }}" class="hidden">
+            <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-4">
+                @csrf
+                @method('PATCH')
+                <input
+                    id="title-input-{{ $question->id }}"
+                    type="text"
+                    name="title"
+                    value="{{ old('title', $question->title) }}"
+                    class="w-full border rounded p-3 text-xl font-semibold"
+                >
+
+                <textarea
+                    id="body-input-{{ $question->id }}"
+                    name="content_body"
+                    rows="5"
+                    class="w-full border rounded p-3 leading-relaxed"
+                >{{ old('content_body', $question->content->content_body) }}</textarea>
+            </form>
+        </div>
+        {{-- ACTION ROW --}}
+        <div class="flex items-center gap-6 text-sm text-gray-600 pt-4 border-t border-gray-100">
+
             {{-- Voting --}}
             @auth
                 @can('vote', $question)
-                <button 
-                    class="vote-btn question-upvote-btn {{ $questionUserVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
-                    data-question-id="{{ $question->id }}"
-                    data-vote-value="+1"
-                >
-                    Upvote
-                </button>
-                <button 
-                    class="vote-btn question-downvote-btn {{ $questionUserVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
-                    data-question-id="{{ $question->id }}"
-                    data-vote-value="-1"
-                >
-                    Downvote
-                </button>
+                    <button 
+                        class="vote-btn question-upvote-btn {{ $questionUserVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
+                        data-question-id="{{ $question->id }}"
+                        data-vote-value="+1"
+                    >
+                        Upvote
+                    </button>
+                    <button 
+                        class="vote-btn question-downvote-btn {{ $questionUserVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
+                        data-question-id="{{ $question->id }}"
+                        data-vote-value="-1"
+                    >
+                        Downvote
+                    </button>
                 @endcan
             @else
                 <span class="text-gray-400">Upvote</span>
                 <span class="text-gray-400">Downvote</span>
             @endauth
-            {{-- Edit/Delete --}}
+
+            {{-- EDIT / SAVE / CANCEL --}}
             @auth
                 @can('update', $question)
-                    <button id="edit-btn-{{ $question->id }}" class="hover:text-yellow-500 transition">
+                    <button 
+                        id="edit-btn-{{ $question->id }}" 
+                        class="hover:text-yellow-500 transition"
+                    >
                         Edit
+                    </button>
+                    <button 
+                        id="save-edit-btn-{{ $question->id }}"
+                        class="hidden hover:text-blue-600 transition"
+                    >
+                        Save
+                    </button>
+
+                    <button 
+                        id="cancel-edit-btn-{{ $question->id }}" 
+                        class="hidden hover:text-yellow-500 transition"
+                    >
+                        Cancel
                     </button>
                 @endcan
 
@@ -97,7 +143,7 @@
                         class="inline-block">
                         @csrf
                         @method('DELETE')
-                        <button class="text-red-600 hover:text-red-800 transition">
+                        <button id="delete-btn-{{ $question->id }}" class="text-red-600 hover:text-red-800 transition">
                             Delete
                         </button>
                     </form>
@@ -112,30 +158,7 @@
                 votes
             </span>
         </div>
-
-    </div>
-    
-    {{-- Edit Question --}}
-    <div id="edit-form-{{ $question->id }}" class="hidden border p-4 rounded bg-gray-50 mb-6">
-        <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-2">
-            @csrf
-            @method('PATCH')
-
-            <input type="text" name="title" value="{{ old('title', $question->title) }}"
-                class="w-full border rounded p-2">
-
-            <textarea name="content_body" rows="4" class="w-full border rounded p-2">{{ old('content_body', $question->content->content_body) }}</textarea>
-
-            <div class="flex gap-2">
-                <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">
-                    Save
-                </button>
-                <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">
-                    Cancel
-                </button>
-            </div>
-        </form>
-    </div>
+    </div> 
 
     {{-- Create Answer --}}
     @auth
