@@ -124,42 +124,76 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // ANSWER INLINE EDITING (REWRITTEN)
+
     const container = document.getElementById('answers-container');
-    if (!container) return;
-    
-    container.addEventListener('click', (e) => {
-        if(e.target &&  e.target.id.startsWith('edit-answer-btn-')) {
-            const answerId = e.target.id.replace('edit-answer-btn-', '');
-            const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
-            const formDiv = document.getElementById('edit-answer-form-' + answerId);
+    if (container) {
+        container.addEventListener('click', (e) => {
+            //CLICK: Edit answer
+            if (e.target && e.target.id.startsWith('edit-answer-btn-')) {
+                const answerId = e.target.id.replace('edit-answer-btn-', '');
 
-            display.classList.add('hidden');
-            formDiv.classList.remove('hidden');
-            e.target.classList.add('hidden');
-        }
+                const display = document.getElementById(`display-answer-${answerId}`);
+                const editContainer = document.getElementById(`edit-answer-container-${answerId}`);
 
-        if(e.target && e.target.classList.contains('cancel-btn')) {
-            const formDiv = e.target.closest('div[id^="edit-answer-form-"]');
-            if(!formDiv) return;
+                const editBtn = document.getElementById(`edit-answer-btn-${answerId}`);
+                const saveBtn = document.getElementById(`save-answer-btn-${answerId}`);
+                const cancelBtn = document.getElementById(`cancel-answer-btn-${answerId}`);
+                
+                const deleteBtn = document.getElementById(`delete-answer-btn-${answerId}`);
 
-            const answerId = formDiv.id.replace('edit-answer-form-', '');
-            const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
-            const editBtn = document.getElementById('edit-answer-btn-' + answerId);
+                display.classList.add('hidden');
+                editContainer.classList.remove('hidden');
 
-            formDiv.classList.add('hidden');
-            display.classList.remove('hidden');
-            if(editBtn) editBtn.classList.remove('hidden');
-        }
+                editBtn.classList.add('hidden');
+                saveBtn.classList.remove('hidden');
+                cancelBtn.classList.remove('hidden');
 
-        if(e.target && e.target.tagName === 'BUTTON' && e.target.type === 'submit' && e.target.closest('div[id^="edit-answer-form-"]')) {
-            const form = e.target.closest('form');
-            e.preventDefault();
-            const formDiv = form.closest('div[id^="edit-answer-form-"]');
-            const answerId = formDiv.id.replace('edit-answer-form-', '');
-            const display = document.getElementById('answer-' + answerId).querySelector('#display-answer-' + answerId);
-            handleAjaxSubmit(form, formDiv, display, display, null, [document.getElementById('edit-answer-btn-' + answerId)]);
-        }
-    });
+                if(deleteBtn) deleteBtn.classList.add('hidden');
+            }
+
+            // CLICK: Cancel edit
+            if (e.target && e.target.id.startsWith('cancel-answer-btn-')) {
+                const answerId = e.target.id.replace('cancel-answer-btn-', '');
+
+                const display = document.getElementById(`display-answer-${answerId}`);
+                const editContainer = document.getElementById(`edit-answer-container-${answerId}`);
+
+                const editBtn = document.getElementById(`edit-answer-btn-${answerId}`);
+                const saveBtn = document.getElementById(`save-answer-btn-${answerId}`);
+                const cancelBtn = document.getElementById(`cancel-answer-btn-${answerId}`);
+                const deleteBtn = document.getElementById(`delete-answer-btn-${answerId}`); // <- add this
+
+                editContainer.classList.add('hidden');
+                display.classList.remove('hidden');
+
+                editBtn.classList.remove('hidden');
+                saveBtn.classList.add('hidden');
+                cancelBtn.classList.add('hidden');
+
+                if(deleteBtn) deleteBtn.classList.remove('hidden');
+            }
+
+            // CLICK: Save edited answer
+            if (e.target && e.target.id.startsWith('save-answer-btn-')) {
+                const answerId = e.target.id.replace('save-answer-btn-', '');
+
+                const editContainer = document.getElementById(`edit-answer-container-${answerId}`);
+                const form = editContainer.querySelector('form');
+
+                const display = document.getElementById(`display-answer-${answerId}`);
+
+                const editBtn = document.getElementById(`edit-answer-btn-${answerId}`);
+                const saveBtn = document.getElementById(`save-answer-btn-${answerId}`);
+                const cancelBtn = document.getElementById(`cancel-answer-btn-${answerId}`);
+                const deleteBtn = document.getElementById(`delete-answer-btn-${answerId}`);
+
+                e.preventDefault();
+
+                handleAjaxSubmit(form, editContainer, display, display, null, [editBtn, deleteBtn], [saveBtn, cancelBtn]);
+            }
+        });
+    }
 
     // Delegated listener for DELETE forms
     container.addEventListener('submit', (e) => {

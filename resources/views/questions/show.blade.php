@@ -199,9 +199,24 @@
                     <div class="mb-3">
                         <span class="text-sm text-gray-600">{{ $answer->content->author->username ?? 'Unknown' }}</span>
                     </div>
+                    {{-- Display --}}
                     <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-4 leading-relaxed">
                         {!! nl2br(e($answer->content->content_body)) !!}
                     </p>
+                    {{-- Inline Edit Box --}}
+                    <div id="edit-answer-container-{{ $answer->id }}" class="hidden mb-4">
+                        <form action="{{ route('answers.update', $answer->id) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+
+                            <textarea
+                                id="answer-input-{{ $answer->id }}"
+                                name="content_body"
+                                rows="3"
+                                class="w-full border rounded p-2"
+                            >{{ $answer->content->content_body }}</textarea>
+                        </form>
+                    </div>
 
                     {{-- Unified action row --}}
                     <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
@@ -211,17 +226,18 @@
                                 <button 
                                     class="vote-btn upvote-btn {{ $userVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
                                     data-answer-id="{{ $answer->id }}"
-                                    data-vote-value="+1"
-                                >
+                                    data-vote-value="+1">
                                     Upvote
                                 </button>
-                                <button
+                                <button 
                                     class="vote-btn downvote-btn {{ $userVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
                                     data-answer-id="{{ $answer->id }}"
-                                    data-vote-value="-1"
-                                >
+                                    data-vote-value="-1">
                                     Downvote
                                 </button>
+                            @else
+                                <span class="text-gray-400">Upvote</span>
+                                <span class="text-gray-400">Downvote</span>
                             @endcan
                         @else
                             <span class="text-gray-400">Upvote</span>
@@ -231,69 +247,63 @@
                         <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" class="hover:text-blue-600 transition">
                             Reply
                         </button>
-                        {{-- Edit/Delete moved here --}}
-                        @auth
-                            @can('update', $answer)
-                                <button
-                                    id="edit-answer-btn-{{ $answer->id }}"
-                                    class="hover:text-yellow-500 transition"
-                                >
-                                    Edit
+
+                        {{-- Edit --}}
+                        @can('update', $answer)
+                            <button id="edit-answer-btn-{{ $answer->id }}" class="hover:text-yellow-500 transition">
+                                Edit
+                            </button>
+
+                            <button id="save-answer-btn-{{ $answer->id }}" class="hidden hover:text-blue-600 transition">
+                                Save
+                            </button>
+
+                            <button id="cancel-answer-btn-{{ $answer->id }}" class="hidden hover:text-yellow-500 transition">
+                                Cancel
+                            </button>
+                        @endcan
+
+                        {{-- Delete --}}
+                        @can('delete', $answer)
+                            <form
+                                action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}"
+                                method="POST" class="inline-block"
+                            >
+                                @csrf
+                                @method('DELETE')
+                                <button id="delete-answer-btn-{{ $answer->id }}" class="text-red-600 hover:text-red-800 transition">
+                                    Delete
                                 </button>
-                            @endcan
+                            </form>
+                        @endcan
 
-                            @can('delete', $answer)
-                                <form
-                                    action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}"
-                                    method="POST" class="inline-block"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="text-red-600 hover:text-red-800 transition">
-                                        Delete
-                                    </button>
-                                </form>
-                            @endcan
-                        @endauth
-
-                        {{-- Vote count --}}
+                        {{-- Vote Count --}}
                         <span class="ml-auto">
                             <span id="vote-count-{{ $answer->id }}" class="font-semibold">{{ $voteCount }}</span>
                             votes
                         </span>
-
                     </div>
                 </div>
             </div>
-    
-            {{-- Hidden Edit Form --}}
-            @auth
-                <div id="edit-answer-form-{{ $answer->id }}" class="hidden border p-4 rounded bg-gray-50 mb-4 mt-2">
-                    <form action="{{ route('answers.update', $answer->id) }}" method="POST" class="space-y-2">
-                        @csrf
-                        @method('PATCH')
-                        <textarea name="content_body" rows="3" class="w-full border rounded p-2">{{ $answer->content->content_body }}</textarea>
-                        <div class="flex gap-2">
-                            <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Save</button>
-                            <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Cancel</button>
-                        </div>
-                    </form>
-                </div>
-    
-                {{-- Hidden Reply Form --}}
-                <div id="reply-answer-form-{{ $answer->id }}" class="hidden mt-2 ml-4 border p-3 rounded bg-gray-50">
-                    <form action="{{ route('answers.comments.store', $answer->id) }}" method="POST">
-                        @csrf
-                        <textarea name="content_body" rows="2" class="w-full border rounded p-2 text-sm" placeholder="Write a reply..."></textarea>
-                        <div class="flex justify-end mt-2 gap-2">
-                            <button type="button" onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" class="text-xs text-gray-500">Cancel</button>
-                            <button type="submit" class="bg-blue-600 text-white text-xs px-3 py-1 rounded">Reply</button>
-                        </div>
-                    </form>
-                </div>
-            @endauth
-    
-            {{-- Comments Section --}}
+
+            {{-- Reply Form --}}
+            <div id="reply-answer-form-{{ $answer->id }}" class="hidden mt-2 ml-4 border p-3 rounded bg-gray-50">
+                <form action="{{ route('answers.comments.store', $answer->id) }}" method="POST">
+                    @csrf
+                    <textarea name="content_body" rows="2" class="w-full border rounded p-2 text-sm" placeholder="Write a reply..."></textarea>
+
+                    <div class="flex justify-end mt-2 gap-2">
+                        <button type="button" onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" class="text-xs text-gray-500">
+                            Cancel
+                        </button>
+                        <button type="submit" class="bg-blue-600 text-white text-xs px-3 py-1 rounded">
+                            Reply
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {{-- Comments --}}
             @if($answer->comments && $answer->comments->count() > 0)
                 <div class="ml-8 mt-2 space-y-2 pl-4 border-l-2 border-gray-200">
                     @foreach($answer->comments as $comment)
