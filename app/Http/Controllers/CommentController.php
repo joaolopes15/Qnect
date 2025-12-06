@@ -2,55 +2,55 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Content;
+use App\Repositories\CommentRepository;
 use App\Models\Comment;
-use App\Models\Answer;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class CommentController extends Controller
 {
+    protected CommentRepository $comments;
 
-    public function storeAnswerComment(Request $request, $answerId)
+    public function __construct(CommentRepository $comments)
+    {
+        $this->middleware('auth');
+        $this->comments = $comments;
+    }
+
+    public function storeAnswerComment(Request $request, int $answerId)
     {
         $request->validate(['content_body' => 'required|string|max:1000']);
 
-        $content = $this->createContent($request->content_body);
+        $this->comments->createForAnswer($request->content_body, $answerId);
 
-        $comment = new Comment();
-        $comment->id = $content->id; 
-        $comment->parent_answer_id = $answerId;
-        $comment->parent_comment_id = null; 
-        $comment->save();
-
-        return redirect()->back()->with('success', 'Comment added successfully!');
+        return back()->with('success', 'Comment added.');
     }
 
-
-    public function storeCommentReply(Request $request, $commentId)
+    public function storeCommentReply(Request $request, int $commentId)
     {
         $request->validate(['content_body' => 'required|string|max:1000']);
 
-        $content = $this->createContent($request->content_body);
+        $this->comments->createForComment($request->content_body, $commentId);
 
-        $comment = new Comment();
-        $comment->id = $content->id;
-        $comment->parent_answer_id = null; 
-        $comment->parent_comment_id = $commentId;
-        $comment->save();
-
-        return redirect()->back()->with('success', 'Reply added successfully!');
+        return back()->with('success', 'Reply added.');
     }
 
-    private function createContent($body)
+    public function update(Request $request, Comment $comment)
     {
-        return Content::create([
-            'content_body' => $body,
-            'id_author' => Auth::id(),
-            'creation_date' => now(),
-            'last_edited_date' => now(),
-            'id_last_editor' => Auth::id(),
-            'is_deleted' => false
-        ]);
+        $this->authorize('update', $comment);
+
+        $request->validate(['content_body' => 'required|string|max:1000']);
+
+        $this->comments->update($comment, $request->only('content_body'));
+
+        return back()->with('success', 'Comment updated.');
+    }
+
+    public function destroy(Comment $comment)
+    {
+        $this->authorize('delete', $comment);
+
+        $this->comments->delete($comment);
+
+        return back()->with('success', 'Comment deleted.');
     }
 }

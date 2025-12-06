@@ -73,6 +73,8 @@ Route::controller(VoteController::class)->group(function () {
 Route::controller(CommentController::class)->middleware('auth')->group(function () {
     Route::post('/answers/{answer}/comments', 'storeAnswerComment')->name('answers.comments.store');
     Route::post('/comments/{comment}/comments', 'storeCommentReply')->name('comments.comments.store');
+    Route::patch('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
 
 // Admin related endpoints
