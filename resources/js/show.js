@@ -259,22 +259,41 @@ document.addEventListener('DOMContentLoaded', () => {
             if (json.success) {
                 const data = json.data;
 
-                const commentId = data.id;
-                const commentContainer = document.getElementById('comment-' + commentId);
-
+                const commentContainer = document.getElementById('comment-' + data.id);
                 if (commentContainer) {
-                    const displayBody = commentContainer.querySelector('#display-comment-' + commentId);
+                    const displayBody = commentContainer.querySelector('#display-comment-' + data.id);
                     if (displayBody) displayBody.textContent = '[deleted]';
 
                     const buttonsContainer = commentContainer.querySelector('.flex.items-center.gap-4');
                     if (buttonsContainer) buttonsContainer.remove();
-                }
 
+                } else {
+                    const answerContainer = document.getElementById('answer-' + data.id);
+                    if (answerContainer) {
+                        const displayBody = answerContainer.querySelector(`#display-answer-${data.id}`);
+                        if (displayBody) displayBody.textContent = '[deleted]';
+
+                        const actionRow = answerContainer.querySelector('.flex.items-center.gap-6');
+                        if (actionRow) {
+                            const voteCountSpan = actionRow.querySelector(`#vote-count-${data.id}`);
+                            const voteCount = voteCountSpan ? voteCountSpan.textContent : 0;
+
+                            actionRow.innerHTML = `
+                                <span class="text-gray-400">Upvote</span>
+                                <span class="text-gray-400">Downvote</span>
+                                <span class="ml-auto">
+                                    <span id="vote-count-${data.id}" class="font-semibold">${voteCount}</span>
+                                    votes
+                                </span>
+                            `;
+                        }
+                    }
+                }
                 showSuccessMessage(json.message);
             }
         } catch (err) {
             console.error(err);
-            alert('Error deleting comment.');
+            alert('Error deleting item.');
         }
     }
 
