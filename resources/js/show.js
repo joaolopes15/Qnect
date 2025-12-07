@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const newAnswerHtml = createAnswerHtml(json.data);
                     container.insertAdjacentHTML('afterbegin', newAnswerHtml);
                     answerForm.reset();
-                    showSuccessMessage(json.message);
+                    window.showToast(json.message || 'Operation successful', 'success');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -289,7 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
                 }
-                showSuccessMessage(json.message);
+                window.showToast(json.message || 'Operation successful', 'success');
             }
         } catch (err) {
             console.error(err);
@@ -512,21 +512,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 buttonsToShow.forEach(btn => {
                     if (btn) btn.classList.remove('hidden');
                 });
-                showSuccessMessage(json.message);
+                window.showToast(json.message || 'Operation successful', 'success');
             }
         } catch (err) {
             console.error(err);
             alert('Error updating content.');
         }
-    }
-
-    function showSuccessMessage(message) {
-        const successBox = document.getElementById('js-success-message');
-        const successText = document.getElementById('js-success-text');
-
-        successText.textContent = message;
-        successBox.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     window.toggleReplyForm = function(formId) {
@@ -580,15 +571,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         formContainer.insertAdjacentElement('afterend', nestedList);
                     }
 
-                    nestedList.insertAdjacentHTML('beforeend', data.html);
+                    nestedList.insertAdjacentHTML('afterbegin', data.html);
                 }
 
                 form.reset();
                 formContainer.classList.add('hidden');
                 
-                if (typeof showSuccessMessage === 'function') {
-                    showSuccessMessage(data.message || 'Replied successfully.');
-                }
+                window.showToast(data.message || 'Operation successful', 'success');
             } else {
                 alert(data.message || 'Error posting reply.');
             }
