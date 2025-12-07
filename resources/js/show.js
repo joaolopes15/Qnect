@@ -214,6 +214,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if(answerForm) {
         answerForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            const content = answerForm.querySelector('textarea[name="content_body"]').value.trim();
+            if (!content) {
+                window.showToast('Answer cannot be empty.', 'error');
+                return;
+            }
+
             const data = new FormData(answerForm);
 
             try {
@@ -535,6 +542,13 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault(); 
 
         const form = e.target;
+
+        const textarea = form.querySelector('textarea[name="content_body"]');
+        if (!textarea.value.trim()) {
+            window.showToast('Comment cannot be empty.', 'error');
+            return;
+        }
+
         const submitBtn = form.querySelector('button[type="submit"]');
         if(submitBtn) submitBtn.disabled = true;
 

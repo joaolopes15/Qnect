@@ -2,16 +2,17 @@ import './bootstrap';
 import './show';
 import './index';
 
+// Contextual feedback
 window.showToast = function (message, type = 'success') {
     const container = document.getElementById('toast-root');
     const toast = document.createElement('div');
 
     toast.className = `
-        relative pointer-events-auto max-w-sm w-auto px-4 py-3 rounded border
+        relative pointer-events-auto px-4 py-3 rounded border shadow-md
+        transform translate-x-full opacity-0 transition-all duration-300
         ${type === 'error' 
             ? 'bg-red-100 border-red-400 text-red-700' 
             : 'bg-green-100 border-green-400 text-green-700'}
-        shadow-md transform translate-x-40 opacity-0 transition-all duration-300
     `;
 
     toast.innerHTML = `
@@ -21,13 +22,14 @@ window.showToast = function (message, type = 'success') {
 
     container.appendChild(toast);
 
-    requestAnimationFrame(() => {
-        toast.classList.remove('translate-x-40', 'opacity-0');
-        toast.classList.add('translate-x-0', 'opacity-100');
-    });
+    toast.getBoundingClientRect();
+    toast.classList.remove('translate-x-full', 'opacity-0');
+    toast.classList.add('translate-x-0', 'opacity-100');
 
     setTimeout(() => {
-        toast.classList.add('translate-x-40', 'opacity-0');
+        toast.classList.remove('translate-x-0', 'opacity-100');
+        toast.classList.add('translate-x-full', 'opacity-0');
+
         setTimeout(() => toast.remove(), 300);
     }, 3000);
 };
