@@ -32,9 +32,14 @@ class CommentPolicy
         return false;
     }
 
-    public function vote(User $user, Answer $answer): bool
+    public function vote(User $user, Comment $comment): bool
     {
         return false;
+    }
+
+    public function reply(User $user, Comment $comment): bool
+    {
+        return !$comment->content->is_deleted;
     }
 
     /**

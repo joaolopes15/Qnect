@@ -37,6 +37,11 @@ class AnswerPolicy
         return !$answer->content->is_deleted;
     }
 
+        public function reply(User $user, Answer $answer): bool
+    {
+        return !$answer->content->is_deleted;
+    }
+
     /**
      * Determine whether the user can update the model.
      */

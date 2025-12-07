@@ -33,6 +33,7 @@ class CommentController extends Controller
                     'update_url' => route('comments.update', $comment->id),
                     'delete_url' => route('comments.destroy', $comment->id),
                 ],
+                'html' => view('partials.comment', ['comment' => $comment])->render(),
             ]);
         }
 
@@ -48,7 +49,7 @@ class CommentController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Reply added successfully!',
+                'message' => 'Comment added successfully!',
                 'data' => [
                     'id' => $comment->id,
                     'content_body' => $comment->content->content_body,
@@ -56,6 +57,7 @@ class CommentController extends Controller
                     'update_url' => route('comments.update', $comment->id),
                     'delete_url' => route('comments.destroy', $comment->id),
                 ],
+                'html' => view('partials.comment', ['comment' => $comment])->render(),
             ]);
         }
 

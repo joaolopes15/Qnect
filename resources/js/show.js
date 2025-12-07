@@ -386,15 +386,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
 
                 <!-- Reply Form -->
-                <div id="reply-answer-form-${data.id}" class="hidden mt-2 ml-4 border p-3 rounded bg-gray-50">
-                    <form action="${data.reply_url}" method="POST">
-                        <input type="hidden" name="_token" value="${csrfToken}">
-                        <textarea name="content_body" rows="2" class="w-full border rounded p-2 text-sm" placeholder="Write a reply..."></textarea>
-                        <div class="flex justify-end mt-2 gap-2">
-                            <button type="button" onclick="toggleReplyForm('reply-answer-form-${data.id}')" class="text-xs text-gray-500">Cancel</button>
-                            <button type="submit" class="bg-blue-600 text-white text-xs px-3 py-1 rounded">Reply</button>
+                <div id="reply-answer-form-${data.id}" class="mt-4 ml-4 hidden">
+                    <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
+                        <div class="mb-2">
+                            <span class="text-xs text-gray-600">${data.current_user ?? 'You'}</span>
                         </div>
-                    </form>
+                        <form action="${data.reply_url}" method="POST" class="reply-form">
+                            <input type="hidden" name="_token" value="${csrfToken}">
+                            <textarea name="content_body" rows="3" class="w-full border rounded p-2 text-sm" placeholder="Write a reply..."></textarea>
+                            <div class="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-gray-100 mt-2">
+                                <button type="submit" class="px-3 py-1 rounded hover:text-blue-600 transition">Post</button>
+                                <button type="button" onclick="toggleReplyForm('reply-answer-form-${data.id}')" class="hover:text-yellow-500 transition">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         `;
@@ -530,4 +535,68 @@ document.addEventListener('DOMContentLoaded', () => {
             form.classList.toggle('hidden');
         }
     };
+ 
+    document.addEventListener('submit', async function (e) {
+        // Reply Form
+        const formContainer = e.target.closest('[id^="reply-answer-form-"], [id^="reply-form-"]');
+        if (!formContainer) return; 
+
+        e.preventDefault(); 
+
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if(submitBtn) submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json'
+                },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                if (data.html) {
+                    const parentWrapper = formContainer.parentNode;
+
+                    // Replies exist
+                    let nestedList = Array.from(parentWrapper.children).find(el => 
+                        el.tagName === 'DIV' && 
+                        el.classList.contains('ml-8') && 
+                        el.classList.contains('border-l-2')
+                    );
+
+                    // First reply
+                    if (!nestedList) {
+                        nestedList = document.createElement('div');
+                        nestedList.className = 'ml-8 mt-2 space-y-2 pl-4 border-l-2 border-gray-200';
+                        formContainer.insertAdjacentElement('afterend', nestedList);
+                    }
+
+                    nestedList.insertAdjacentHTML('beforeend', data.html);
+                }
+
+                form.reset();
+                formContainer.classList.add('hidden');
+                
+                if (typeof showSuccessMessage === 'function') {
+                    showSuccessMessage(data.message || 'Replied successfully.');
+                }
+            } else {
+                alert(data.message || 'Error posting reply.');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('An error occurred.');
+        } finally {
+            if(submitBtn) submitBtn.disabled = false;
+        }
+    });
 });

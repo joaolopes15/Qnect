@@ -244,9 +244,11 @@
                             <span class="text-gray-400">Downvote</span>
                         @endauth
                         {{-- Reply --}}
+                        @can('reply', $answer)
                         <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" class="hover:text-blue-600 transition">
                             Reply
                         </button>
+                        @endcan
 
                         {{-- Edit --}}
                         @can('update', $answer)
@@ -286,22 +288,47 @@
                 </div>
             </div>
 
-            {{-- Reply Form --}}
-            <div id="reply-answer-form-{{ $answer->id }}" class="hidden mt-2 ml-4 border p-3 rounded bg-gray-50">
-                <form action="{{ route('answers.comments.store', $answer->id) }}" method="POST">
-                    @csrf
-                    <textarea name="content_body" rows="2" class="w-full border rounded p-2 text-sm" placeholder="Write a reply..."></textarea>
+            {{-- Reply Form for Answer --}}
+            @auth
+                <div id="reply-answer-form-{{ $answer->id }}" class="mt-4 ml-4 hidden">
+                    <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
+                        {{-- Author info (current user) --}}
+                        <div class="mb-2">
+                            <span class="text-xs text-gray-600">
+                                {{ auth()->user()->username ?? 'You' }}
+                            </span>
+                        </div>
 
-                    <div class="flex justify-end mt-2 gap-2">
-                        <button type="button" onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" class="text-xs text-gray-500">
-                            Cancel
-                        </button>
-                        <button type="submit" class="bg-blue-600 text-white text-xs px-3 py-1 rounded">
-                            Reply
-                        </button>
+                        {{-- Reply textarea --}}
+                        <form action="{{ route('answers.comments.store', $answer->id) }}"
+                            method="POST"
+                            class="reply-form">
+                            @csrf
+                            <textarea name="content_body"
+                                    rows="3"
+                                    class="w-full border rounded p-2 text-sm"
+                                    placeholder="Write a reply..."></textarea>
+
+                            {{-- Unified action row --}}
+                            <div class="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-gray-100 mt-2">
+                                {{-- Post --}}
+                                <button type="submit"
+                                        class="px-3 py-1 rounded hover:text-blue-600 transition">
+                                    Post
+                                </button>
+                                
+                                {{-- Cancel --}}
+                                <button type="button"
+                                        onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
+                                        class="hover:text-yellow-500 transition">
+                                    Cancel
+                                </button>
+
+                            </div>
+                        </form>
                     </div>
-                </form>
-            </div>
+                </div>
+            @endauth
 
             {{-- Comments --}}
             @if($answer->comments && $answer->comments->count() > 0)
