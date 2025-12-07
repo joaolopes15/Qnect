@@ -25,7 +25,7 @@
     @auth
         <div class="my-8">
 
-            <form action="{{ route('questions.store') }}" method="POST" class="space-y-4">
+            <form action="{{ route('questions.store') }}" method="POST" data-route="{{ route('questions.store') }}" class="space-y-4">
                 <div class="flex flex-row justify-between items-center">
                     <h3 class="text-xl font-semibold mb-3">Your Question</h3>
                     <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">

@@ -1,5 +1,21 @@
 document.addEventListener('DOMContentLoaded', () => {
     
+    const questionForm = document.querySelector('form[data-route]');
+
+    if (questionForm) {
+        questionForm.addEventListener('submit', (e) => {
+            const title = questionForm.querySelector('input[name="title"]').value.trim();
+            const body = questionForm.querySelector('textarea[name="content_body"]').value.trim();
+
+            if (!title || !body) {
+                e.preventDefault();
+                if (!title) window.showToast('Title cannot be empty.', 'error', 5000);
+                if (!body) window.showToast('Body cannot be empty.', 'error', 5000);
+                return false;
+            }
+        });
+    }
+
     document.addEventListener('click', async function(e) {
         let button = e.target;
         if (!button.classList.contains('question-upvote-btn') && !button.classList.contains('question-downvote-btn')) {
