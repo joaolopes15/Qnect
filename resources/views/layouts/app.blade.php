@@ -37,6 +37,11 @@
     <div id="toast-root"
         class="fixed bottom-4 right-4 z-[9999] space-y-2 flex flex-col items-end pointer-events-none">
     </div>
+
+    <div id="flash-data"
+        data-success="{{ session('success') ?? '' }}"
+        data-error="{{ session('error') ?? '' }}">
+    </div>
 </body>
 
 </html>

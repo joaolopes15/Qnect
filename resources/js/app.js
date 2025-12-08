@@ -46,6 +46,21 @@ if (window.laravelFlash) {
     }
 }
 
+document.addEventListener('DOMContentLoaded', () => {
+    const flashDataEl = document.getElementById('flash-data');
+    if (!flashDataEl) return;
+
+    const successMessage = flashDataEl.dataset.success;
+    const errorMessage = flashDataEl.dataset.error;
+
+    if (successMessage) {
+        window.showToast(successMessage, 'success', 5000);
+    }
+    if (errorMessage) {
+        window.showToast(errorMessage, 'error', 5000);
+    }
+});
+
 // Sidebar logic
 (function() {
     const sidebar = document.getElementById('sidebar');
