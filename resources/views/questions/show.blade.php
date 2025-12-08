@@ -305,7 +305,7 @@
             {{-- End Comments --}}
     
         @empty
-            <p class="text-gray-600">No answers yet.</p>
+            <p class="text-gray-600 no-answers-msg">No answers yet.</p>
         @endforelse
     </div>
 

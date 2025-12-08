@@ -239,6 +239,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (json.success) {
                     const newAnswerHtml = createAnswerHtml(json.data);
                     container.insertAdjacentHTML('afterbegin', newAnswerHtml);
+
+                    const noAnswersMsg = container.querySelector('.no-answers-msg');
+                    if (noAnswersMsg) noAnswersMsg.remove();
+
                     answerForm.reset();
                     window.showToast(json.message || 'Operation successful', 'success');
                 }
