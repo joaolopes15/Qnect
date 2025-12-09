@@ -46,6 +46,8 @@
         Remember me
     </label>
 
+    <a href="{{ route('google-auth') }}">Continue with Google</a>
+
     <div class="flex flex-col items-center gap-4 mt-4">
         <button type="submit" class="bg-neutral-800 p-2 rounded-lg w-full hover:brightness-110 cursor-pointer transition-all transition-duration-200">Login</button>
         <div class="flex flex-row items-center justify-center gap-1 text-sm">
