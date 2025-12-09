@@ -71,20 +71,20 @@
     {{-- Sort Navigation Bar --}}
     <div class="flex border-b border-gray-200 mb-6">
         <button type="button"
-            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'relevance' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            class="sort-btn flex-1 px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'relevance' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
             data-sort="relevance">
             Relevance
         </button>
         
         <button type="button"
-            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'votes' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            class="sort-btn flex-1 px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'votes' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
             data-sort="votes">
-            Top
+            Score
         </button>
         <button type="button"
-            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'date' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            class="sort-btn flex-1 px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'date' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
             data-sort="date">
-            Recent
+            Newest
         </button>
     </div>
 
