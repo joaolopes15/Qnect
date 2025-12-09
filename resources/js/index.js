@@ -28,8 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const url = `${searchForm.action}?${params.toString()}`;
 
-            const slideOutClass = direction === 'forward' ? 'translate-x-[-100%]' : 'translate-x-[100%]';
-            const slideInStartClass = direction === 'forward' ? 'translate-x-[100%]' : 'translate-x-[-100%]';
+            const slideOutClass = direction === 'forward' ? 'translate-x-[-120%]' : 'translate-x-[120%]';
+            const slideInStartClass = direction === 'forward' ? 'translate-x-[120%]' : 'translate-x-[-120%]';
 
             wrapper.style.height = `${currentContainer.offsetHeight}px`;
 
