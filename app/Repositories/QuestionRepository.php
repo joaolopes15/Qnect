@@ -6,6 +6,7 @@ use App\Models\Vote;
 use App\Models\Content;
 use App\Models\Question;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -16,107 +17,136 @@ class QuestionRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    public function getFeed(int $perPage, string $sort, ?string $tag, ?string $search = null)
+    public function getFeed(int $perPage, string $sort, array $searchData)
     {
-        $query = $search
-            ? $this->buildSearchQuery($search, $sort)
-            : $this->buildDefaultQuery($sort);
-
-        if ($tag) {
-            $query->whereHas('tags', function ($q) use ($tag) {
-                $q->where('name', $tag);
-            });
-        }
-
-        return $query->paginate($perPage)->withQueryString();
-    }
-
-    private function buildSearchQuery(string $search, string $sort)
-    {
-        $searchTerm = trim($search);
-
-        $isPhraseSearch = (
-            str_starts_with($searchTerm, '"') &&
-            str_ends_with($searchTerm, '"') &&
-            strlen($searchTerm) > 2
-        );
-
-        $baseQuery = $this->model->query()
+        // Base Query
+        $query = $this->model->query()
             ->join('content', 'question.id', '=', 'content.id')
             ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
-            ->select(
+            ->select([
                 'question.id',
                 'question.title',
                 'content.content_body',
                 'content.id_author',
-                'content.creation_date'
-            )
-            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count");
+                'content.creation_date',
+                'question.document_tsv'
+            ])
+            // Calculate Vote Count
+            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count")
+            ->groupBy([
+                'question.id',
+                'question.title',
+                'content.content_body',
+                'content.id_author',
+                'content.creation_date',
+                'question.document_tsv'
+            ])
+            ->with(['content.author', 'tags', 'votes']);
 
-        if ($isPhraseSearch) {
-            $phrase = trim($searchTerm, '"');
-
-            $query = $baseQuery
-                ->selectRaw("
-                    ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank
-                ", [$phrase])
-                ->where(function ($q) use ($phrase) {
-                    $q->where('question.title', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%')
-                        ->orWhere('content.content_body', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%');
-                })
-                ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase]);
-
-
-        } else {
-            $query = $baseQuery
-                ->selectRaw("
-                    ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank
-                ", [$searchTerm])
-                ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$searchTerm]);
+        // Apply Full Text Search
+        if (!empty($searchData['term'])) {
+            $this->applyTextSearch($query, $searchData['term']);
         }
 
-        $query->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
-              ->with(['content.author', 'tags', 'votes']);
+        // Apply Tags 
+        if (!empty($searchData['tags'])) {
+            $query->whereHas('tags', function ($q) use ($searchData) {
+                $q->whereIn('name', $searchData['tags']);
+            });
+        }
 
-        $orderClause = '';
+        // Apply Other Filters
+        if (!empty($searchData['filters'])) {
+            $this->applyFilters($query, $searchData['filters']);
+        }
 
+        // Apply Sorting
+        $this->applySort($query, $sort, !empty($searchData['term']));
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    private function applyTextSearch(Builder $query, string $term)
+    {
+        $isPhraseSearch = (str_starts_with($term, '"') && str_ends_with($term, '"'));
+
+        if ($isPhraseSearch) {
+            $phrase = trim($term, '"');
+            $query->selectRaw("ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank", [$phrase])
+                  ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase]);
+            
+        } else {
+            $query->selectRaw("ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank", [$term])
+                  ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$term]);
+        }
+    }
+
+    private function applyFilters(Builder $query, array $filters)
+    {
+        // Filter: User ID
+        if (isset($filters['user_id'])) {
+            $query->where('content.id_author', $filters['user_id']);
+        }
+
+        // Filter: Username 
+        if (isset($filters['username'])) {
+            $query->whereHas('content.author', function ($q) use ($filters) {
+                $q->where('username', 'ILIKE', $filters['username']);
+            });
+        }
+
+        // Filter: Max Answers
+        if (isset($filters['max_answers'])) {
+            $query->has('answers', '<=', $filters['max_answers']);
+        }
+
+        // Filter: Min Score 
+        if (isset($filters['min_score'])) {
+            $query->havingRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) >= ?", [$filters['min_score']]);
+        }
+
+        // Filter: Status (Solved/Not Solved)
+        if (isset($filters['is_accepted'])) {
+            $isAccepted = $filters['is_accepted'];
+            if ($isAccepted) {
+                $query->whereExists(function ($q) {
+                    $q->select(DB::raw(1))
+                      ->from('accepted_answer')
+                      ->whereColumn('accepted_answer.question_id', 'question.id');
+                });
+            } else {
+                $query->whereNotExists(function ($q) {
+                    $q->select(DB::raw(1))
+                      ->from('accepted_answer')
+                      ->whereColumn('accepted_answer.question_id', 'question.id');
+                });
+            }
+        }
+    }
+
+    private function applySort(Builder $query, string $sort, bool $isSearch)
+    {
         switch ($sort) {
             case 'votes':
                 // Primary: Votes (Community judgment), Secondary: Rank
-                $orderClause = 'vote_count DESC, rank DESC';
+                $query->orderByDesc('vote_count');
+                if ($isSearch) $query->orderByDesc('rank');
                 break;
             case 'date':
                 // Primary: Date (Timeliness), Secondary: Rank
-                $orderClause = 'content.creation_date DESC, rank DESC';
+                $query->orderByDesc('content.creation_date');
                 break;
             case 'relevance':
             default:
+                if ($isSearch) {
                 // Primary: Rank (Search quality), Secondary: Votes
-                $orderClause = 'rank DESC, vote_count DESC';
+                    $query->orderByDesc('rank')->orderByDesc('vote_count');
+                } else {
+                    // Primary: Votes
+                    $query->orderByDesc('vote_count');
+                }
                 break;
         }
-
-        $query->orderByRaw($orderClause);
-
-        return $query;
-    }
-
-    private function buildDefaultQuery(string $sort)
-    {
-        $query = $this->model->query()
-            ->join('content', 'question.id', '=', 'content.id')
-            ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
-            ->select('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
-            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count")
-            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
-            ->with(['content.author', 'tags', 'votes']);
-
-        // When no search is present, 'relevance' is handled as 'votes'
-        $isTopSort = ($sort === 'relevance' || $sort === 'votes');
-
-        return $isTopSort
-            ? $query->orderByDesc('vote_count')
-            : $query->orderByDesc('content.creation_date');
     }
 
     public function findByIdWithDetails(int $id): ?Question

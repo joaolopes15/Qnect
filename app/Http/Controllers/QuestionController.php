@@ -5,16 +5,19 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Question;
 use App\Repositories\QuestionRepository;
+use App\Services\SearchService;
 use Illuminate\Support\Facades\Log;
 use Exception;
 
 class QuestionController extends Controller
 {
     protected QuestionRepository $questionRepository;
+    protected SearchService $searchService;
 
-    public function __construct(QuestionRepository $questionRepository)
+    public function __construct(QuestionRepository $questionRepository, SearchService $searchService) 
     {
         $this->questionRepository = $questionRepository;
+        $this->searchService = $searchService;
     }
 
     public function index(Request $request)
@@ -22,10 +25,10 @@ class QuestionController extends Controller
         try {
             $perPage = $request->query('limit', 20);
             $sort = $request->query('sort', 'votes');
-            $tag = $request->query('tag');
-            $search = $request->query('search');
-
-            $questions = $this->questionRepository->getFeed($perPage, $sort, $tag, $search);
+            
+            $rawQuery = $request->query('q') ?? $request->query('search', '');
+            $searchData = $this->searchService->parse($rawQuery);
+            $questions = $this->questionRepository->getFeed($perPage, $sort, $searchData);
 
             if ($request->ajax()) {
                 return view('partials.questions_list', compact('questions'))->render();
@@ -35,7 +38,13 @@ class QuestionController extends Controller
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }
 
-            return view('questions.index', compact('questions', 'sort', 'tag', 'search'));
+            return view('questions.index', [
+                'questions' => $questions,
+                'sort' => $sort,
+                'search' => $rawQuery, 
+                'parsedData' => $searchData 
+            ]);
+
         } catch (Exception $e) {
             Log::error("Error fetching questions: " . $e->getMessage());
             if ($request->wantsJson()) {
@@ -44,8 +53,8 @@ class QuestionController extends Controller
             return view('questions.index', [
                 'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
                 'sort' => $sort,
-                'tag' => $tag,
-                'search' => $search
+                'search' => $request->query('search'),
+                'parsedData' => []
             ])->withErrors('Unable to load questions at this time.');
         }
     }
