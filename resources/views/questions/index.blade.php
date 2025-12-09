@@ -2,7 +2,8 @@
 
 @section('content')
     <div class="mb-8">
-        <form action="{{ route('questions.list') }}" method="GET" class="w-full">
+        {{-- ADDED id="search-form" to link with JS --}}
+        <form action="{{ route('questions.list') }}" method="GET" class="w-full" id="search-form">
             <div class="flex justify-center gap-2">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search questions..."
                     class="w-full max-w-xl px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -12,9 +13,14 @@
                 </button>
             </div>
 
-            @if (request('sort'))
-                <input type="hidden" name="sort" value="{{ request('sort') }}">
-            @endif
+            @php
+                $hasSearch = request('search');
+                $defaultSort = $hasSearch ? 'relevance' : 'votes';
+                $currentSort = request('sort', $defaultSort);
+            @endphp
+            
+            <input type="hidden" name="sort" id="sort-input" value="{{ $currentSort }}">
+            
             @if (request('tag'))
                 <input type="hidden" name="tag" value="{{ request('tag') }}">
             @endif
@@ -62,71 +68,30 @@
         </p>
     @endguest
 
-    <h1 class="text-3xl font-bold mb-6">Top Questions</h1>
-
-        <div class="space-y-4">
-            @forelse($questions as $question)
-                @php
-                    $voteCount = $question->vote_count ?? 0;
-                    $userVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
-                @endphp
-                <div class="question-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
-                    <div class="mb-3">
-                        <span class="text-sm text-gray-600">{{ $question->content->author->username ?? 'Unknown' }}</span>
-                        <span class="text-sm text-gray-400"> on </span>
-                        <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'General' }}</span>
-                    </div>
-                    
-                    <h2 class="text-xl font-semibold mb-3">
-                        <a href="{{ route('questions.show', $question->id) }}" class="text-gray-900 hover:text-blue-600">
-                            {{ $question->title }}
-                        </a>
-                    </h2>
-    
-                    <div class="tags flex flex-wrap gap-2 mb-4">
-                        @foreach ($question->tags as $tag)
-                            <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">{{ $tag->name }}</span>
-                        @endforeach
-                    </div>
+    {{-- Sort Navigation Bar --}}
+    <div class="flex border-b border-gray-200 mb-6">
+        <button type="button"
+            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'relevance' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            data-sort="relevance">
+            Relevance
+        </button>
         
-                    {{-- Action buttons at bottom --}}
-                    <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
-                        @auth
-                            <button 
-                                class="vote-btn question-upvote-btn {{ $userVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
-                                data-question-id="{{ $question->id }}"
-                                data-vote-value="+1"
-                            >
-                                Upvote
-                            </button>
-                            
-                            <button 
-                                class="vote-btn question-downvote-btn {{ $userVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
-                                data-question-id="{{ $question->id }}"
-                                data-vote-value="-1"
-                            >
-                                Downvote
-                            </button>
-                        @else
-                            <span class="text-gray-400">Upvote</span>
-                            <span class="text-gray-400">Downvote</span>
-                        @endauth
-                        
-                        <a href="{{ route('questions.show', $question->id) }}#answers" class="hover:text-blue-600 transition">
-                            Answers
-                        </a>
-                        
-                        <span class="ml-auto">
-                            <span id="vote-count-question-{{ $question->id }}" class="font-semibold">{{ $voteCount }}</span> votes
-                        </span>
-                    </div>
-                </div>
-            @empty
-                <p class="text-gray-600">No questions found.</p>
-            @endforelse
-        </div>
+        <button type="button"
+            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'votes' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            data-sort="votes">
+            Top
+        </button>
+        <button type="button"
+            class="sort-btn px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'date' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+            data-sort="date">
+            Recent
+        </button>
+    </div>
 
-    <div class="mt-6">
-        {{ $questions->links() }}
+    {{-- Dynamic Content Container Wrapper --}}
+    <div id="questions-container-wrapper" class="relative overflow-hidden min-h-[200px]">
+        <div id="questions-container" class="transition-transform duration-500 ease-in-out transform translate-x-0">
+            @include('partials.questions_list', ['questions' => $questions])
+        </div>
     </div>
 @endsection

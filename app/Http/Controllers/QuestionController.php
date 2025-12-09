@@ -27,6 +27,10 @@ class QuestionController extends Controller
 
             $questions = $this->questionRepository->getFeed($perPage, $sort, $tag, $search);
 
+            if ($request->ajax()) {
+                return view('partials.questions_list', compact('questions'))->render();
+            }
+
             if ($request->wantsJson()) {
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }

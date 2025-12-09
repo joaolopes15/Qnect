@@ -1,4 +1,100 @@
 document.addEventListener('DOMContentLoaded', () => {
+
+    function initQuestionSorting() {
+        const buttons = document.querySelectorAll('.sort-btn');
+        const wrapper = document.getElementById('questions-container-wrapper');
+        let currentContainer = document.getElementById('questions-container');
+        const sortInput = document.getElementById('sort-input');
+        const searchForm = document.getElementById('search-form'); 
+        
+        if (!buttons.length || !wrapper || !currentContainer || !searchForm) return;
+
+        const TRANSITION_DURATION = 500; 
+        let currentSort = sortInput && sortInput.value ? sortInput.value : 'votes';
+
+        function getCurrentFilters() {
+            const formData = new FormData(searchForm);
+            const params = new URLSearchParams();
+            for (const [key, value] of formData.entries()) {
+                if (value) params.append(key, value);
+            }
+            return params;
+        }
+
+        function fetchQuestions(sort, direction) {
+            const params = getCurrentFilters();
+            params.set('sort', sort);
+            params.delete('page'); 
+
+            const url = `${searchForm.action}?${params.toString()}`;
+
+            const slideOutClass = direction === 'forward' ? 'translate-x-[-100%]' : 'translate-x-[100%]';
+            const slideInStartClass = direction === 'forward' ? 'translate-x-[100%]' : 'translate-x-[-100%]';
+
+            wrapper.style.height = `${currentContainer.offsetHeight}px`;
+
+            const newContainer = document.createElement('div');
+            newContainer.className = `absolute inset-0 w-full transition-transform duration-500 ease-in-out transform ${slideInStartClass}`;
+            
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(res => {
+                    if (!res.ok) throw new Error('Network response error');
+                    return res.text();
+                })
+                .then(html => {
+                    newContainer.innerHTML = html;
+                    wrapper.appendChild(newContainer);
+
+                    void newContainer.offsetWidth;
+
+                    currentContainer.classList.add('absolute', 'inset-0', 'w-full', slideOutClass);
+                    currentContainer.classList.remove('translate-x-0');
+                    
+                    newContainer.classList.remove(slideInStartClass);
+                    newContainer.classList.add('translate-x-0');
+
+                    setTimeout(() => {
+                        currentContainer.remove();
+                        newContainer.id = 'questions-container';
+                        newContainer.classList.remove('absolute', 'inset-0', 'w-full');
+                        currentContainer = newContainer;
+                        wrapper.style.height = ''; 
+                        window.history.pushState({}, '', url);
+                    }, TRANSITION_DURATION);
+                })
+                .catch(err => {
+                    console.error('Error:', err);
+                    wrapper.style.height = '';
+                });
+        }
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const newSort = btn.dataset.sort;
+                if (newSort === currentSort) return;
+
+                let direction = 'forward';
+                const sortOrder = ['relevance', 'votes', 'date'];
+                const currentIndex = sortOrder.indexOf(currentSort);
+                const newIndex = sortOrder.indexOf(newSort);
+                if (newIndex < currentIndex) direction = 'backward';
+
+                buttons.forEach(b => {
+                    b.classList.remove('border-blue-600', 'text-blue-600');
+                    b.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+                });
+                btn.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+                btn.classList.add('border-blue-600', 'text-blue-600');
+
+                if (sortInput) sortInput.value = newSort;
+
+                fetchQuestions(newSort, direction);
+                currentSort = newSort;
+            });
+        });
+    }
+    
+    initQuestionSorting();
     
     const questionForm = document.querySelector('form[data-route]');
 
