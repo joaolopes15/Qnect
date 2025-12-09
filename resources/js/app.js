@@ -10,15 +10,25 @@ window.showToast = function(message, type = 'success', timeout = 5000) {
     toast.className = `
         relative pointer-events-auto px-4 py-3 rounded border shadow-md
         transform translate-x-full opacity-0 transition-all duration-500
+        max-w-xs
         ${type === 'error' 
             ? 'bg-red-100 border-red-400 text-red-700' 
-            : 'bg-green-100 border-green-400 text-green-700'}
+            : type === 'info'
+                ? 'bg-blue-100 border-blue-400 text-blue-700'
+                : 'bg-green-100 border-green-400 text-green-700'}
     `;
 
-    toast.innerHTML = `
-        <span>${message}</span>
-        <span class="absolute top-1 right-2 cursor-pointer" onclick="this.parentElement.remove()">×</span>
-    `;
+    if (timeout === 0) {
+        toast.innerHTML = `
+            <span>${message}</span>
+            <span class="absolute top-1 right-2 cursor-pointer" onclick="this.parentElement.remove()">×</span>
+        `;
+    }
+    else {
+        toast.innerHTML = `
+            <span>${message}</span>
+        `;
+    }
 
     container.appendChild(toast);
 

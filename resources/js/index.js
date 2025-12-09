@@ -16,6 +16,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const questionHelpBtn = document.getElementById('question-help-btn');
+    if (questionHelpBtn) {
+        questionHelpBtn.addEventListener('click', () => {
+            window.showToast(
+                "<strong>How to post a good question</strong><br><br>" +
+                "• <strong>Title</strong>: Summarize your question in one sentence.<br>" +
+                "• <strong>Details</strong>: Explain the problem clearly and include any needed context.<br>" +
+                "• <strong>Tags</strong>: Add relevant tags so others can find your question.<br><br>" +
+                "Your question helps the whole community. Make it clear and complete!",
+                'info',
+                0
+            );
+        });
+    }
+
     document.addEventListener('click', async function(e) {
         let button = e.target;
         if (!button.classList.contains('question-upvote-btn') && !button.classList.contains('question-downvote-btn')) {
