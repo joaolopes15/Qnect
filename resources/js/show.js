@@ -496,6 +496,30 @@ document.addEventListener('DOMContentLoaded', () => {
     async function handleAjaxSubmit(form, containerToHide, elementToShow, bodyTextElement, titleElement = null, buttonsToShow = [], buttonsToHide = []) {
         const formData = new FormData(form);
         formData.append('_token', document.querySelector('meta[name="csrf-token"]').content);
+        
+        let type = '';
+        if (form.querySelector('input[name="title"]')) type = 'question';
+        else if (form.closest('[id^="edit-answer-container-"]')) type = 'answer';
+        else if (form.closest('[id^="edit-comment-container-"]')) type = 'comment';
+
+        const titleInput = form.querySelector('input[name="title"]');
+        const bodyTextarea = form.querySelector('textarea[name="content_body"]');
+
+        if (titleInput && !titleInput.value.trim()) {
+            window.showToast('Title cannot be empty.', 'error');
+            if (bodyTextarea && !bodyTextarea.value.trim()) {
+            if (type === 'question') window.showToast('Body cannot be empty.', 'error');}
+            return;
+        }
+
+        if (bodyTextarea && !bodyTextarea.value.trim()) {
+            if (type === 'question') window.showToast('Body cannot be empty.', 'error');
+            else if (type === 'answer') window.showToast('Answer cannot be empty.', 'error');
+            else if (type === 'comment') window.showToast('Comment cannot be empty.', 'error');
+            else window.showToast('Content cannot be empty.', 'error');
+            return;
+        }
+        
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
