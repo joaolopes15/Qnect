@@ -95,6 +95,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     initQuestionSorting();
+
+    // Search/Ask mode
+    const toggleAskBtn = document.getElementById('toggle-ask-btn');
+    const createView = document.getElementById('create-question-view');
+    const feedView = document.getElementById('main-feed-view');
+
+    if (toggleAskBtn && createView && feedView) {
+        toggleAskBtn.addEventListener('click', () => {
+            const isHidden = createView.classList.contains('hidden');
+
+            if (isHidden) {
+                createView.classList.remove('hidden');
+                feedView.classList.add('hidden');
+                toggleAskBtn.textContent = 'Cancel';
+                toggleAskBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                toggleAskBtn.classList.add('bg-gray-500', 'hover:bg-gray-600');
+            } else {
+                createView.classList.add('hidden');
+                feedView.classList.remove('hidden');
+                toggleAskBtn.textContent = 'Ask Question';
+                toggleAskBtn.classList.remove('bg-gray-500', 'hover:bg-gray-600');
+                toggleAskBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            }
+        });
+    }
     
     const questionForm = document.querySelector('form[data-route]');
 

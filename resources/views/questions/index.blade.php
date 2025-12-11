@@ -11,6 +11,16 @@
                     class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition whitespace-nowrap">
                     Search
                 </button>
+
+                @auth
+                    {{-- NEW: Ask Question Toggle Button --}}
+                    <button type="button"
+                        id="toggle-ask-btn"
+                        class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition whitespace-nowrap">
+                        Ask Question
+                    </button>
+                @endauth
+
                 <button
                     type="button"
                     id="search-help-btn"
@@ -40,8 +50,7 @@
 
     {{-- Create Question --}}
     @auth
-        <div class="my-8">
-
+        <div id="create-question-view" class="hidden my-8 transition-opacity duration-300">
             <form action="{{ route('questions.store') }}" method="POST" data-route="{{ route('questions.store') }}" class="space-y-4">
                 <div class="flex flex-row justify-between items-center">
                     <h3 class="text-xl font-semibold mb-3 flex items-center">
@@ -73,36 +82,32 @@
         </div>
     @endauth
 
-    @guest
-        <p class="my-6 text-gray-600">
-            <a href="{{ route('login') }}" class="text-blue-600 underline">Log in</a> to post a question.
-        </p>
-    @endguest
+    <div id="main-feed-view">
+        {{-- Sort Navigation Bar --}}
+        <div class="flex border-b border-gray-200 mb-6">
+            <button type="button"
+                class="sort-btn flex-1 px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'relevance' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+                data-sort="relevance">
+                Relevance
+            </button>
+            
+            <button type="button"
+                class="sort-btn flex-1 px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'votes' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+                data-sort="votes">
+                Score
+            </button>
+            <button type="button"
+                class="sort-btn flex-1 px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'date' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+                data-sort="date">
+                Newest
+            </button>
+        </div>
 
-    {{-- Sort Navigation Bar --}}
-    <div class="flex border-b border-gray-200 mb-6">
-        <button type="button"
-            class="sort-btn flex-1 px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'relevance' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
-            data-sort="relevance">
-            Relevance
-        </button>
-        
-        <button type="button"
-            class="sort-btn flex-1 px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'votes' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
-            data-sort="votes">
-            Score
-        </button>
-        <button type="button"
-            class="sort-btn flex-1 px-6 py-3 text-sm font-medium focus:outline-none border-b-2 transition-colors duration-200 {{ $currentSort === 'date' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
-            data-sort="date">
-            Newest
-        </button>
-    </div>
-
-    {{-- Dynamic Content Container Wrapper --}}
-    <div id="questions-container-wrapper" class="relative overflow-hidden min-h-[200px]">
-        <div id="questions-container" class="transition-transform duration-500 ease-in-out transform translate-x-0">
-            @include('partials.questions_list', ['questions' => $questions])
+        {{-- Dynamic Content Container Wrapper --}}
+        <div id="questions-container-wrapper" class="relative overflow-hidden min-h-[200px]">
+            <div id="questions-container" class="transition-transform duration-500 ease-in-out transform translate-x-0">
+                @include('partials.questions_list', ['questions' => $questions])
+            </div>
         </div>
     </div>
 @endsection
