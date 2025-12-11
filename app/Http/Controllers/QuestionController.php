@@ -86,13 +86,16 @@ class QuestionController extends Controller
                        $answer->votes->where('value', '-1')->count();
             });
 
+            $tags = Tag::orderBy('name')->get();
+
             if ($request->wantsJson()) {
                 return $this->sendResponse($question, 'Question retrieved successfully.');
             }
 
             return view('questions.show', [
                 'question' => $question,
-                'answers'  => $answers 
+                'answers'  => $answers,
+                'availableTags' => $tags
             ]);
 
         } catch (Exception $e) {
@@ -138,15 +141,17 @@ class QuestionController extends Controller
         $request->validate([
             'title'        => 'sometimes|required|string|max:255',
             'content_body' => 'sometimes|required|string',
+            'tags'         => 'sometimes|required|string', 
         ]);
 
         try {
-            $this->questionRepository->update($question, $request->only('title', 'content_body'));
+            $this->questionRepository->update($question, $request->only('title', 'content_body', 'tags'));
 
             if ($request->wantsJson()) {
                 return $this->sendResponse([
                     'title' => $question->title,
                     'body' => $question->content->content_body,
+                    'tags' => $question->tags->pluck('name')->toArray(),
                 ], 'Question successfully updated!');
             }
 

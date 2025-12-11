@@ -240,7 +240,39 @@ class QuestionRepository extends BaseRepository
                 $contentData['content_body'] = $data['content_body'];
             }
 
-            return $model->content->update($contentData);
+            $model->content->update($contentData);
+
+            if (isset($data['tags'])) {
+                $rawInputs = preg_split('/[\s,]+/', $data['tags'], -1, PREG_SPLIT_NO_EMPTY);
+                $cleanNames = [];
+
+                foreach ($rawInputs as $input) {
+                    $clean = strtolower(trim($input, '[]"\''));
+                    if (!empty($clean)) {
+                        $cleanNames[] = $clean;
+                    }
+                }
+
+                DB::table('content_tag')->where('id_content', $model->id)->delete();
+
+                if (!empty($cleanNames)) {
+                    $placeholders = implode(',', array_fill(0, count($cleanNames), '?'));
+                    $existingTags = Tag::whereRaw("LOWER(name) IN ($placeholders)", $cleanNames)->get();
+
+                    if ($existingTags->isNotEmpty()) {
+                        $pivotData = [];
+                        foreach ($existingTags as $tag) {
+                            $pivotData[] = [
+                                'id_content' => $model->id,
+                                'id_tag'     => $tag->id
+                            ];
+                        }
+                        DB::table('content_tag')->insert($pivotData);
+                    }
+                }
+            }
+
+            return true;
         });
     }
 

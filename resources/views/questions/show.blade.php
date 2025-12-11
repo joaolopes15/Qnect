@@ -49,6 +49,32 @@
                     rows="5"
                     class="w-full border rounded p-3 leading-relaxed"
                 >{{ old('content_body', $question->content->content_body) }}</textarea>
+            
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tags</label>
+                    <input 
+                        id="tags-input-{{ $question->id }}"
+                        type="text" 
+                        name="tags" 
+                        value="{{ old('tags', $question->tags->pluck('name')->implode(' ')) }}" 
+                        class="w-full border rounded p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="Tags (e.g., linux python)" 
+                        list="valid-tags-list-edit-{{ $question->id }}" 
+                        autocomplete="off"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">Separate tags with spaces. Only existing tags are allowed.</p>
+                    
+                    <datalist id="valid-tags-list-edit-{{ $question->id }}">
+                        @if(isset($availableTags) && $availableTags->count() > 0)
+                            @foreach($availableTags as $tag)
+                                <option value="{{ $tag->name }}"></option>
+                            @endforeach
+                        @else
+                            {{-- Debugging option: If you see this in dev tools, your Controller is broken --}}
+                            <option value="ERROR_NO_TAGS_LOADED"></option>
+                        @endif
+                    </datalist>
+                </div>   
             </form>
         </div>
         {{-- ACTION ROW --}}

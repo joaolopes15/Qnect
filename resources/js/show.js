@@ -46,6 +46,49 @@ document.addEventListener('DOMContentLoaded', () => {
             // Shared submission logic
             const performUpdate = (e) => {
                 e.preventDefault();
+                // Validate tags
+                const tagsInput = qForm.querySelector('input[name="tags"]');
+                if (tagsInput) {
+                    const tagsValue = tagsInput.value.trim();
+
+                    if (!tagsValue) {
+                        window.showToast('Please add at least one tag.', 'error', 5000);
+                        tagsInput.classList.add('border-red-500', 'ring-1', 'ring-red-500');
+                        tagsInput.focus();
+                        
+                        setTimeout(() => {
+                            tagsInput.classList.remove('border-red-500', 'ring-1', 'ring-red-500');
+                        }, 3000);
+                        return;
+                    }
+
+                    // Check if tags are valid
+                    const dataList = document.getElementById(`valid-tags-list-edit-${questionId}`);
+                    if (dataList && dataList.options && dataList.options.length > 0) {
+                        const validOptions = new Set(
+                            Array.from(dataList.options)
+                                .map(opt => opt.value.toLowerCase().trim())
+                                .filter(val => val && val !== 'error_no_tags_loaded')
+                        );
+                        
+                        const userTags = tagsValue.split(/[\s,]+/).filter(t => t.length > 0);                
+                        const hasValidTag = userTags.some(tag => {
+                            const cleanTag = tag.toLowerCase().trim().replace(/[\[\]"']/g, '');
+                            return validOptions.has(cleanTag);
+                        });
+
+                        if (!hasValidTag) {
+                            window.showToast('None of your tags exist.', 'error', 5000);
+                            tagsInput.classList.add('border-red-500', 'ring-1', 'ring-red-500');
+                            tagsInput.focus();
+                            
+                            setTimeout(() => {
+                                tagsInput.classList.remove('border-red-500', 'ring-1', 'ring-red-500');
+                            }, 3000);
+                            return;
+                        }
+                    }
+                }
 
                 handleAjaxSubmit(qForm, editContainer, displayContainer, displayBody, displayTitle, [qEditBtn, qDeleteBtn], [qSaveBtn, qCancelBtn]);
             };
@@ -537,6 +580,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     const tempDiv = document.createElement('div');
                     tempDiv.textContent = payload.body;
                     bodyTextElement.innerHTML = tempDiv.innerHTML.replace(/\n/g, '<br>');
+                }
+
+                if (payload.tags && Array.isArray(payload.tags)) {
+                    const tagsContainer = containerToHide.closest('[id^="question-card-"]')?.querySelector('.tags');
+                    if (tagsContainer) {
+                        tagsContainer.innerHTML = payload.tags.map(tag => 
+                            `<span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">${tag}</span>`
+                        ).join('');
+                    }
                 }
 
                 containerToHide.classList.add('hidden');
