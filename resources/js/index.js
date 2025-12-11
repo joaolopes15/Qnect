@@ -124,15 +124,60 @@ document.addEventListener('DOMContentLoaded', () => {
     const questionForm = document.querySelector('form[data-route]');
 
     if (questionForm) {
+        questionForm.noValidate = true;
+
         questionForm.addEventListener('submit', (e) => {
             const title = questionForm.querySelector('input[name="title"]').value.trim();
+            const tagsInput = questionForm.querySelector('input[name="tags"]');
             const body = questionForm.querySelector('textarea[name="content_body"]').value.trim();
+            
+            const tagsValue = tagsInput.value.trim();
 
-            if (!title || !body) {
+            let hasError = false;
+
+            if (!title) {
+                window.showToast('Title cannot be empty.', 'error', 5000);
+                hasError = true;
+            }
+            if (!tagsValue) {
+                window.showToast('Please add at least one tag.', 'error', 5000);
+                hasError = true;
+            }
+            if (!body) {
+                window.showToast('Body cannot be empty.', 'error', 5000);
+                hasError = true;
+            }
+
+            if (hasError) {
                 e.preventDefault();
-                if (!title) window.showToast('Title cannot be empty.', 'error', 5000);
-                if (!body) window.showToast('Body cannot be empty.', 'error', 5000);
                 return false;
+            }
+
+            const dataList = document.getElementById('valid-tags-list');
+            if (dataList) {
+                const validOptions = new Set(
+                    Array.from(dataList.options).map(opt => opt.value.toLowerCase())
+                );
+                
+                const userTags = tagsValue.split(/[\s,]+/).filter(t => t.length > 0);                
+                const hasValidTag = userTags.some(tag => {
+                    const cleanTag = tag.toLowerCase().replace(/[\[\]"']/g, '');
+                    return validOptions.has(cleanTag);
+                });
+
+                if (!hasValidTag) {
+                    e.preventDefault();
+                    window.showToast('None of your tags exist. Please select a valid tag from the list.', 'error', 5000);
+                    
+                    tagsInput.classList.add('border-red-500', 'ring-1', 'ring-red-500');
+                    tagsInput.focus();
+                    
+                    setTimeout(() => {
+                        tagsInput.classList.remove('border-red-500', 'ring-1', 'ring-red-500');
+                    }, 3000);
+                    
+                    return false;
+                }
             }
         });
     }

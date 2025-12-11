@@ -78,6 +78,43 @@
 
                 <textarea name="content_body" rows="5" class="w-full border rounded p-3 focus:outline-none focus:ring"
                     placeholder="Write your question's details here..."></textarea>
+            
+                <div>
+                    <input 
+                        type="text" 
+                        name="tags" 
+                        class="w-full border rounded p-3 focus:outline-none focus:ring"
+                        placeholder="Tags (e.g., sql php)" 
+                        list="valid-tags-list" 
+                        autocomplete="off"
+                        required
+                    >
+                    <p class="text-xs text-gray-500 mt-1 ml-1">Separate tags with spaces. Only existing tags are allowed.</p>
+                    
+                    <datalist id="valid-tags-list">
+                        @if(isset($availableTags))
+                            @foreach($availableTags as $tag)
+                                <option value="{{ $tag->name }}">
+                            @endforeach
+                        @endif
+                    </datalist>
+
+                    <div class="mt-3 p-3 bg-gray-50 rounded border border-gray-100">
+                        <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-2">Available Tags:</span>
+                        <div class="flex flex-wrap gap-2">
+                            @if(isset($availableTags) && $availableTags->count() > 0)
+                                @foreach($availableTags as $tag)
+                                    <span class="inline-block bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                        {{ $tag->name }}
+                                    </span>
+                                @endforeach
+                            @else
+                                <span class="text-xs text-gray-400">No tags found.</span>
+                            @endif
+                        </div>
+                    </div>
+
+                </div>
             </form>
         </div>
     @endauth

@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\Tag;
 use App\Models\Vote;
 use App\Models\Content;
 use App\Models\Question;
@@ -194,6 +195,30 @@ class QuestionRepository extends BaseRepository
                 'id_voter'   => Auth::id(),
                 'id_content' => $content->id,
             ]);
+
+            if (!empty($data['tags'])) {
+                $rawInputs = preg_split('/[\s,]+/', $data['tags'], -1, PREG_SPLIT_NO_EMPTY);
+                $cleanNames = [];
+
+                foreach ($rawInputs as $input) {
+                    $clean = strtolower(trim($input, '[]"\''));
+                    if (!empty($clean)) $cleanNames[] = $clean;
+                }
+
+                if (!empty($cleanNames)) {
+                    $existingTags = Tag::whereIn('name', $cleanNames)->get();
+                    if ($existingTags->isNotEmpty()) {
+                        $pivotData = [];
+                        foreach ($existingTags as $tag) {
+                            $pivotData[] = [
+                                'id_content' => $content->id,
+                                'id_tag'     => $tag->id
+                            ];
+                        }
+                        DB::table('content_tag')->insert($pivotData);
+                    }
+                }
+            }
 
             return $question;
         });

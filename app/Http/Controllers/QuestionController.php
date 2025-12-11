@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Question;
+use App\Models\Tag;
 use App\Repositories\QuestionRepository;
 use App\Services\SearchService;
 use Illuminate\Support\Facades\Log;
@@ -29,6 +30,7 @@ class QuestionController extends Controller
             $rawQuery = $request->query('q') ?? $request->query('search', '');
             $searchData = $this->searchService->parse($rawQuery);
             $questions = $this->questionRepository->getFeed($perPage, $sort, $searchData);
+            $tags = Tag::orderBy('name')->get();
 
             if ($request->ajax()) {
                 return view('partials.questions_list', compact('questions'))->render();
@@ -42,6 +44,7 @@ class QuestionController extends Controller
                 'questions' => $questions,
                 'sort' => $sort,
                 'search' => $rawQuery, 
+                'availableTags' => $tags,
                 'parsedData' => $searchData 
             ]);
 
@@ -106,10 +109,11 @@ class QuestionController extends Controller
         $request->validate([
             'title'        => 'required|string|max:255',
             'content_body' => 'required|string',
+            'tags'         => 'required|string',
         ]);
 
         try {
-            $question = $this->questionRepository->create($request->only('title', 'content_body'));
+            $question = $this->questionRepository->create($request->only('title', 'content_body', 'tags'));
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($question, 'Your question has been posted!');
