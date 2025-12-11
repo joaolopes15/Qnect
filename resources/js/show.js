@@ -586,7 +586,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const tagsContainer = containerToHide.closest('[id^="question-card-"]')?.querySelector('.tags');
                     if (tagsContainer) {
                         tagsContainer.innerHTML = payload.tags.map(tag => 
-                            `<span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">${tag}</span>`
+                            `<a href="/questions?search=%5B${encodeURIComponent(tag)}%5D" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium hover:bg-blue-200 transition">${tag}</a>`
                         ).join('');
                     }
                 }

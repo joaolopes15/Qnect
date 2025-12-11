@@ -19,7 +19,7 @@
 
             <div class="tags flex flex-wrap gap-2 mb-4">
                 @foreach ($question->tags as $tag)
-                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">{{ $tag->name }}</span>
+                    <a href="{{ route('questions.list', ['search' => '[' . $tag->name . ']']) }}" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium hover:bg-blue-200 transition">{{ $tag->name }}</a>
                 @endforeach
             </div>
 
