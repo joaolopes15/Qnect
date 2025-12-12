@@ -8,25 +8,16 @@ use Illuminate\Auth\Access\Response;
 
 class QuestionPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(?User $user): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(?User $user, Question $question): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
         return true;
@@ -37,35 +28,32 @@ class QuestionPolicy
         return !$question->content->is_deleted;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
+
     public function update(User $user, Question $question)
     {
         return !$question->content->is_deleted
             && ($user->id == $question->content->id_author);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
+
+    public function editTags(User $user, Question $question): bool
+    {
+        return !$question->content->is_deleted && 
+               ($user->id == $question->content->id_author || $user->isModerator());
+    }
+
+
     public function delete(User $user, Question $question)
     {
         return !$question->content->is_deleted
-            && ($user->id == $question->content->id_author);
+            && ($user->id == $question->content->id_author || $user->isModerator());
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, Question $question): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, Question $question): bool
     {
         return false;

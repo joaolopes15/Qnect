@@ -1,11 +1,20 @@
 @extends('layouts.app')
 
 @section('content')
-     {{-- Question + Edit Mode (same container) --}}
+    {{-- Permission logic for UI --}}
     @php
         $questionVoteCount = $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
         $questionUserVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
+
+        // Permissions
+        $canFullEdit = Auth::check() && Auth::user()->can('update', $question); // Autor
+        $canEditTags = Auth::check() && Auth::user()->can('editTags', $question); // Moderador
+        $showEditButton = $canFullEdit || $canEditTags;
+
+        // For blocked fields
+        $readonlyClass = 'bg-gray-100 text-gray-500 cursor-not-allowed';
     @endphp
+
     <div id="question-card-{{ $question->id }}" class="bg-white border rounded shadow p-6 mb-6">
 
         {{-- Author + Tag --}}
@@ -14,6 +23,7 @@
             <span class="text-sm text-gray-400"> on </span>
             <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'general' }}</span>
         </div>
+        
         {{-- DISPLAY CONTAINER --}}
         <div id="display-container-{{ $question->id }}">
             <h1 class="text-3xl font-bold mb-3" id="title-display-{{ $question->id }}">
@@ -35,21 +45,39 @@
             <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-4">
                 @csrf
                 @method('PATCH')
-                <input
-                    id="title-input-{{ $question->id }}"
-                    type="text"
-                    name="title"
-                    value="{{ old('title', $question->title) }}"
-                    class="w-full border rounded p-3 text-xl font-semibold"
-                >
+                
+                {{-- TITLE INPUT --}}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                    <input
+                        id="title-input-{{ $question->id }}"
+                        type="text"
+                        name="title"
+                        value="{{ old('title', $question->title) }}"
+                        class="w-full border rounded p-3 text-xl font-semibold {{ !$canFullEdit ? $readonlyClass : '' }}"
+                        {{ !$canFullEdit ? 'readonly' : '' }}
+                    >
+                    @if(!$canFullEdit)
+                        <p class="text-xs text-gray-500 mt-1 italic">Only the author can edit the title.</p>
+                    @endif
+                </div>
 
-                <textarea
-                    id="body-input-{{ $question->id }}"
-                    name="content_body"
-                    rows="5"
-                    class="w-full border rounded p-3 leading-relaxed"
-                >{{ old('content_body', $question->content->content_body) }}</textarea>
+                {{-- BODY INPUT --}}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                    <textarea
+                        id="body-input-{{ $question->id }}"
+                        name="content_body"
+                        rows="5"
+                        class="w-full border rounded p-3 leading-relaxed {{ !$canFullEdit ? $readonlyClass : '' }}"
+                        {{ !$canFullEdit ? 'readonly' : '' }}
+                    >{{ old('content_body', $question->content->content_body) }}</textarea>
+                    @if(!$canFullEdit)
+                        <p class="text-xs text-gray-500 mt-1 italic">Only the author can edit the content.</p>
+                    @endif
+                </div>
             
+                {{-- TAGS INPUT (Sempre editável se o menu abriu) --}}
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Tags</label>
                     <input 
@@ -69,14 +97,12 @@
                             @foreach($availableTags as $tag)
                                 <option value="{{ $tag->name }}"></option>
                             @endforeach
-                        @else
-                            {{-- Debugging option: If you see this in dev tools, your Controller is broken --}}
-                            <option value="ERROR_NO_TAGS_LOADED"></option>
                         @endif
                     </datalist>
                 </div>   
             </form>
         </div>
+
         {{-- ACTION ROW --}}
         <div class="flex items-center gap-6 text-sm text-gray-600 pt-4 border-t border-gray-100">
 
@@ -103,14 +129,16 @@
                 <span class="text-gray-400">Downvote</span>
             @endauth
 
-            {{-- EDIT / SAVE / CANCEL --}}
+            {{-- EDIT / SAVE / CANCEL / DELETE --}}
             @auth
-                @can('update', $question)
+                {{-- Edit Button (Autor OU Moderador) --}}
+                @if($showEditButton)
                     <button 
                         id="edit-btn-{{ $question->id }}" 
                         class="hover:text-yellow-500 transition"
                     >
-                        Edit
+                        {{-- Texto dinâmico: Se não pode editar tudo, diz "Edit Tags" --}}
+                        {{ $canFullEdit ? 'Edit' : 'Edit Tags' }}
                     </button>
                     <button 
                         id="save-edit-btn-{{ $question->id }}"
@@ -125,8 +153,9 @@
                     >
                         Cancel
                     </button>
-                @endcan
+                @endif
 
+                {{-- Delete Button (Autor OU Moderador) --}}
                 @can('delete', $question)
                     <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
                         onsubmit="return confirm('Are you sure you want to delete this question? This cannot be undone.');"
