@@ -88,6 +88,10 @@ Route::controller(AdminController::class)
         Route::post('/users', 'storeUser')->name('users.store');
         Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
         Route::patch('/users/{user}', 'updateUser')->name('users.update');
+
+        Route::get('/tags', [App\Http\Controllers\TagController::class, 'index'])->name('tags.index');
+        Route::post('/tags', [App\Http\Controllers\TagController::class, 'store'])->name('tags.store');
+        Route::delete('/tags/{tag}', [App\Http\Controllers\TagController::class, 'destroy'])->name('tags.destroy');
     });
 
 // File related endpoints

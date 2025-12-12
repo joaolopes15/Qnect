@@ -4,6 +4,7 @@
 
 @section('content')
     <div class="bg-white shadow rounded-lg p-6">
+        @include('admin.partials.nav')
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold">Users Management</h2>
             <a href="{{ route('admin.users.create') }}"
