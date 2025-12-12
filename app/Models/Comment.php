@@ -15,6 +15,11 @@ class Comment extends Model
     public $incrementing = false; 
     public $timestamps = false;
 
+    protected $fillable = [
+        'id',
+        'parent_answer_id',
+        'parent_comment_id',
+    ];
 
     public function content(): BelongsTo
     {

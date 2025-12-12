@@ -8,16 +8,10 @@
 
     <title>@yield('title', config('app.name', 'Laravel'))</title>
 
-    <!-- Styles -->
-    @vite('resources/css/app.css')
+    <!-- Styles and Scripts -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
-
-    <!-- Scripts -->
-    <script src="{{ asset('js/app.js') }}" defer></script>
     @stack('scripts')
-
-    <!-- Tailwind -->
-    @vite('resources/css/app.css')
 </head>
 
 <body class="bg-gray-50 font-sans text-gray-800 md:flex">
@@ -39,33 +33,15 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
         </svg>
     </button>
-    <script>
-        (function() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            const openBtn = document.getElementById('sidebarOpen');
-            const closeBtn = document.getElementById('sidebarClose');
 
-            function openSidebar() {
-                sidebar.classList.remove('-translate-x-full');
-                overlay && overlay.classList.remove('hidden');
-            }
+    <div id="toast-root"
+        class="fixed bottom-4 right-4 z-[9999] space-y-2 flex flex-col items-end pointer-events-none">
+    </div>
 
-            function closeSidebar() {
-                sidebar.classList.add('-translate-x-full');
-                overlay && overlay.classList.add('hidden');
-            }
-
-            openBtn && openBtn.addEventListener('click', openSidebar);
-            closeBtn && closeBtn.addEventListener('click', closeSidebar);
-            overlay && overlay.addEventListener('click', closeSidebar);
-
-            // Close on Escape
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') closeSidebar();
-            });
-        })();
-    </script>
+    <div id="flash-data"
+        data-success="{{ session('success') ?? '' }}"
+        data-error="{{ session('error') ?? '' }}">
+    </div>
 </body>
 
 </html>

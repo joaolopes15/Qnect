@@ -1,99 +1,154 @@
 @extends('layouts.app')
 
 @section('content')
-    {{-- Flash Success Message --}}
-    @if (session('success'))
-        <div class="mb-6 rounded-md bg-green-50 p-4 border border-green-200">
-            <div class="flex">
-                <div class="flex-shrink-0">
-                    <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd"
-                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                            clip-rule="evenodd" />
-                    </svg>
-                </div>
-                <div class="ml-3">
-                    <p class="text-sm font-medium text-green-800">
-                        {{ session('success') }}
-                    </p>
-                </div>
+     {{-- Question + Edit Mode (same container) --}}
+    @php
+        $questionVoteCount = $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
+        $questionUserVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
+    @endphp
+    <div id="question-card-{{ $question->id }}" class="bg-white border rounded shadow p-6 mb-6">
+
+        {{-- Author + Tag --}}
+        <div class="mb-3">
+            <span class="text-sm text-gray-600">{{ $question->content->author->username ?? 'Unknown' }}</span>
+            <span class="text-sm text-gray-400"> on </span>
+            <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'general' }}</span>
+        </div>
+        {{-- DISPLAY CONTAINER --}}
+        <div id="display-container-{{ $question->id }}">
+            <h1 class="text-3xl font-bold mb-3" id="title-display-{{ $question->id }}">
+                {{ $question->title }}
+            </h1>
+
+            <p class="mb-4 text-gray-700 leading-relaxed" id="body-display-{{ $question->id }}">
+                {!! nl2br(e($question->content->content_body)) !!}
+            </p>
+            <div class="tags flex flex-wrap gap-2 mb-4">
+                @foreach ($question->tags as $tag)
+                    <a href="{{ route('questions.list', ['search' => '[' . $tag->name . ']']) }}" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium hover:bg-blue-200 transition">{{ $tag->name }}</a>
+                @endforeach
             </div>
         </div>
-    @endif
 
-    {{-- AJAX message for updating questions (hidden by default) --}}
-    <div id="js-success-message" class="hidden mb-6 rounded-md bg-green-50 p-4 border border-green-200">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clip-rule="evenodd" />
-                </svg>
-            </div>
-            <div class="ml-3">
-                <p id="js-success-text" class="text-sm font-medium text-green-800"></p>
-            </div>
+        {{-- EDIT CONTAINER --}}
+        <div id="edit-container-{{ $question->id }}" class="hidden">
+            <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-4">
+                @csrf
+                @method('PATCH')
+                <input
+                    id="title-input-{{ $question->id }}"
+                    type="text"
+                    name="title"
+                    value="{{ old('title', $question->title) }}"
+                    class="w-full border rounded p-3 text-xl font-semibold"
+                >
+
+                <textarea
+                    id="body-input-{{ $question->id }}"
+                    name="content_body"
+                    rows="5"
+                    class="w-full border rounded p-3 leading-relaxed"
+                >{{ old('content_body', $question->content->content_body) }}</textarea>
+            
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tags</label>
+                    <input 
+                        id="tags-input-{{ $question->id }}"
+                        type="text" 
+                        name="tags" 
+                        value="{{ old('tags', $question->tags->pluck('name')->implode(' ')) }}" 
+                        class="w-full border rounded p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="Tags (e.g., linux python)" 
+                        list="valid-tags-list-edit-{{ $question->id }}" 
+                        autocomplete="off"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">Separate tags with spaces. Only existing tags are allowed.</p>
+                    
+                    <datalist id="valid-tags-list-edit-{{ $question->id }}">
+                        @if(isset($availableTags) && $availableTags->count() > 0)
+                            @foreach($availableTags as $tag)
+                                <option value="{{ $tag->name }}"></option>
+                            @endforeach
+                        @else
+                            {{-- Debugging option: If you see this in dev tools, your Controller is broken --}}
+                            <option value="ERROR_NO_TAGS_LOADED"></option>
+                        @endif
+                    </datalist>
+                </div>   
+            </form>
         </div>
-    </div>
+        {{-- ACTION ROW --}}
+        <div class="flex items-center gap-6 text-sm text-gray-600 pt-4 border-t border-gray-100">
 
-    {{-- Question --}}
-    <div id="question-{{ $question->id }}" class="question-card bg-white border rounded shadow p-6 mb-6 relative">
-        <h1 id="display-title-{{ $question->id }}" class="text-3xl font-bold mb-3">{{ $question->title }}</h1>
-        <p id="display-body-{{ $question->id }}" class="mb-4 text-gray-700">{!! nl2br(e($question->content->content_body)) !!}</p>
-        <p class="text-sm text-gray-500 mb-4">
-            Author: {{ $question->content->author->username ?? 'Unknown' }} |
-            Votes: {{ $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1) }}
-        </p>
-        <div class="tags flex flex-wrap gap-2">
-            @foreach ($question->tags as $tag)
-                <span class="bg-blue-200 text-blue-800 px-2 py-1 rounded text-sm">{{ $tag->name }}</span>
-            @endforeach
-        </div>
+            {{-- Voting --}}
+            @auth
+                @can('vote', $question)
+                    <button 
+                        class="vote-btn question-upvote-btn {{ $questionUserVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
+                        data-question-id="{{ $question->id }}"
+                        data-vote-value="+1"
+                    >
+                        Upvote
+                    </button>
+                    <button 
+                        class="vote-btn question-downvote-btn {{ $questionUserVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
+                        data-question-id="{{ $question->id }}"
+                        data-vote-value="-1"
+                    >
+                        Downvote
+                    </button>
+                @endcan
+            @else
+                <span class="text-gray-400">Upvote</span>
+                <span class="text-gray-400">Downvote</span>
+            @endauth
 
-        @auth
-            @can('update', $question)
-                <div class="absolute bottom-4 right-4 flex gap-2">
-                    <button id="edit-btn-{{ $question->id }}" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
+            {{-- EDIT / SAVE / CANCEL --}}
+            @auth
+                @can('update', $question)
+                    <button 
+                        id="edit-btn-{{ $question->id }}" 
+                        class="hover:text-yellow-500 transition"
+                    >
                         Edit
+                    </button>
+                    <button 
+                        id="save-edit-btn-{{ $question->id }}"
+                        class="hidden hover:text-blue-600 transition"
+                    >
+                        Save
+                    </button>
+
+                    <button 
+                        id="cancel-edit-btn-{{ $question->id }}" 
+                        class="hidden hover:text-yellow-500 transition"
+                    >
+                        Cancel
                     </button>
                 @endcan
 
                 @can('delete', $question)
                     <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
-                        onsubmit="return confirm('Are you sure you want to delete this question? This cannot be undone.');">
+                        onsubmit="return confirm('Are you sure you want to delete this question? This cannot be undone.');"
+                        class="inline-block">
                         @csrf
                         @method('DELETE')
-                        <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">
+                        <button id="delete-btn-{{ $question->id }}" class="text-red-600 hover:text-red-800 transition">
                             Delete
                         </button>
                     </form>
-                </div>
-            @endcan
-        @endauth
-    </div>
+                @endcan
+            @endauth
 
-    {{-- Edit Question --}}
-    <div id="edit-form-{{ $question->id }}" class="hidden border p-4 rounded bg-gray-50 mb-6">
-        <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-2">
-            @csrf
-            @method('PATCH')
-
-            <input type="text" name="title" value="{{ old('title', $question->title) }}"
-                class="w-full border rounded p-2">
-
-            <textarea name="content_body" rows="4" class="w-full border rounded p-2">{{ old('content_body', $question->content->content_body) }}</textarea>
-
-            <div class="flex gap-2">
-                <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">
-                    Save
-                </button>
-                <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">
-                    Cancel
-                </button>
-            </div>
-        </form>
-    </div>
+            {{-- Vote count --}}
+            <span class="ml-auto">
+                <span id="vote-count-question-{{ $question->id }}" class="font-semibold">
+                    {{ $questionVoteCount }}
+                </span>
+                votes
+            </span>
+        </div>
+    </div> 
 
     {{-- Create Answer --}}
     @auth
@@ -125,357 +180,159 @@
     <h2 class="text-2xl font-semibold mb-4">Answers</h2>
     <div id="answers-container" class="space-y-4">
         @forelse($question->answers as $answer)
+            @php
+                $voteCount = $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
+                $userVote = auth()->check() ? $answer->votes->firstWhere('id_voter', auth()->id())?->value : null;
+            @endphp
             <div id="answer-{{ $answer->id }}">
-                <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
-                    {{-- Answer Body --}}
-                    <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-2">{!! nl2br(e($answer->content->content_body)) !!}</p>
-                    
-                    {{-- Answer Metadata --}}
-                    <div class="flex items-center justify-between mt-2">
-                        <p class="text-xs text-gray-500 mb-2">
-                            Author: {{ $answer->content->author->username ?? 'Unknown' }} | 
-                            Votes: {{ $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1) }} |
-    
-                            {{-- Answer Page Link --}}
-                            <a href="{{ route('answers.show', $answer->id) }}" class="text-blue-600 hover:underline font-semibold ml-1">
-                                View Discussion
-                            </a>
-                        </p>
-
-                        {{-- Action Buttons --}}
-                        <div class="flex gap-2 items-center">
-                            @auth
-                                {{-- Reply Button --}}
-                                <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" 
-                                    class="bg-blue-600 text-white px-2 py-1 rounded text-sm hover:bg-blue-700 transition">
-                                        Reply
-                                </button>
-
-                                @can('update', $answer)
-                                    <button id="edit-answer-btn-{{ $answer->id }}"
-                                        class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">
-                                        Edit
-                                    </button>
-                                @endcan
-
-                                @can('delete', $answer)
-                                    <form action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}"
-                                        method="POST" class="inline-block">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
-                                    </form>
-                                @endcan
-                            @endauth
-                        </div>
+                <div class="answer-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
+                    <div class="mb-3">
+                        <span class="text-sm text-gray-600">{{ $answer->content->author->username ?? 'Unknown' }}</span>
                     </div>
-                </div>
-
-                {{-- Hidden Edit Form --}}
-                @auth
-                    <div id="edit-answer-form-{{ $answer->id }}" class="hidden border p-4 rounded bg-gray-50 mb-4 mt-2">
-                        <form action="{{ route('answers.update', $answer->id) }}" method="POST" class="space-y-2">
+                    {{-- Display --}}
+                    <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-4 leading-relaxed">
+                        {!! nl2br(e($answer->content->content_body)) !!}
+                    </p>
+                    {{-- Inline Edit Box --}}
+                    <div id="edit-answer-container-{{ $answer->id }}" class="hidden mb-4">
+                        <form action="{{ route('answers.update', $answer->id) }}" method="POST">
                             @csrf
                             @method('PATCH')
-                            <textarea name="content_body" rows="3" class="w-full border rounded p-2">{{ $answer->content->content_body }}</textarea>
-                            <div class="flex gap-2">
-                                <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Save</button>
-                                <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Cancel</button>
-                            </div>
+
+                            <textarea
+                                id="answer-input-{{ $answer->id }}"
+                                name="content_body"
+                                rows="3"
+                                class="w-full border rounded p-2"
+                            >{{ $answer->content->content_body }}</textarea>
                         </form>
                     </div>
 
-                    {{-- Hidden Reply Form --}}
-                    <div id="reply-answer-form-{{ $answer->id }}" class="hidden mt-2 ml-4 border p-3 rounded bg-gray-50">
-                        <form action="{{ route('answers.comments.store', $answer->id) }}" method="POST">
-                            @csrf
-                            <textarea name="content_body" rows="2" class="w-full border rounded p-2 text-sm" placeholder="Write a reply..."></textarea>
-                            <div class="flex justify-end mt-2 gap-2">
-                                <button type="button" onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" class="text-xs text-gray-500">Cancel</button>
-                                <button type="submit" class="bg-blue-600 text-white text-xs px-3 py-1 rounded">Reply</button>
-                            </div>
-                        </form>
-                    </div>
-                @endauth
+                    {{-- Unified action row --}}
+                    <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
+                        {{-- Voting --}}
+                        @auth
+                            @can('vote', $answer)
+                                <button 
+                                    class="vote-btn upvote-btn {{ $userVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
+                                    data-answer-id="{{ $answer->id }}"
+                                    data-vote-value="+1">
+                                    Upvote
+                                </button>
+                                <button 
+                                    class="vote-btn downvote-btn {{ $userVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
+                                    data-answer-id="{{ $answer->id }}"
+                                    data-vote-value="-1">
+                                    Downvote
+                                </button>
+                            @else
+                                <span class="text-gray-400">Upvote</span>
+                                <span class="text-gray-400">Downvote</span>
+                            @endcan
+                        @else
+                            <span class="text-gray-400">Upvote</span>
+                            <span class="text-gray-400">Downvote</span>
+                        @endauth
+                        {{-- Reply --}}
+                        @can('reply', $answer)
+                        <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" class="hover:text-blue-600 transition">
+                            Reply
+                        </button>
+                        @endcan
 
-                {{-- Comments Section --}}
-                @if($answer->comments && $answer->comments->count() > 0)
-                    <div class="ml-8 mt-2 space-y-2 pl-4 border-l-2 border-gray-200">
-                        @foreach($answer->comments as $comment)
-                            @include('partials.comment', ['comment' => $comment])
-                        @endforeach
-                    </div>
-                @endif
-                {{-- End Comments --}}
+                        {{-- Edit --}}
+                        @can('update', $answer)
+                            <button id="edit-answer-btn-{{ $answer->id }}" class="hover:text-yellow-500 transition">
+                                Edit
+                            </button>
 
+                            <button id="save-answer-btn-{{ $answer->id }}" class="hidden hover:text-blue-600 transition">
+                                Save
+                            </button>
+
+                            <button id="cancel-answer-btn-{{ $answer->id }}" class="hidden hover:text-yellow-500 transition">
+                                Cancel
+                            </button>
+                        @endcan
+
+                        {{-- Delete --}}
+                        @can('delete', $answer)
+                            <form
+                                action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}"
+                                method="POST" class="inline-block"
+                            >
+                                @csrf
+                                @method('DELETE')
+                                <button id="delete-answer-btn-{{ $answer->id }}" class="text-red-600 hover:text-red-800 transition">
+                                    Delete
+                                </button>
+                            </form>
+                        @endcan
+
+                        {{-- Vote Count --}}
+                        <span class="ml-auto">
+                            <span id="vote-count-{{ $answer->id }}" class="font-semibold">{{ $voteCount }}</span>
+                            votes
+                        </span>
+                    </div>
+                </div>
             </div>
+
+            {{-- Reply Form for Answer --}}
+            @auth
+                <div id="reply-answer-form-{{ $answer->id }}" class="mt-4 ml-4 hidden">
+                    <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
+                        {{-- Author info (current user) --}}
+                        <div class="mb-2">
+                            <span class="text-xs text-gray-600">
+                                {{ auth()->user()->username ?? 'You' }}
+                            </span>
+                        </div>
+
+                        {{-- Reply textarea --}}
+                        <form action="{{ route('answers.comments.store', $answer->id) }}"
+                            method="POST"
+                            class="reply-form">
+                            @csrf
+                            <textarea name="content_body"
+                                    rows="3"
+                                    class="w-full border rounded p-2 text-sm"
+                                    placeholder="Write a reply..."></textarea>
+
+                            {{-- Unified action row --}}
+                            <div class="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-gray-100 mt-2">
+                                {{-- Post --}}
+                                <button type="submit"
+                                        class="px-3 py-1 rounded hover:text-blue-600 transition">
+                                    Post
+                                </button>
+                                
+                                {{-- Cancel --}}
+                                <button type="button"
+                                        onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
+                                        class="hover:text-yellow-500 transition">
+                                    Cancel
+                                </button>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            @endauth
+
+            {{-- Comments --}}
+            @if($answer->comments && $answer->comments->count() > 0)
+                <div class="ml-8 mt-2 space-y-2 pl-4 border-l-2 border-gray-200">
+                    @foreach($answer->comments as $comment)
+                        @include('partials.comment', ['comment' => $comment])
+                    @endforeach
+                </div>
+            @endif
+            {{-- End Comments --}}
+    
         @empty
-            <p class="text-gray-600">No answers yet.</p>
+            <p class="text-gray-600 no-answers-msg">No answers yet.</p>
         @endforelse
     </div>
 
-    <script>
-
-        function toggleReplyForm(id) {
-        const form = document.getElementById(id);
-        if (form) form.classList.toggle('hidden');
-    }
-    
-        document.addEventListener('DOMContentLoaded', () => {
-            const qEditBtn = document.getElementById('edit-btn-{{ $question->id }}');
-            const qEditFormContainer = document.getElementById('edit-form-{{ $question->id }}');
-            const qCard = document.getElementById('question-{{ $question->id }}');
-
-            if (qEditBtn && qEditFormContainer) {
-                const qCancelBtn = qEditFormContainer.querySelector('.cancel-btn');
-                const qForm = qEditFormContainer.querySelector('form');
-                const displayTitle = document.getElementById('display-title-{{ $question->id }}');
-                const displayBody = document.getElementById('display-body-{{ $question->id }}');
-
-                qEditBtn.addEventListener('click', () => {
-                    qCard.classList.add('hidden');
-                    qEditFormContainer.classList.remove('hidden');
-                });
-
-                qCancelBtn.addEventListener('click', () => {
-                    qEditFormContainer.classList.add('hidden');
-                    qCard.classList.remove('hidden');
-                });
-
-                if (qForm) {
-                    qForm.addEventListener('submit', function(e) {
-                        e.preventDefault();
-                        handleAjaxSubmit(this, qEditFormContainer, qCard, displayBody, displayTitle);
-                    });
-                }
-            }
-
-            const container = document.getElementById('answers-container');
-            container.addEventListener('click', (e) => {
-                if (e.target && e.target.id.startsWith('edit-answer-btn-')) {
-                    const answerId = e.target.id.replace('edit-answer-btn-', '');
-                    const display = document.getElementById('answer-' + answerId).querySelector(
-                        '#display-answer-' + answerId);
-                    const formDiv = document.getElementById('edit-answer-form-' + answerId);
-
-                    display.classList.add('hidden');
-                    formDiv.classList.remove('hidden');
-                    e.target.classList.add('hidden');
-                }
-
-                if (e.target && e.target.classList.contains('cancel-btn')) {
-                    const formDiv = e.target.closest('div[id^="edit-answer-form-"]');
-                    if (!formDiv) return;
-
-                    const answerId = formDiv.id.replace('edit-answer-form-', '');
-                    const display = document.getElementById('answer-' + answerId).querySelector(
-                        '#display-answer-' + answerId);
-                    const editBtn = document.getElementById('edit-answer-btn-' + answerId);
-
-                    formDiv.classList.add('hidden');
-                    display.classList.remove('hidden');
-                    if (editBtn) editBtn.classList.remove('hidden');
-                }
-
-                if (e.target && e.target.tagName === 'BUTTON' && e.target.type === 'submit' && e.target
-                    .closest('div[id^="edit-answer-form-"]')) {
-                    const form = e.target.closest('form');
-                    e.preventDefault();
-                    const formDiv = form.closest('div[id^="edit-answer-form-"]');
-                    const answerId = formDiv.id.replace('edit-answer-form-', '');
-                    const display = document.getElementById('answer-' + answerId).querySelector(
-                        '#display-answer-' + answerId);
-                    handleAjaxSubmit(form, formDiv, display, display, null, document.getElementById(
-                        'edit-answer-btn-' + answerId));
-                }
-            });
-
-            // Delegated listener for DELETE forms
-            container.addEventListener('submit', (e) => {
-                const form = e.target;
-                const methodInput = form.querySelector('input[name="_method"]');
-
-                if (methodInput && methodInput.value === 'DELETE') {
-                    if (!confirm('Are you sure you want to delete this answer?')) {
-                        e.preventDefault(); // Prevent submission if user cancels
-                        return;
-                    }
-                    e.preventDefault(); // Stop standard submit
-                    handleAjaxDelete(form);
-                }
-            });
-
-            const answerForm = document.getElementById('answer-form');
-            if (answerForm) {
-                answerForm.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const data = new FormData(answerForm);
-
-                    try {
-                        const res = await fetch(answerForm.action, {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRF-TOKEN': document.querySelector(
-                                    'meta[name="csrf-token"]').content,
-                                'Accept': 'application/json'
-                            },
-                            body: data
-                        });
-
-                        if (!res.ok) throw new Error('Network response was not ok');
-
-                        const json = await res.json();
-                        if (json.success) {
-                            const newAnswerHtml = createAnswerHtml(json.data);
-                            container.insertAdjacentHTML('afterbegin', newAnswerHtml);
-                            answerForm.reset();
-                            showSuccessMessage(json.message);
-                        }
-                    } catch (error) {
-                        console.error('Error:', error);
-                        alert('Error posting answer.');
-                    }
-                });
-            }
-
-            async function handleAjaxDelete(form) {
-                const formData = new FormData(form);
-                try {
-                    const response = await fetch(form.action, {
-                        method: 'POST', // Laravel handles DELETE via _method
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        },
-                        body: formData
-                    });
-
-                    if (!response.ok) throw new Error('Network error');
-                    const json = await response.json();
-
-                    if (json.success) {
-                        const data = json.data;
-                        // Update UI
-                        const answerId = data.id;
-                        const answerContainer = document.getElementById('answer-' + answerId);
-                        if (answerContainer) {
-                            const displayBody = answerContainer.querySelector('#display-answer-' + answerId);
-                            if (displayBody) displayBody.textContent = data.content_body;
-
-                            // Remove buttons
-                            const buttonsContainer = answerContainer.querySelector(
-                                '.absolute.bottom-2.right-2');
-                            if (buttonsContainer) buttonsContainer.remove();
-                        }
-                        showSuccessMessage(json.message);
-                    }
-                } catch (err) {
-                    console.error(err);
-                    alert('Error deleting answer.');
-                }
-            }
-
-            function createAnswerHtml(data) {
-                const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-
-                // Escape content for display (preserve newlines as <br>)
-                const tempDiv = document.createElement('div');
-                tempDiv.textContent = data.content_body;
-                const safeContent = tempDiv.innerHTML.replace(/\n/g, '<br>');
-                const safeRawContent = tempDiv.innerHTML; // For textarea
-
-                // Edit button
-                let editBtn = '';
-                if (data.can_update) {
-                    editBtn =
-                        `<button id="edit-answer-btn-${data.id}" class="bg-gray-200 px-2 py-1 rounded text-sm hover:bg-gray-300">Edit</button>`;
-                }
-
-                // Delete form
-                let deleteForm = '';
-                if (data.can_delete) {
-                    deleteForm = `
-                <form action="${data.delete_url}" method="POST" class="inline-block delete-answer-form">
-                    <input type="hidden" name="_token" value="${csrfToken}">
-                    <input type="hidden" name="_method" value="DELETE">
-                    <button class="bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700">Delete</button>
-                </form>
-            `;
-                }
-
-                return `
-            <div id="answer-${data.id}">
-                <div class="answer-card bg-white border rounded shadow p-4 hover:shadow-lg transition relative">
-                    <p id="display-answer-${data.id}" class="text-gray-700 mb-2">${safeContent}</p>
-                    <p class="text-xs text-gray-500">Author: ${data.author} | Votes: 0</p>
-                    <div class="absolute bottom-2 right-2 flex gap-2">
-                        ${editBtn}
-                        ${deleteForm}
-                    </div>
-                </div>
-                <div id="edit-answer-form-${data.id}" class="hidden border p-4 rounded bg-gray-50 mb-4">
-                    <form action="${data.update_url}" method="POST" class="space-y-2">
-                        <input type="hidden" name="_token" value="${csrfToken}">
-                        <input type="hidden" name="_method" value="PATCH">
-                        <textarea name="content_body" rows="3" class="w-full border rounded p-2">${safeRawContent}</textarea>
-                        <div class="flex gap-2">
-                            <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Save</button>
-                            <button type="button" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Cancel</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        `;
-            }
-
-            async function handleAjaxSubmit(form, containerToHide, elementToShow, bodyTextElement, titleElement =
-                null, triggerBtn = null) {
-                const formData = new FormData(form);
-                try {
-                    const response = await fetch(form.action, {
-                        method: 'POST',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        },
-                        body: formData
-                    });
-                    if (!response.ok) throw new Error('Network error');
-                    const json = await response.json();
-
-                    if (json.success) {
-                        const payload = json.data;
-                        if (titleElement && payload.title) titleElement.textContent = payload.title;
-
-                        if (payload.body) {
-                            const tempDiv = document.createElement('div');
-                            tempDiv.textContent = payload.body;
-                            bodyTextElement.innerHTML = tempDiv.innerHTML.replace(/\n/g, '<br>');
-                        }
-
-                        containerToHide.classList.add('hidden');
-                        if (elementToShow.classList.contains('hidden')) elementToShow.classList.remove(
-                            'hidden');
-                        if (triggerBtn) triggerBtn.classList.remove('hidden');
-                        showSuccessMessage(json.message);
-                    }
-                } catch (err) {
-                    console.error(err);
-                    alert('Error updating content.');
-                }
-            }
-
-            function showSuccessMessage(message) {
-                const successBox = document.getElementById('js-success-message');
-                const successText = document.getElementById('js-success-text');
-
-                successText.textContent = message;
-                successBox.classList.remove('hidden');
-                window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    </script>
 @endsection

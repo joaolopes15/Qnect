@@ -4396,6 +4396,10 @@ INSERT INTO reader_tag_follow (id_reader, id_tag) VALUES
 INSERT INTO administrator (id_reader, admin_since) VALUES (
     (SELECT id FROM reader WHERE username = 'paul1'), CURRENT_DATE);
 
+INSERT INTO accepted_answer(question_id, answer_id) VALUES 
+(1,51),
+(3,59);
+
 -- SUMMARY: readers=501, questions=50, answers=161, comments=100, content=311, tags=10, votes=1425, reader_badges=141, question_follows=241
 
 ALTER SEQUENCE reader_id_seq RESTART WITH 502;

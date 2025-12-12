@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\Vote;
 use App\Models\Answer;
 use App\Models\Content;
 use Illuminate\Support\Facades\DB;
@@ -27,10 +28,19 @@ class AnswerRepository extends BaseRepository
                 'is_deleted'       => false,
             ]);
 
-            return $this->model->create([
+            $answer = $this->model->create([
                 'id'          => $content->id,
                 'id_question' => $questionId,
             ]);
+
+            Vote::create([
+                'value'      => '+1',             
+                'date'       => now()->toDateString(),
+                'id_voter'   => Auth::id(),
+                'id_content' => $content->id,
+            ]);
+
+            return $answer;
         });
     }
 

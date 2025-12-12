@@ -2,9 +2,12 @@
 
 namespace App\Repositories;
 
+use App\Models\Tag;
+use App\Models\Vote;
 use App\Models\Content;
 use App\Models\Question;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -15,93 +18,136 @@ class QuestionRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    public function getFeed(int $perPage, string $sort, ?string $tag, ?string $search = null)
+    public function getFeed(int $perPage, string $sort, array $searchData)
     {
-        $query = $search
-            ? $this->buildSearchQuery($search)
-            : $this->buildDefaultQuery($sort);
-
-        if ($tag) {
-            $query->whereHas('tags', function ($q) use ($tag) {
-                $q->where('name', $tag);
-            });
-        }
-
-        return $query->paginate($perPage)->withQueryString();
-    }
-
-    private function buildSearchQuery(string $search)
-    {
-        $searchTerm = trim($search);
-
-        $isPhraseSearch = (
-            str_starts_with($searchTerm, '"') &&
-            str_ends_with($searchTerm, '"') &&
-            strlen($searchTerm) > 2
-        );
-
-        if ($isPhraseSearch) {
-            $phrase = trim($searchTerm, '"');
-
-            return $this->model->query()
-                ->join('content', 'question.id', '=', 'content.id')
-                ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
-                ->select(
-                    'question.id',
-                    'question.title',
-                    'content.content_body',
-                    'content.id_author',
-                    'content.creation_date'
-                )
-                ->selectRaw('COALESCE(SUM(CASE vote.value WHEN \'+1\' THEN 1 WHEN \'-1\' THEN -1 END), 0) as votes')
-                ->selectRaw("
-                    ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank
-                ", [$phrase])
-                ->where(function ($q) use ($phrase) {
-                    $q->where('question.title', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%')
-                        ->orWhere('content.content_body', 'ILIKE', '%'.str_replace('%', '\\%', $phrase).'%');
-                })
-                ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase])
-                ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
-                ->orderByDesc('rank')
-                ->orderByDesc('votes')
-                ->with(['content.author', 'tags']);
-        }
-
-        return $this->model->query()
+        // Base Query
+        $query = $this->model->query()
             ->join('content', 'question.id', '=', 'content.id')
             ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
-            ->select(
+            ->select([
                 'question.id',
                 'question.title',
                 'content.content_body',
                 'content.id_author',
-                'content.creation_date'
-            )
-            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as votes")
-            ->selectRaw("
-                ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank
-            ", [$searchTerm])
-            ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$searchTerm])
-            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date', 'question.document_tsv')
-            ->orderByDesc('rank')
-            ->orderByDesc('votes')
-            ->with(['content.author', 'tags']);
+                'content.creation_date',
+                'question.document_tsv'
+            ])
+            // Calculate Vote Count
+            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count")
+            ->groupBy([
+                'question.id',
+                'question.title',
+                'content.content_body',
+                'content.id_author',
+                'content.creation_date',
+                'question.document_tsv'
+            ])
+            ->with(['content.author', 'tags', 'votes']);
+
+        // Apply Full Text Search
+        if (!empty($searchData['term'])) {
+            $this->applyTextSearch($query, $searchData['term']);
+        }
+
+        // Apply Tags 
+        if (!empty($searchData['tags'])) {
+            $query->whereHas('tags', function ($q) use ($searchData) {
+                $q->whereIn('name', $searchData['tags']);
+            });
+        }
+
+        // Apply Other Filters
+        if (!empty($searchData['filters'])) {
+            $this->applyFilters($query, $searchData['filters']);
+        }
+
+        // Apply Sorting
+        $this->applySort($query, $sort, !empty($searchData['term']));
+
+        return $query->paginate($perPage)->withQueryString();
     }
 
-    private function buildDefaultQuery(string $sort)
+    private function applyTextSearch(Builder $query, string $term)
     {
-        $query = $this->model->query()
-            ->join('content', 'question.id', '=', 'content.id')
-            ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
-            ->select('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
-            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as votes")
-            ->groupBy('question.id', 'question.title', 'content.content_body', 'content.id_author', 'content.creation_date')
-            ->with(['content.author', 'tags']);
+        $isPhraseSearch = (str_starts_with($term, '"') && str_ends_with($term, '"'));
 
-        return $sort === 'votes'
-            ? $query->orderByDesc('votes')
-            : $query->orderByDesc('content.creation_date');
+        if ($isPhraseSearch) {
+            $phrase = trim($term, '"');
+            $query->selectRaw("ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank", [$phrase])
+                  ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase]);
+            
+        } else {
+            $query->selectRaw("ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank", [$term])
+                  ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$term]);
+        }
+    }
+
+    private function applyFilters(Builder $query, array $filters)
+    {
+        // Filter: User ID
+        if (isset($filters['user_id'])) {
+            $query->where('content.id_author', $filters['user_id']);
+        }
+
+        // Filter: Username 
+        if (isset($filters['username'])) {
+            $query->whereHas('content.author', function ($q) use ($filters) {
+                $q->where('username', 'ILIKE', $filters['username']);
+            });
+        }
+
+        // Filter: Max Answers
+        if (isset($filters['max_answers'])) {
+            $query->has('answers', '<=', $filters['max_answers']);
+        }
+
+        // Filter: Min Score 
+        if (isset($filters['min_score'])) {
+            $query->havingRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) >= ?", [$filters['min_score']]);
+        }
+
+        // Filter: Status (Solved/Not Solved)
+        if (isset($filters['is_accepted'])) {
+            $isAccepted = $filters['is_accepted'];
+            if ($isAccepted) {
+                $query->whereExists(function ($q) {
+                    $q->select(DB::raw(1))
+                      ->from('accepted_answer')
+                      ->whereColumn('accepted_answer.question_id', 'question.id');
+                });
+            } else {
+                $query->whereNotExists(function ($q) {
+                    $q->select(DB::raw(1))
+                      ->from('accepted_answer')
+                      ->whereColumn('accepted_answer.question_id', 'question.id');
+                });
+            }
+        }
+    }
+
+    private function applySort(Builder $query, string $sort, bool $isSearch)
+    {
+        switch ($sort) {
+            case 'votes':
+                // Primary: Votes (Community judgment), Secondary: Rank
+                $query->orderByDesc('vote_count');
+                if ($isSearch) $query->orderByDesc('rank');
+                break;
+            case 'date':
+                // Primary: Date (Timeliness), Secondary: Rank
+                $query->orderByDesc('content.creation_date');
+                break;
+            case 'relevance':
+            default:
+                if ($isSearch) {
+                // Primary: Rank (Search quality), Secondary: Votes
+                    $query->orderByDesc('rank')->orderByDesc('vote_count');
+                } else {
+                    // Primary: Votes
+                    $query->orderByDesc('vote_count');
+                }
+                break;
+        }
     }
 
     public function findByIdWithDetails(int $id): ?Question
@@ -138,10 +184,43 @@ class QuestionRepository extends BaseRepository
                 'is_deleted' => false,
             ]);
 
-            return $this->model->create([
+            $question = $this->model->create([
                 'id' => $content->id,
                 'title' => $data['title'],
             ]);
+
+            Vote::create([
+                'value'      => '+1',             
+                'date'       => now()->toDateString(),
+                'id_voter'   => Auth::id(),
+                'id_content' => $content->id,
+            ]);
+
+            if (!empty($data['tags'])) {
+                $rawInputs = preg_split('/[\s,]+/', $data['tags'], -1, PREG_SPLIT_NO_EMPTY);
+                $cleanNames = [];
+
+                foreach ($rawInputs as $input) {
+                    $clean = strtolower(trim($input, '[]"\''));
+                    if (!empty($clean)) $cleanNames[] = $clean;
+                }
+
+                if (!empty($cleanNames)) {
+                    $existingTags = Tag::whereIn('name', $cleanNames)->get();
+                    if ($existingTags->isNotEmpty()) {
+                        $pivotData = [];
+                        foreach ($existingTags as $tag) {
+                            $pivotData[] = [
+                                'id_content' => $content->id,
+                                'id_tag'     => $tag->id
+                            ];
+                        }
+                        DB::table('content_tag')->insert($pivotData);
+                    }
+                }
+            }
+
+            return $question;
         });
     }
 
@@ -161,7 +240,39 @@ class QuestionRepository extends BaseRepository
                 $contentData['content_body'] = $data['content_body'];
             }
 
-            return $model->content->update($contentData);
+            $model->content->update($contentData);
+
+            if (isset($data['tags'])) {
+                $rawInputs = preg_split('/[\s,]+/', $data['tags'], -1, PREG_SPLIT_NO_EMPTY);
+                $cleanNames = [];
+
+                foreach ($rawInputs as $input) {
+                    $clean = strtolower(trim($input, '[]"\''));
+                    if (!empty($clean)) {
+                        $cleanNames[] = $clean;
+                    }
+                }
+
+                DB::table('content_tag')->where('id_content', $model->id)->delete();
+
+                if (!empty($cleanNames)) {
+                    $placeholders = implode(',', array_fill(0, count($cleanNames), '?'));
+                    $existingTags = Tag::whereRaw("LOWER(name) IN ($placeholders)", $cleanNames)->get();
+
+                    if ($existingTags->isNotEmpty()) {
+                        $pivotData = [];
+                        foreach ($existingTags as $tag) {
+                            $pivotData[] = [
+                                'id_content' => $model->id,
+                                'id_tag'     => $tag->id
+                            ];
+                        }
+                        DB::table('content_tag')->insert($pivotData);
+                    }
+                }
+            }
+
+            return true;
         });
     }
 

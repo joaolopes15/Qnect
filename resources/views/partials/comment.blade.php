@@ -1,66 +1,129 @@
 {{-- resources/views/partials/comment.blade.php --}}
+<div id="comment-{{ $comment->id }}" class="mt-4">
+    <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
+        {{-- Author --}}
+        <div class="mb-2">
+            <span class="text-xs text-gray-600">
+                {{ $comment->content->author->username ?? 'Unknown' }}
+            </span>
+        </div>
+        {{-- Displayed comment text --}}
+        <p id="display-comment-{{ $comment->id }}"
+           class="text-gray-900 text-sm leading-relaxed mb-3">
+            {!! nl2br(e($comment->content->content_body)) !!}
+        </p>
 
-<div id="comment-{{ $comment->id }}" class="flex gap-3 text-sm group mt-4">
-    {{-- Hierarchy --}}
-    <div class="w-0.5 bg-gray-300 group-hover:bg-blue-400 transition flex-shrink-0"></div>
-    
-    <div class="flex-1">
-        {{-- Body --}}
-        <div class="bg-white p-4 rounded border border-gray-400 shadow-sm">
-            <p class="text-gray-900 leading-relaxed">{!! nl2br(e($comment->content->content_body)) !!}</p>
-            
-            <div class="mt-3 flex items-center justify-between">
-                {{-- Metadata --}}
-                <div class="flex items-center gap-1 text-xs text-gray-500">
-                    <span>
-                        Author: <span class="text-gray-500">
-                            {{ $comment->content->author->username ?? 'Unknown' }}
-                        </span>
-                    </span>
+        {{-- Edit form --}}
+        <div id="edit-comment-container-{{ $comment->id }}" class="hidden mb-3">
+            <form id="edit-comment-form-{{ $comment->id }}"
+                  action="{{ route('comments.update', $comment->id) }}"
+                  method="POST">
+                @csrf
+                @method('PATCH')
 
-                    <span class="text-gray-300">|</span>
+                <textarea name="content_body"
+                          rows="3"
+                          class="w-full border rounded p-2 text-sm">{{ $comment->content->content_body }}</textarea>
+            </form>
+        </div>
 
-                    @php
-                        $score = $comment->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
-                    @endphp
-                    <span>
-                        Votes: <span class="{{ $score < 0 ? 'text-gray-500' : 'text-gray-500' }}">
-                            {{ $score }}
-                        </span>
+        {{-- Action row --}}
+        <div class="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-gray-100">
+
+            {{-- Reply --}}
+            @can('reply', $comment)
+            <button onclick="toggleReplyForm('reply-form-{{ $comment->id }}')"
+                    class="hover:text-blue-600 transition">
+                Reply
+            </button>
+            @endcan
+
+            {{-- Edit --}}
+            @can('update', $comment)
+                <button id="edit-comment-btn-{{ $comment->id }}"
+                        onclick="showCommentEditForm({{ $comment->id }})"
+                        class="hover:text-yellow-500 transition">
+                    Edit
+                </button>
+
+                {{-- Save --}}
+                <button id="save-comment-btn-{{ $comment->id }}"
+                        onclick="submitCommentEdit({{ $comment->id }})"
+                        class="hidden hover:text-blue-600 transition">
+                    Save
+                </button>
+
+                {{-- Cancel --}}
+                <button id="cancel-comment-btn-{{ $comment->id }}"
+                        onclick="cancelCommentEdit({{ $comment->id }})"
+                        class="hidden hover:text-yellow-500 transition">
+                    Cancel
+                </button>
+            @endcan
+
+            {{-- Delete --}}
+            @can('delete', $comment)
+                <form action="{{ route('comments.destroy', $comment->id) }}"
+                      method="POST"
+                      class="inline-block">
+                    @csrf
+                    @method('DELETE')
+                    <button id="delete-comment-btn-{{ $comment->id }}" class="text-red-600 hover:text-red-800 transition">
+                        Delete
+                    </button>
+                </form>
+            @endcan
+
+        </div>
+    </div>
+
+    {{-- Reply Form --}}
+    @auth
+        <div id="reply-form-{{ $comment->id }}" class="hidden mt-4 ml-4">
+            <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
+                {{-- Author info (current user) --}}
+                <div class="mb-2">
+                    <span class="text-xs text-gray-600">
+                        {{ auth()->user()->username ?? 'You' }}
                     </span>
                 </div>
 
-                {{-- Reply --}}
-                @auth
-                    <button onclick="toggleReplyForm('reply-form-{{ $comment->id }}')" 
-                            class="bg-blue-600 text-white px-2 py-1 rounded text-xs hover:bg-blue-700 transition">
-                        Reply
-                    </button>
-                @endauth
-            </div>
-        </div>
-
-        {{-- Answer Form --}}
-        @auth
-            <div id="reply-form-{{ $comment->id }}" class="hidden mt-3 ml-1">
-                <form action="{{ route('comments.comments.store', $comment->id) }}" method="POST" class="bg-gray-50 p-3 rounded border border-gray-300">
+                {{-- Reply textarea --}}
+                <form action="{{ route('comments.comments.store', $comment->id) }}"
+                    method="POST"
+                    class="reply-form">
                     @csrf
-                    <textarea name="content_body" rows="2" class="w-full border rounded p-2 text-sm focus:ring-blue-200 focus:border-blue-400" placeholder="Write a reply..."></textarea>
-                    <div class="flex justify-end mt-2 gap-2">
-                        <button type="button" onclick="toggleReplyForm('reply-form-{{ $comment->id }}')" class="text-xs text-gray-600 font-medium hover:text-gray-800">Cancel</button>
-                        <button type="submit" class="bg-blue-600 text-white text-xs px-3 py-1 rounded hover:bg-blue-700">Reply</button>
+                    <textarea name="content_body"
+                            rows="3"
+                            class="w-full border rounded p-2 text-sm"
+                            placeholder="Write a reply..."></textarea>
+
+                    {{-- Unified action row --}}
+                    <div class="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-gray-100 mt-2">
+                        {{-- Post --}}
+                        <button type="submit"
+                                class="px-3 py-1 rounded hover:text-blue-600 transition">
+                            Post
+                        </button>
+
+                        {{-- Cancel --}}
+                        <button type="button"
+                                onclick="toggleReplyForm('reply-form-{{ $comment->id }}')"
+                                class="hover:text-yellow-500 transition">
+                            Cancel
+                        </button>
                     </div>
                 </form>
             </div>
-        @endauth
+        </div>
+    @endauth
 
-        {{-- RECURSIVIDADE --}}
-        @if($comment->replies && $comment->replies->count() > 0)
-            <div class="ml-4 pl-2">
-                @foreach($comment->replies as $reply)
-                    @include('partials.comment', ['comment' => $reply])
-                @endforeach
-            </div>
-        @endif
-    </div>
+    {{-- Nested Replies --}}
+    @if($comment->replies && $comment->replies->count() > 0)
+        <div class="ml-8 mt-2 space-y-2 pl-4 border-l-2 border-gray-200">
+            @foreach($comment->replies as $reply)
+                @include('partials.comment', ['comment' => $reply])
+            @endforeach
+        </div>
+    @endif
 </div>

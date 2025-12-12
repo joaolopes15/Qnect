@@ -40,6 +40,10 @@ class AnswerController extends Controller
                     'can_delete' => auth()->user()->can('delete', $answer),
                     'update_url' => route('answers.update', $answer->id),
                     'delete_url' => route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]),
+                    'reply_url' => route('answers.comments.store', $answer->id),
+                    'current_user' => auth()->user()->username,
+                    'vote_count' => 1,
+                    'user_vote'  => '+1',
                 ];
 
                 return $this->sendResponse($data, 'Your answer has been posted!');
