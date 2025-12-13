@@ -36,6 +36,8 @@ class AnswerController extends Controller
                     'id' => $answer->id,
                     'content_body' => $answer->content->content_body,
                     'author' => auth()->user()->username,
+                    'author_picture' => auth()->user()->getProfilePicture(),
+                    'author_profile_url' => url('/users/' . auth()->user()->username),
                     'can_update' => auth()->user()->can('update', $answer),
                     'can_delete' => auth()->user()->can('delete', $answer),
                     'update_url' => route('answers.update', $answer->id),

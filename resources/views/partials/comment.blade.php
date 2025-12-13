@@ -8,9 +8,9 @@
                 alt="{{ $comment->content->author->username ?? 'Unknown' }}" 
                 class="w-5 h-5 rounded-full object-cover"
             >
-            <span class="text-xs text-gray-600">
+            <a href="{{ url('/users/' . ($comment->content->author->username ?? '')) }}" class="text-xs text-gray-600 hover:text-blue-600 transition">
                 {{ $comment->content->author->username ?? 'Unknown' }}
-            </span>
+            </a>
         </div>
         {{-- Displayed comment text --}}
         <p id="display-comment-{{ $comment->id }}"

@@ -422,8 +422,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return `
             <div id="answer-${data.id}">
                 <div class="answer-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
-                    <div class="mb-3">
-                        <span class="text-sm text-gray-600">${data.author ?? 'Unknown'}</span>
+                    <div class="mb-3 flex items-center gap-2">
+                        ${data.author_picture ? `<img src="${data.author_picture}" alt="${data.author ?? 'Unknown'}" class="w-6 h-6 rounded-full object-cover">` : ''}
+                        ${data.author_profile_url ? `<a href="${data.author_profile_url}" class="text-sm text-gray-600 hover:text-blue-600 transition">${data.author ?? 'Unknown'}</a>` : `<span class="text-sm text-gray-600">${data.author ?? 'Unknown'}</span>`}
                     </div>
                     <p id="display-answer-${data.id}" class="text-gray-700 mb-4 leading-relaxed">
                         ${safeContent}
@@ -651,7 +652,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (data.html) {
                     const parentWrapper = formContainer.parentNode;
 
-                    // Replies exist
+                    // Try to find existing comments container next to the reply form
                     let nestedList = Array.from(parentWrapper.children).find(el => 
                         el.tagName === 'DIV' && 
                         el.classList.contains('ml-8') && 
@@ -665,7 +666,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         formContainer.insertAdjacentElement('afterend', nestedList);
                     }
 
+                    // Insert the new comment HTML
                     nestedList.insertAdjacentHTML('afterbegin', data.html);
+
+                    // Fallback: if for some reason container isn't in DOM, append directly after the form
+                    if (!nestedList.isConnected) {
+                        formContainer.insertAdjacentHTML('afterend', data.html);
+                    }
                 }
 
                 form.reset();

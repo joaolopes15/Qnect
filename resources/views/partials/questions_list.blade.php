@@ -11,7 +11,7 @@
                     alt="{{ $question->content->author->username ?? 'Unknown' }}" 
                     class="w-6 h-6 rounded-full object-cover"
                 >
-                <span class="text-sm text-gray-600">{{ $question->content->author->username ?? 'Unknown' }}</span>
+                <a href="{{ url('/users/' . ($question->content->author->username ?? '')) }}" class="text-sm text-gray-600 hover:text-blue-600 transition">{{ $question->content->author->username ?? 'Unknown' }}</a>
                 <span class="text-sm text-gray-400"> on </span>
                 <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'General' }}</span>
             </div>
