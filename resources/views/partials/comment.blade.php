@@ -2,7 +2,12 @@
 <div id="comment-{{ $comment->id }}" class="mt-4">
     <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
         {{-- Author --}}
-        <div class="mb-2">
+        <div class="mb-2 flex items-center gap-2">
+            <img 
+                src="{{ $comment->content->author->getProfilePicture() }}" 
+                alt="{{ $comment->content->author->username ?? 'Unknown' }}" 
+                class="w-5 h-5 rounded-full object-cover"
+            >
             <span class="text-xs text-gray-600">
                 {{ $comment->content->author->username ?? 'Unknown' }}
             </span>

@@ -9,7 +9,12 @@
     <div id="question-card-{{ $question->id }}" class="bg-white border rounded shadow p-6 mb-6">
 
         {{-- Author + Tag --}}
-        <div class="mb-3">
+        <div class="mb-3 flex items-center gap-2">
+            <img 
+                src="{{ $question->content->author->getProfilePicture() }}" 
+                alt="{{ $question->content->author->username ?? 'Unknown' }}" 
+                class="w-6 h-6 rounded-full object-cover"
+            >
             <span class="text-sm text-gray-600">{{ $question->content->author->username ?? 'Unknown' }}</span>
             <span class="text-sm text-gray-400"> on </span>
             <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'general' }}</span>
@@ -186,7 +191,12 @@
             @endphp
             <div id="answer-{{ $answer->id }}">
                 <div class="answer-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
-                    <div class="mb-3">
+                    <div class="mb-3 flex items-center gap-2">
+                        <img 
+                            src="{{ $answer->content->author->getProfilePicture() }}" 
+                            alt="{{ $answer->content->author->username ?? 'Unknown' }}" 
+                            class="w-6 h-6 rounded-full object-cover"
+                        >
                         <span class="text-sm text-gray-600">{{ $answer->content->author->username ?? 'Unknown' }}</span>
                     </div>
                     {{-- Display --}}
