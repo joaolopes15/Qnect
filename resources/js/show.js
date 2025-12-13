@@ -422,9 +422,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return `
             <div id="answer-${data.id}">
                 <div class="answer-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
-                    <div class="mb-3 flex items-center gap-2">
-                        ${data.author_picture ? `<img src="${data.author_picture}" alt="${data.author ?? 'Unknown'}" class="w-6 h-6 rounded-full object-cover">` : ''}
-                        ${data.author_profile_url ? `<a href="${data.author_profile_url}" class="text-sm text-gray-600 hover:text-blue-600 transition">${data.author ?? 'Unknown'}</a>` : `<span class="text-sm text-gray-600">${data.author ?? 'Unknown'}</span>`}
+                    <div class="mb-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            ${data.author_picture ? `<img src="${data.author_picture}" alt="${data.author ?? 'Unknown'}" class="w-6 h-6 rounded-full object-cover">` : ''}
+                            ${data.author_profile_url ? `<a href="${data.author_profile_url}" class="text-sm text-gray-600 hover:text-blue-600 transition truncate">${data.author ?? 'Unknown'}</a>` : `<span class="text-sm text-gray-600 truncate">${data.author ?? 'Unknown'}</span>`}
+                        </div>
+                        <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
+                            <span>Answered ${new Date(data.creation_date).toLocaleString()}</span>
+                            ${data.last_edited_date && data.last_edited_date !== data.creation_date ? `<span class="ml-2">• Edited ${new Date(data.last_edited_date).toLocaleString()} by ${data.last_editor_url ? `<a href="${data.last_editor_url}" class="text-blue-500 hover:text-blue-700">${data.last_editor_username ?? 'Unknown'}</a>` : data.last_editor_username ?? 'Unknown'}</span>` : ''}
+                        </div>
                     </div>
                     <p id="display-answer-${data.id}" class="text-gray-700 mb-4 leading-relaxed">
                         ${safeContent}
@@ -652,7 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (data.html) {
                     const parentWrapper = formContainer.parentNode;
 
-                    // Try to find existing comments container next to the reply form
+                    // Replies exist
                     let nestedList = Array.from(parentWrapper.children).find(el => 
                         el.tagName === 'DIV' && 
                         el.classList.contains('ml-8') && 
@@ -666,7 +672,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         formContainer.insertAdjacentElement('afterend', nestedList);
                     }
 
-                    // Insert the new comment HTML
                     nestedList.insertAdjacentHTML('afterbegin', data.html);
 
                     // Fallback: if for some reason container isn't in DOM, append directly after the form
