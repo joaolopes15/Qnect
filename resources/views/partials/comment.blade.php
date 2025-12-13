@@ -17,7 +17,7 @@
             <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
                 <span>{{ \Carbon\Carbon::parse($comment->content->creation_date)->diffForHumans() }}</span>
                 @if($comment->content->last_edited_date && $comment->content->last_edited_date !== $comment->content->creation_date)
-                    <span class="ml-2">• Edited {{ \Carbon\Carbon::parse($comment->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($comment->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $comment->content->lastEditor->username ?? 'Unknown' }}</a></span>
+                    <span class="ml-2">/&nbsp;&nbsp;Edited {{ \Carbon\Carbon::parse($comment->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($comment->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $comment->content->lastEditor->username ?? 'Unknown' }}</a></span>
                 @endif
             </div>
         </div>

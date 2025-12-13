@@ -24,7 +24,7 @@
             <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
                 <span>Asked {{ \Carbon\Carbon::parse($question->content->creation_date)->diffForHumans() }}</span>
                 @if($question->content->last_edited_date && $question->content->last_edited_date !== $question->content->creation_date)
-                    <span class="ml-2">• Edited {{ \Carbon\Carbon::parse($question->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($question->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $question->content->lastEditor->username ?? 'Unknown' }}</a></span>
+                    <span class="ml-2">/&nbsp;&nbsp;Edited {{ \Carbon\Carbon::parse($question->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($question->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $question->content->lastEditor->username ?? 'Unknown' }}</a></span>
                 @endif
             </div>
         </div>
@@ -213,7 +213,7 @@
                         <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
                             <span>Answered {{ \Carbon\Carbon::parse($answer->content->creation_date)->diffForHumans() }}</span>
                             @if($answer->content->last_edited_date && $answer->content->last_edited_date !== $answer->content->creation_date)
-                                <span class="ml-2">• Edited {{ \Carbon\Carbon::parse($answer->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($answer->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $answer->content->lastEditor->username ?? 'Unknown' }}</a></span>
+                                <span class="ml-2">/&nbsp;&nbsp;Edited {{ \Carbon\Carbon::parse($answer->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($answer->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $answer->content->lastEditor->username ?? 'Unknown' }}</a></span>
                             @endif
                         </div>
                     </div>

@@ -429,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
                             <span>Answered ${new Date(data.creation_date).toLocaleString()}</span>
-                            ${data.last_edited_date && data.last_edited_date !== data.creation_date ? `<span class="ml-2">• Edited ${new Date(data.last_edited_date).toLocaleString()} by ${data.last_editor_url ? `<a href="${data.last_editor_url}" class="text-blue-500 hover:text-blue-700">${data.last_editor_username ?? 'Unknown'}</a>` : data.last_editor_username ?? 'Unknown'}</span>` : ''}
+                            ${data.last_edited_date && data.last_edited_date !== data.creation_date ? `<span class="ml-2">/&nbsp;&nbsp;Edited ${new Date(data.last_edited_date).toLocaleString()} by ${data.last_editor_url ? `<a href="${data.last_editor_url}" class="text-blue-500 hover:text-blue-700">${data.last_editor_username ?? 'Unknown'}</a>` : data.last_editor_username ?? 'Unknown'}</span>` : ''}
                         </div>
                     </div>
                     <p id="display-answer-${data.id}" class="text-gray-700 mb-4 leading-relaxed">
