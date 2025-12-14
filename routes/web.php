@@ -9,6 +9,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\VoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/questions')->name('home');
@@ -69,10 +70,18 @@ Route::controller(AnswerController::class)->group(function () {
     Route::delete('/questions/{question}/answers/{answer}', 'destroy')->name('answers.destroy');
 })->middleware('auth');
 
+// Vote related endpoints
+Route::controller(VoteController::class)->group(function () {
+    Route::post('/answers/{answer}/vote', 'voteAnswer')->name('answers.vote');
+    Route::post('/questions/{question}/vote', 'voteQuestion')->name('questions.vote');
+})->middleware('auth');
+
 // Comment related endpoints
 Route::controller(CommentController::class)->middleware('auth')->group(function () {
     Route::post('/answers/{answer}/comments', 'storeAnswerComment')->name('answers.comments.store');
     Route::post('/comments/{comment}/comments', 'storeCommentReply')->name('comments.comments.store');
+    Route::patch('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
 
 // Admin related endpoints
@@ -86,6 +95,10 @@ Route::controller(AdminController::class)
         Route::post('/users', 'storeUser')->name('users.store');
         Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
         Route::patch('/users/{user}', 'updateUser')->name('users.update');
+
+        Route::get('/tags', [App\Http\Controllers\TagController::class, 'index'])->name('tags.index');
+        Route::post('/tags', [App\Http\Controllers\TagController::class, 'store'])->name('tags.store');
+        Route::delete('/tags/{tag}', [App\Http\Controllers\TagController::class, 'destroy'])->name('tags.destroy');
     });
 
 // File related endpoints

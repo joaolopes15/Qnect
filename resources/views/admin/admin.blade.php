@@ -4,17 +4,12 @@
 
 @section('content')
     <div class="bg-white shadow rounded-lg p-6">
+        @include('admin.partials.nav')
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold">Users Management</h2>
             <a href="{{ route('admin.users.create') }}"
                 class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">Create New User</a>
         </div>
-
-        @if (session('success'))
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                {{ session('success') }}
-            </div>
-        @endif
 
         <div class="overflow-x-auto">
             <table class="min-w-full bg-white">

@@ -68,4 +68,15 @@ class Content extends Model
     {
         return $this->hasMany(Vote::class, 'id_content');
     }
+
+    // content_tag relationship
+    public function tags()
+    {
+        return $this->belongsToMany(
+            Tag::class,
+            'content_tag',
+            'id_content',
+            'id_tag'
+        );
+    }
 }

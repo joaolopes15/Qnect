@@ -529,7 +529,7 @@ BEGIN;
 -- Readers (special + 500 users)
 INSERT INTO reader (id, username, email, password, profile_picture, registration_date, is_banned, id_oauth)
 OVERRIDING SYSTEM VALUE VALUES
-(1,'deleted','deleted@example.com','', NULL, '0001-01-01', FALSE, NULL),
+(1,'john0','paul0@example.com','$2y$12$KMYfMJVw8868ru/RfuPgCOVydB3VE/Om0l7E9g.Evsx1puuecmLvm', NULL, '2025-11-28', FALSE, NULL),
 (2,'paul1','paul1@example.com','$2y$12$KMYfMJVw8868ru/RfuPgCOVydB3VE/Om0l7E9g.Evsx1puuecmLvm',NULL,CURRENT_DATE,FALSE,NULL),
 (3,'tom2','tom2@example.com','$2y$12$foc6KJv6yHhMuFehMu3OXegayExVvoFRDbmjQnGhftXffxTiozc26',NULL,CURRENT_DATE,FALSE,NULL),
 (4,'tom3','tom3@example.com','$2y$12$JDjO1MI.FHvwxzGvJ17X1.dXZ9TG.edS7gHLY6Gv.Bpf.oKg5RmXC',NULL,CURRENT_DATE,FALSE,NULL),
@@ -1794,6 +1794,7 @@ OVERRIDING SYSTEM VALUE VALUES
 (8,'python'),
 (9,'java'),
 (10,'csharp');
+SELECT setval('tag_id_seq', (SELECT MAX(id) FROM tag));
 
 -- content_tag (map question content ids to tags)
 INSERT INTO content_tag (id_content, id_tag) VALUES
@@ -4395,6 +4396,10 @@ INSERT INTO reader_tag_follow (id_reader, id_tag) VALUES
 
 INSERT INTO administrator (id_reader, admin_since) VALUES (
     (SELECT id FROM reader WHERE username = 'paul1'), CURRENT_DATE);
+
+INSERT INTO accepted_answer(question_id, answer_id) VALUES 
+(1,51),
+(3,59);
 
 -- SUMMARY: readers=501, questions=50, answers=161, comments=100, content=311, tags=10, votes=1425, reader_badges=141, question_follows=241
 

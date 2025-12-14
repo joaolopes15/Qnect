@@ -2,55 +2,105 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Content;
+use App\Repositories\CommentRepository;
 use App\Models\Comment;
-use App\Models\Answer;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class CommentController extends Controller
 {
+    protected CommentRepository $comments;
 
-    public function storeAnswerComment(Request $request, $answerId)
+    public function __construct(CommentRepository $comments)
+    {
+        $this->middleware('auth');
+        $this->comments = $comments;
+    }
+
+    public function storeAnswerComment(Request $request, int $answerId)
     {
         $request->validate(['content_body' => 'required|string|max:1000']);
 
-        $content = $this->createContent($request->content_body);
+        $comment = $this->comments->createForAnswer($request->content_body, $answerId);
 
-        $comment = new Comment();
-        $comment->id = $content->id; 
-        $comment->parent_answer_id = $answerId;
-        $comment->parent_comment_id = null; 
-        $comment->save();
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment added successfully!',
+                'data' => [
+                    'id' => $comment->id,
+                    'content_body' => $comment->content->content_body,
+                    'author' => $comment->content->author->username ?? 'Unknown',
+                    'update_url' => route('comments.update', $comment->id),
+                    'delete_url' => route('comments.destroy', $comment->id),
+                ],
+                'html' => view('partials.comment', ['comment' => $comment])->render(),
+            ]);
+        }
 
-        return redirect()->back()->with('success', 'Comment added successfully!');
+        return back()->with('success', 'Comment added.');
     }
 
-
-    public function storeCommentReply(Request $request, $commentId)
+    public function storeCommentReply(Request $request, int $commentId)
     {
         $request->validate(['content_body' => 'required|string|max:1000']);
 
-        $content = $this->createContent($request->content_body);
+        $comment = $this->comments->createForComment($request->content_body, $commentId);
 
-        $comment = new Comment();
-        $comment->id = $content->id;
-        $comment->parent_answer_id = null; 
-        $comment->parent_comment_id = $commentId;
-        $comment->save();
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment added successfully!',
+                'data' => [
+                    'id' => $comment->id,
+                    'content_body' => $comment->content->content_body,
+                    'author' => $comment->content->author->username ?? 'Unknown',
+                    'update_url' => route('comments.update', $comment->id),
+                    'delete_url' => route('comments.destroy', $comment->id),
+                ],
+                'html' => view('partials.comment', ['comment' => $comment])->render(),
+            ]);
+        }
 
-        return redirect()->back()->with('success', 'Reply added successfully!');
+        return back()->with('success', 'Comment added.');
     }
 
-    private function createContent($body)
+    public function update(Request $request, Comment $comment)
     {
-        return Content::create([
-            'content_body' => $body,
-            'id_author' => Auth::id(),
-            'creation_date' => now(),
-            'last_edited_date' => now(),
-            'id_last_editor' => Auth::id(),
-            'is_deleted' => false
-        ]);
+        $this->authorize('update', $comment);
+
+        $request->validate(['content_body' => 'required|string|max:1000']);
+
+        $this->comments->update($comment, $request->only('content_body'));
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment updated successfully!',
+                'data' => ['body' => $request->content_body, 'id' => $comment->id],
+            ]);
+        }
+
+        return back()->with('success', 'Comment updated.');
+    }
+
+    public function destroy(Request $request, Comment $comment)
+    {
+        $this->authorize('delete', $comment);
+
+        $this->comments->delete($comment);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment deleted successfully!',
+                'data' => [
+                    'id' => $comment->id,
+                    'content_body' => '[deleted]',
+                    'is_deleted' => true,
+                ],
+            ]);
+        }
+
+        return back()->with('success', 'Comment deleted.');
     }
 }

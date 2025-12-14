@@ -4,17 +4,21 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Question;
+use App\Models\Tag;
 use App\Repositories\QuestionRepository;
+use App\Services\SearchService;
 use Illuminate\Support\Facades\Log;
 use Exception;
 
 class QuestionController extends Controller
 {
     protected QuestionRepository $questionRepository;
+    protected SearchService $searchService;
 
-    public function __construct(QuestionRepository $questionRepository)
+    public function __construct(QuestionRepository $questionRepository, SearchService $searchService) 
     {
         $this->questionRepository = $questionRepository;
+        $this->searchService = $searchService;
     }
 
     public function index(Request $request)
@@ -22,16 +26,28 @@ class QuestionController extends Controller
         try {
             $perPage = $request->query('limit', 20);
             $sort = $request->query('sort', 'votes');
-            $tag = $request->query('tag');
-            $search = $request->query('search');
+            
+            $rawQuery = $request->query('q') ?? $request->query('search', '');
+            $searchData = $this->searchService->parse($rawQuery);
+            $questions = $this->questionRepository->getFeed($perPage, $sort, $searchData);
+            $tags = Tag::orderBy('name')->get();
 
-            $questions = $this->questionRepository->getFeed($perPage, $sort, $tag, $search);
+            if ($request->ajax()) {
+                return view('partials.questions_list', compact('questions'))->render();
+            }
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }
 
-            return view('questions.index', compact('questions', 'sort', 'tag', 'search'));
+            return view('questions.index', [
+                'questions' => $questions,
+                'sort' => $sort,
+                'search' => $rawQuery, 
+                'availableTags' => $tags,
+                'parsedData' => $searchData 
+            ]);
+
         } catch (Exception $e) {
             Log::error("Error fetching questions: " . $e->getMessage());
             if ($request->wantsJson()) {
@@ -40,8 +56,8 @@ class QuestionController extends Controller
             return view('questions.index', [
                 'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
                 'sort' => $sort,
-                'tag' => $tag,
-                'search' => $search
+                'search' => $request->query('search'),
+                'parsedData' => []
             ])->withErrors('Unable to load questions at this time.');
         }
     }
@@ -70,13 +86,16 @@ class QuestionController extends Controller
                        $answer->votes->where('value', '-1')->count();
             });
 
+            $tags = Tag::orderBy('name')->get();
+
             if ($request->wantsJson()) {
                 return $this->sendResponse($question, 'Question retrieved successfully.');
             }
 
             return view('questions.show', [
                 'question' => $question,
-                'answers'  => $answers 
+                'answers'  => $answers,
+                'availableTags' => $tags
             ]);
 
         } catch (Exception $e) {
@@ -93,10 +112,11 @@ class QuestionController extends Controller
         $request->validate([
             'title'        => 'required|string|max:255',
             'content_body' => 'required|string',
+            'tags'         => 'required|string',
         ]);
 
         try {
-            $question = $this->questionRepository->create($request->only('title', 'content_body'));
+            $question = $this->questionRepository->create($request->only('title', 'content_body', 'tags'));
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($question, 'Your question has been posted!');
@@ -121,15 +141,17 @@ class QuestionController extends Controller
         $request->validate([
             'title'        => 'sometimes|required|string|max:255',
             'content_body' => 'sometimes|required|string',
+            'tags'         => 'sometimes|required|string', 
         ]);
 
         try {
-            $this->questionRepository->update($question, $request->only('title', 'content_body'));
+            $this->questionRepository->update($question, $request->only('title', 'content_body', 'tags'));
 
             if ($request->wantsJson()) {
                 return $this->sendResponse([
                     'title' => $question->title,
                     'body' => $question->content->content_body,
+                    'tags' => $question->tags->pluck('name')->toArray(),
                 ], 'Question successfully updated!');
             }
 
