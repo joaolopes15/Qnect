@@ -259,14 +259,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Delegated listener for DELETE forms
+    // Delegated listener for ANSWER DELETE forms
     container.addEventListener('submit', (e) => {
         const form = e.target;
         const methodInput = form.querySelector('input[name="_method"]');
-        
-        if (methodInput && methodInput.value === 'DELETE') {
+        const isAnswerDelete = form.dataset.type === 'answer-delete';
+
+        if (methodInput && methodInput.value === 'DELETE' && isAnswerDelete) {
             if (!confirm('Are you sure you want to delete this answer?')) {
-                e.preventDefault(); 
+                e.preventDefault();
                 return;
             }
             e.preventDefault();
@@ -397,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Conditionally render Delete form 
         const deleteForm = data.can_delete
-            ? `<form action="${data.delete_url}" method="POST" class="inline-block">
+            ? `<form action="${data.delete_url}" method="POST" class="inline-block" data-type="answer-delete">
                 <input type="hidden" name="_token" value="${csrfToken}">
                 <input type="hidden" name="_method" value="DELETE">
                 <button id="delete-answer-btn-${data.id}" class="text-red-600 hover:text-red-800 transition">Delete</button>

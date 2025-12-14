@@ -79,7 +79,8 @@
             @can('delete', $comment)
                 <form action="{{ route('comments.destroy', $comment->id) }}"
                       method="POST"
-                      class="inline-block">
+                      class="inline-block"
+                      data-type="comment-delete">
                     @csrf
                     @method('DELETE')
                     <button id="delete-comment-btn-{{ $comment->id }}" class="text-red-600 hover:text-red-800 transition">
