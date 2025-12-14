@@ -23,8 +23,27 @@ class GoogleController extends Controller
 
     public function callbackGoogle()
     {
+        try {
+            $google_user = Socialite::driver('google')->stateless()->user();
+        } catch (\Exception $e) {
+            return redirect('/login')->with('error', 'Google authentication failed.');
+        }
 
-        $google_user = Socialite::driver('google')->stateless()->user();
+        if (Auth::check()) {
+            $user = Auth::user();
+
+            $existingUser = User::where('id_oauth', $google_user->getId())->first();
+
+            if ($existingUser && $existingUser->id !== $user->id) {
+                return redirect()->route('profile.edit')->with('error', 'This Google account is already connected to another user.');
+            }
+
+            $user->id_oauth = $google_user->getId();
+            $user->save();
+
+            return redirect()->route('profile.edit')->with('success', 'Google account connected successfully.');
+        }
+
         $user = User::where('id_oauth', $google_user->getId())->first();
 
         if (! $user) {
@@ -55,5 +74,14 @@ class GoogleController extends Controller
         }
 
         return redirect()->intended('/');
+    }
+
+    public function disconnectGoogle()
+    {
+        $user = Auth::user();
+        $user->id_oauth = null;
+        $user->save();
+
+        return redirect()->back()->with('success', 'Google account disconnected successfully.');
     }
 }

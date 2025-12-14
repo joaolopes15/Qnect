@@ -138,10 +138,11 @@
                 @if ($user->id_oauth)
                     <div class="flex items-center justify-between p-4 border border-gray-300 rounded-md">
                         <div class="flex items-center gap-4">
-                            <img src="{{ asset('images/google-logo.png') }}" alt="Google Logo" class="h-8 w-8 drop-shadow-md">
+                            <img src="{{ asset('images/google-logo.png') }}" alt="Google Logo"
+                                class="h-8 w-8 drop-shadow-md">
                             <span class="font-medium text-gray-900">Signed in with Google</span>
                         </div>
-                        <form method="POST">
+                        <form method="POST" action="{{ route('google.disconnect') }}">
                             @csrf
                             @method('DELETE')
                             <button type="submit"
@@ -153,10 +154,11 @@
                 @else
                     <div class="flex items-center justify-between p-4 border border-gray-300 rounded-md">
                         <div class="flex items-center gap-4">
-                            <img src="{{ asset('images/google-logo.png') }}" alt="Google Logo" class="h-8 w-8 drop-shadow-md">
+                            <img src="{{ asset('images/google-logo.png') }}" alt="Google Logo"
+                                class="h-8 w-8 drop-shadow-md">
                             <span class="font-medium text-gray-900">Sign in with Google</span>
                         </div>
-                        <a
+                        <a href="{{ route('google-auth') }}"
                             class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition">
                             Connect
                         </a>
