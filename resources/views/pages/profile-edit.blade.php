@@ -91,20 +91,24 @@
         </div>
 
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-600 p-6">
-            <h2 class="text-2xl font-bold text-gray-900 mb-6">Change password</h2>
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">{{ $user->password ? 'Change password' : 'Set password' }}
+            </h2>
 
             <form id="password-form" method="POST" action="{{ route('profile.update.password') }}">
                 @csrf
                 @method('PUT')
 
-                <div class="mb-4">
-                    <label for="current_password" class="block text-sm font-medium text-gray-700">Current Password</label>
-                    <input type="password" name="current_password" id="current_password" required
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
-                    @error('current_password')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                @if ($user->password)
+                    <div class="mb-4">
+                        <label for="current_password" class="block text-sm font-medium text-gray-700">Current
+                            Password</label>
+                        <input type="password" name="current_password" id="current_password" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+                        @error('current_password')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
 
                 <div class="mb-4">
                     <label for="new_password" class="block text-sm font-medium text-gray-700">New Password</label>
@@ -126,7 +130,7 @@
                     <a href="{{ route('profile.show') }}" class="text-gray-600 hover:text-gray-900 font-medium">Cancel</a>
                     <button type="submit"
                         class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition">
-                        Change Password
+                        {{ $user->password ? 'Change Password' : 'Set Password' }}
                     </button>
                 </div>
             </form>
@@ -135,6 +139,31 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-600 p-6">
             <h2 class="text-2xl font-bold text-gray-900 mb-6">Sign in methods</h2>
             <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 border border-gray-300 rounded-md">
+                    <div class="flex items-center gap-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-key-round-icon lucide-key-round h-8 w-8">
+                            <path
+                                d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+                            <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+                        </svg>
+                        <span class="font-medium text-gray-900">Password</span>
+                    </div>
+                    @if ($user->password)
+                        <a href="#password-form"
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition">
+                            Change Password
+                        </a>
+                    @else
+                        <a href="#password-form"
+                            class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition">
+                            Set Password
+                        </a>
+                    @endif
+                </div>
+            </div>
+            <div class="space-y-4 mt-2">
                 @if ($user->id_oauth)
                     <div class="flex items-center justify-between p-4 border border-gray-300 rounded-md">
                         <div class="flex items-center gap-4">
