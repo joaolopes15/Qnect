@@ -65,14 +65,19 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        $validated = $request->validate([
-            'current_password' => ['required', 'string', function ($attribute, $value, $fail) use ($user) {
+        $rules = [
+            'new_password' => 'required|string|min:8|confirmed',
+        ];
+
+        if ($user->password) {
+            $rules['current_password'] = ['required', 'string', function ($attribute, $value, $fail) use ($user) {
                 if (! Hash::check($value, $user->password)) {
                     $fail('The current password is incorrect.');
                 }
-            }],
-            'new_password' => 'required|string|min:8|confirmed',
-        ]);
+            }];
+        }
+
+        $validated = $request->validate($rules);
 
         try {
             $this->userRepository->update($user, ['password' => $validated['new_password']]);

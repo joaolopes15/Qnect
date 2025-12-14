@@ -23,13 +23,18 @@ class UserRepository extends BaseRepository
         $data['registration_date'] = $data['registration_date'] ?? now();
         $data['is_banned'] = $data['is_banned'] ?? false;
 
+        $isOauth = ! empty($data['id_oauth']);
+        if (! $isOauth && (empty($data['password']) || is_null($data['password']))) {
+            throw new \InvalidArgumentException('Password is required for non-OAuth users.');
+        }
+
         return parent::create($data);
     }
 
     public function update(Model $user, array $data): bool
     {
         if (empty($data['password'])) {
-             unset($data['password']);
+            unset($data['password']);
         }
 
         return parent::update($user, $data);
@@ -40,7 +45,7 @@ class UserRepository extends BaseRepository
         return $user->questions()
             ->with('content')
             ->withCount('answers')
-            ->with(['content' => fn($q) => $q->withCount('votes')])
+            ->with(['content' => fn ($q) => $q->withCount('votes')])
             ->paginate($perPage);
     }
 
@@ -50,7 +55,7 @@ class UserRepository extends BaseRepository
             ->with('content')
             ->with('question.content')
             ->withCount('comments')
-            ->with(['content' => fn($q) => $q->withCount('votes')])
+            ->with(['content' => fn ($q) => $q->withCount('votes')])
             ->paginate($perPage);
     }
 }

@@ -37,6 +37,7 @@ class User extends Authenticatable
         'profile_picture',
         'registration_date',
         'is_banned',
+        'id_oauth'
     ];
 
     /**

@@ -83,11 +83,11 @@ CREATE TABLE reader (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     username TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
-    password TEXT NOT NULL,
+    password TEXT,
     profile_picture TEXT,
     registration_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (registration_date <= NOW()),
     is_banned BOOLEAN NOT NULL DEFAULT FALSE,
-    id_oauth BIGINT REFERENCES oauthapi(id),
+    id_oauth TEXT,
     remember_token TEXT
 );
 
