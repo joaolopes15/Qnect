@@ -44,4 +44,9 @@ class Question extends Model
     {
         return $this->hasMany(Vote::class, 'id_content', 'id');
     }
+
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'reader_question_follow', 'id_question', 'id_reader');
+    }
 }

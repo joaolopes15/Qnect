@@ -49,6 +49,7 @@ Route::controller(QuestionController::class)->group(function () {
     Route::post('/questions', 'store')->name('questions.store');
     Route::patch('questions/{question}', 'update')->name('questions.update');
     Route::delete('/questions/{question}', 'destroy')->name('questions.destroy');
+    Route::post('/questions/{question}/follow', 'toggleFollow')->name('questions.follow'); 
 })->middleware('auth');
 
 // Answer related endpoints

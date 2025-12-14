@@ -197,4 +197,44 @@ class QuestionController extends Controller
             return back()->withErrors('Unable to delete question.');
         }
     }
+
+    public function toggleFollow(Request $request, Question $question)
+    {
+        $user = auth()->user();
+        
+        try {
+            $isFollowing = $user->isFollowingQuestion($question->id);
+            
+            if ($isFollowing) {
+                $user->followedQuestions()->detach($question->id);
+                $message = 'You have unfollowed this question.';
+                $newFollowingState = false;
+            } else {
+                $user->followedQuestions()->attach($question->id);
+                $message = 'You are now following this question. You will be notified when new answers are posted.';
+                $newFollowingState = true;
+            }
+            
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $message,
+                    'isFollowing' => $newFollowingState
+                ]);
+            }
+            
+            return back()->with('success', $message);
+        } catch (Exception $e) {
+            Log::error("Error toggling follow for question {$question->id}: " . $e->getMessage());
+            
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to update follow status.'
+                ], 500);
+            }
+            
+            return back()->withErrors('Failed to update follow status.');
+        }
+    }
 }

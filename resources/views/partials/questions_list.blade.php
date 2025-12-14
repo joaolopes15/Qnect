@@ -3,6 +3,7 @@
         @php
             $voteCount = $question->vote_count ?? 0;
             $userVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
+            $isAuthor = auth()->check() && $question->content->id_author == auth()->id();
         @endphp
         <div class="question-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
             <div class="mb-3">
@@ -49,6 +50,27 @@
                 <a href="{{ route('questions.show', $question->id) }}#answers" class="hover:text-blue-600 transition">
                     Answers
                 </a>
+
+                @auth
+                    @if($isAuthor)
+                        <span class="text-blue-600 font-semibold">Following</span>
+                    @else
+                        @php
+                            $isFollowingQuestion = auth()->user()->isFollowingQuestion($question->id);
+                        @endphp
+                        <button 
+                            class="follow-btn-list hover:text-blue-600 transition {{ $isFollowingQuestion ? 'text-blue-600 font-semibold' : '' }}"
+                            data-question-id="{{ $question->id }}"
+                            data-is-following="{{ $isFollowingQuestion ? 'true' : 'false' }}"
+                        >
+                            <span class="follow-text">
+                                {{ $isFollowingQuestion ? 'Following' : 'Follow' }}
+                            </span>
+                        </button>
+                    @endif
+                @else
+                    <span class="text-gray-400">Follow</span>
+                @endauth
                 
                 <span class="ml-auto">
                     <span id="vote-count-question-{{ $question->id }}" class="font-semibold">{{ $voteCount }}</span> votes

@@ -42,7 +42,7 @@ class QuestionRepository extends BaseRepository
                 'content.creation_date',
                 'question.document_tsv'
             ])
-            ->with(['content.author', 'tags', 'votes']);
+            ->with(['content.author', 'tags', 'votes', 'followers']);
 
         // Apply Full Text Search
         if (!empty($searchData['term'])) {

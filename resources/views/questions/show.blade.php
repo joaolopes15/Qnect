@@ -103,6 +103,30 @@
                 <span class="text-gray-400">Downvote</span>
             @endauth
 
+            @auth
+                @php
+                    $isQuestionAuthor = $question->content->id_author == auth()->id();
+                    $isFollowingQuestion = auth()->user()->isFollowingQuestion($question->id);
+                @endphp
+                
+                @if($isQuestionAuthor)
+                    <span class="text-blue-600 font-semibold">Following</span>
+                @else
+                    <button 
+                        id="follow-btn-{{ $question->id }}"
+                        class="follow-btn hover:text-blue-600 transition {{ $isFollowingQuestion ? 'text-blue-600 font-semibold' : '' }}"
+                        data-question-id="{{ $question->id }}"
+                        data-is-following="{{ $isFollowingQuestion ? 'true' : 'false' }}"
+                    >
+                        <span class="follow-text">
+                            {{ $isFollowingQuestion ? 'Following' : 'Follow' }}
+                        </span>
+                    </button>
+                @endif
+            @else
+                <span class="text-gray-400">Follow</span>
+            @endauth
+            
             {{-- EDIT / SAVE / CANCEL --}}
             @auth
                 @can('update', $question)

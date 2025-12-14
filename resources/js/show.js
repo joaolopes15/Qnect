@@ -103,6 +103,53 @@ document.addEventListener('DOMContentLoaded', () => {
                 qForm.addEventListener('submit', performUpdate);
             }
         }
+
+        const followBtn = document.getElementById(`follow-btn-${questionId}`);
+        if (followBtn) {
+            followBtn.addEventListener('click', async () => {
+                try {
+                    const response = await fetch(`/questions/${questionId}/follow`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json'
+                        }
+                    });
+        
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        const followText = followBtn.querySelector('.follow-text');
+                        
+                        if (followText) {
+                            followText.textContent = data.isFollowing ? 'Following' : 'Follow';
+                        }
+                        
+                        if (data.isFollowing) {
+                            followBtn.classList.add('text-blue-600', 'font-semibold');
+                        } else {
+                            followBtn.classList.remove('text-blue-600', 'font-semibold');
+                        }
+                        
+                        followBtn.dataset.isFollowing = data.isFollowing;
+                        if (window.showToast) {
+                            window.showToast(data.message, 'success', 3000);
+                        }
+                    } else {
+                        if (window.showToast) {
+                            window.showToast(data.message || 'Failed to update follow status', 'error');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error toggling follow:', error);
+                    if (window.showToast) {
+                        window.showToast('Failed to update follow status', 'error');
+                    }
+                }
+            });
+        }
+
     }
 
     document.addEventListener('click', async function(e) {
@@ -236,22 +283,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 handleAjaxSubmit(form, editContainer, display, display, null, [editBtn, deleteBtn], [saveBtn, cancelBtn]);
             }
         });
-    }
 
-    // Delegated listener for DELETE forms
-    container.addEventListener('submit', (e) => {
-        const form = e.target;
-        const methodInput = form.querySelector('input[name="_method"]');
+        // Delegated listener for DELETE forms
+        container.addEventListener('submit', (e) => {
+            const form = e.target;
+            const methodInput = form.querySelector('input[name="_method"]');
         
-        if (methodInput && methodInput.value === 'DELETE') {
-            if (!confirm('Are you sure you want to delete this answer?')) {
-                e.preventDefault(); 
-                return;
+            if (methodInput && methodInput.value === 'DELETE') {
+                if (!confirm('Are you sure you want to delete this answer?')) {
+                    e.preventDefault(); 
+                    return;
+               }
+               e.preventDefault();
+               handleAjaxDelete(form);
             }
-            e.preventDefault();
-            handleAjaxDelete(form);
-        }
-    });
+        });
+    }
 
     const answerForm = document.getElementById('answer-form');
     if(answerForm) {

@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
@@ -101,5 +102,15 @@ class User extends Authenticatable
     public function getProfilePicture(): string
     {
         return FileController::get('profiles', $this->id);
+    }
+
+    public function followedQuestions(): BelongsToMany
+    {
+        return $this->belongsToMany(Question::class, 'reader_question_follow', 'id_reader', 'id_question');
+    }
+    
+    public function isFollowingQuestion($questionId): bool
+    {
+        return $this->followedQuestions()->where('question.id', $questionId)->exists();
     }
 }
