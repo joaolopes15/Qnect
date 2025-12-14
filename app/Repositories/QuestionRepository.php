@@ -175,11 +175,13 @@ class QuestionRepository extends BaseRepository
     public function create(array $data): Question
     {
         return DB::transaction(function () use ($data) {
+            $timestamp = now();
+
             $content = Content::create([
                 'content_body' => $data['content_body'],
                 'id_author' => Auth::id(),
-                'creation_date' => now()->toDateString(),
-                'last_edited_date' => now()->toDateString(),
+                'creation_date' => $timestamp,
+                'last_edited_date' => $timestamp,
                 'id_last_editor' => Auth::id(),
                 'is_deleted' => false,
             ]);
@@ -191,7 +193,7 @@ class QuestionRepository extends BaseRepository
 
             Vote::create([
                 'value'      => '+1',             
-                'date'       => now()->toDateString(),
+                'date'       => $timestamp,
                 'id_voter'   => Auth::id(),
                 'id_content' => $content->id,
             ]);
@@ -232,7 +234,7 @@ class QuestionRepository extends BaseRepository
             }
 
             $contentData = [
-                'last_edited_date' => now()->toDateString(),
+                'last_edited_date' => now(),
                 'id_last_editor' => Auth::id(),
             ];
 
@@ -283,7 +285,7 @@ class QuestionRepository extends BaseRepository
                 'is_deleted' => true,
                 'content_body' => '[deleted]',
                 'id_last_editor' => Auth::id(),
-                'last_edited_date' => now()->toDateString(),
+                'last_edited_date' => now(),
             ]);
 
             return $model->update([

@@ -5,8 +5,13 @@
             $userVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
         @endphp
         <div class="question-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
-            <div class="mb-3">
-                <span class="text-sm text-gray-600">{{ $question->content->author->username ?? 'Unknown' }}</span>
+            <div class="mb-3 flex items-center gap-2">
+                <img 
+                    src="{{ $question->content->author->getProfilePicture() }}" 
+                    alt="{{ $question->content->author->username ?? 'Unknown' }}" 
+                    class="w-6 h-6 rounded-full object-cover"
+                >
+                <a href="{{ url('/users/' . ($question->content->author->username ?? '')) }}" class="text-sm text-gray-600 hover:text-blue-600 transition">{{ $question->content->author->username ?? 'Unknown' }}</a>
                 <span class="text-sm text-gray-400"> on </span>
                 <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'General' }}</span>
             </div>

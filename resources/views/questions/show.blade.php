@@ -8,11 +8,25 @@
     @endphp
     <div id="question-card-{{ $question->id }}" class="bg-white border rounded shadow p-6 mb-6">
 
-        {{-- Author + Tag --}}
-        <div class="mb-3">
-            <span class="text-sm text-gray-600">{{ $question->content->author->username ?? 'Unknown' }}</span>
-            <span class="text-sm text-gray-400"> on </span>
-            <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'general' }}</span>
+        {{-- Author + Metadata Header --}}
+        <div class="mb-3 flex items-center justify-between">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+                <img 
+                    src="{{ $question->content->author->getProfilePicture() }}" 
+                    alt="{{ $question->content->author->username ?? 'Unknown' }}" 
+                    class="w-6 h-6 rounded-full object-cover"
+                >
+                <a href="{{ url('/users/' . ($question->content->author->username ?? '')) }}" class="text-sm text-gray-600 hover:text-blue-600 transition truncate">{{ $question->content->author->username ?? 'Unknown' }}</a>
+                <span class="text-sm text-gray-400"> on </span>
+                <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'general' }}</span>
+            </div>
+            {{-- Metadata Right --}}
+            <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
+                <span>Asked {{ \Carbon\Carbon::parse($question->content->creation_date)->diffForHumans() }}</span>
+                @if($question->content->last_edited_date && (string)$question->content->last_edited_date !== (string)$question->content->creation_date)
+                    <span class="ml-2">/&nbsp;&nbsp;Edited {{ \Carbon\Carbon::parse($question->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($question->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $question->content->lastEditor->username ?? 'Unknown' }}</a></span>
+                @endif
+            </div>
         </div>
         {{-- DISPLAY CONTAINER --}}
         <div id="display-container-{{ $question->id }}">
@@ -186,8 +200,22 @@
             @endphp
             <div id="answer-{{ $answer->id }}">
                 <div class="answer-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
-                    <div class="mb-3">
-                        <span class="text-sm text-gray-600">{{ $answer->content->author->username ?? 'Unknown' }}</span>
+                    <div class="mb-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <img 
+                                src="{{ $answer->content->author->getProfilePicture() }}" 
+                                alt="{{ $answer->content->author->username ?? 'Unknown' }}" 
+                                class="w-6 h-6 rounded-full object-cover"
+                            >
+                            <a href="{{ url('/users/' . ($answer->content->author->username ?? '')) }}" class="text-sm text-gray-600 hover:text-blue-600 transition truncate">{{ $answer->content->author->username ?? 'Unknown' }}</a>
+                        </div>
+                        {{-- Metadata Right --}}
+                        <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
+                            <span>Answered {{ \Carbon\Carbon::parse($answer->content->creation_date)->diffForHumans() }}</span>
+                            @if($answer->content->last_edited_date && (string)$answer->content->last_edited_date !== (string)$answer->content->creation_date)
+                                <span class="ml-2">/&nbsp;&nbsp;Edited {{ \Carbon\Carbon::parse($answer->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($answer->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $answer->content->lastEditor->username ?? 'Unknown' }}</a></span>
+                            @endif
+                        </div>
                     </div>
                     {{-- Display --}}
                     <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-4 leading-relaxed">
