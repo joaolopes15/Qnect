@@ -29,11 +29,14 @@ class GoogleController extends Controller
 
         if (! $user) {
             try {
-                $username = $google_user->getNickname() ?? $google_user->getName() ?? explode('@', $google_user->getEmail())[0];
+                if (User::where('email', $google_user->getEmail())->exists()) {
+                    return redirect('/login')->with('error', 'An account with this email already exists. Please login using your credentials and connect Google for an easier sign in.');
+                }
+                $username = explode('@', $google_user->getEmail())[0];
                 $originalUsername = $username;
                 $counter = 1;
                 while (User::where('username', $username)->exists()) {
-                    $username = $originalUsername.$counter;
+                    $username = $originalUsername.'-'.$counter;
                     $counter++;
                 }
 

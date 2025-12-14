@@ -87,7 +87,7 @@ CREATE TABLE reader (
     profile_picture TEXT,
     registration_date DATE NOT NULL CHECK (registration_date <= CURRENT_DATE),
     is_banned BOOLEAN NOT NULL DEFAULT FALSE,
-    id_oauth BIGINT REFERENCES oauthapi(id),
+    id_oauth TEXT,
     remember_token TEXT
 );
 
