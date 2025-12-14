@@ -1,3 +1,24 @@
+function formatRelativeTime(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffSec = Math.floor(diffMs / 1000);
+    const diffMin = Math.floor(diffSec / 60);
+    const diffHour = Math.floor(diffMin / 60);
+    const diffDay = Math.floor(diffHour / 24);
+    const diffWeek = Math.floor(diffDay / 7);
+    const diffMonth = Math.floor(diffDay / 30);
+    const diffYear = Math.floor(diffDay / 365);
+
+    if (diffSec < 60) return `${diffSec} second${diffSec !== 1 ? 's' : ''} ago`;
+    if (diffMin < 60) return `${diffMin} minute${diffMin !== 1 ? 's' : ''} ago`;
+    if (diffHour < 24) return `${diffHour} hour${diffHour !== 1 ? 's' : ''} ago`;
+    if (diffDay < 7) return `${diffDay} day${diffDay !== 1 ? 's' : ''} ago`;
+    if (diffWeek < 4) return `${diffWeek} week${diffWeek !== 1 ? 's' : ''} ago`;
+    if (diffMonth < 12) return `${diffMonth} month${diffMonth !== 1 ? 's' : ''} ago`;
+    return `${diffYear} year${diffYear !== 1 ? 's' : ''} ago`;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const qCard = document.querySelector('[id^="question-card-"]');
 
@@ -238,14 +259,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Delegated listener for DELETE forms
+    // Delegated listener for ANSWER DELETE forms
     container.addEventListener('submit', (e) => {
         const form = e.target;
         const methodInput = form.querySelector('input[name="_method"]');
-        
-        if (methodInput && methodInput.value === 'DELETE') {
+        const isAnswerDelete = form.dataset.type === 'answer-delete';
+
+        if (methodInput && methodInput.value === 'DELETE' && isAnswerDelete) {
             if (!confirm('Are you sure you want to delete this answer?')) {
-                e.preventDefault(); 
+                e.preventDefault();
                 return;
             }
             e.preventDefault();
@@ -376,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Conditionally render Delete form 
         const deleteForm = data.can_delete
-            ? `<form action="${data.delete_url}" method="POST" class="inline-block">
+            ? `<form action="${data.delete_url}" method="POST" class="inline-block" data-type="answer-delete">
                 <input type="hidden" name="_token" value="${csrfToken}">
                 <input type="hidden" name="_method" value="DELETE">
                 <button id="delete-answer-btn-${data.id}" class="text-red-600 hover:text-red-800 transition">Delete</button>
@@ -422,8 +444,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return `
             <div id="answer-${data.id}">
                 <div class="answer-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
-                    <div class="mb-3">
-                        <span class="text-sm text-gray-600">${data.author ?? 'Unknown'}</span>
+                    <div class="mb-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            ${data.author_picture ? `<img src="${data.author_picture}" alt="${data.author ?? 'Unknown'}" class="w-6 h-6 rounded-full object-cover">` : ''}
+                            ${data.author_profile_url ? `<a href="${data.author_profile_url}" class="text-sm text-gray-600 hover:text-blue-600 transition truncate">${data.author ?? 'Unknown'}</a>` : `<span class="text-sm text-gray-600 truncate">${data.author ?? 'Unknown'}</span>`}
+                        </div>
+                        <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
+                            <span>Answered ${formatRelativeTime(data.creation_date)}</span>
+                            ${data.last_edited_date && new Date(data.last_edited_date).getTime() !== new Date(data.creation_date).getTime() ? `<span class="ml-2">/&nbsp;&nbsp;Edited ${formatRelativeTime(data.last_edited_date)} by ${data.last_editor_url ? `<a href="${data.last_editor_url}" class="text-blue-500 hover:text-blue-700">${data.last_editor_username ?? 'Unknown'}</a>` : data.last_editor_username ?? 'Unknown'}</span>` : ''}
+                        </div>
                     </div>
                     <p id="display-answer-${data.id}" class="text-gray-700 mb-4 leading-relaxed">
                         ${safeContent}
@@ -666,6 +695,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     nestedList.insertAdjacentHTML('afterbegin', data.html);
+
+                    // Fallback: if for some reason container isn't in DOM, append directly after the form
+                    if (!nestedList.isConnected) {
+                        formContainer.insertAdjacentHTML('afterend', data.html);
+                    }
                 }
 
                 form.reset();

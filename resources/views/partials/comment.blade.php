@@ -1,11 +1,25 @@
 {{-- resources/views/partials/comment.blade.php --}}
 <div id="comment-{{ $comment->id }}" class="mt-4">
     <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
-        {{-- Author --}}
-        <div class="mb-2">
-            <span class="text-xs text-gray-600">
-                {{ $comment->content->author->username ?? 'Unknown' }}
-            </span>
+        {{-- Author + Metadata Header --}}
+        <div class="mb-2 flex items-center justify-between">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+                <img 
+                    src="{{ $comment->content->author->getProfilePicture() }}" 
+                    alt="{{ $comment->content->author->username ?? 'Unknown' }}" 
+                    class="w-5 h-5 rounded-full object-cover"
+                >
+                <a href="{{ url('/users/' . ($comment->content->author->username ?? '')) }}" class="text-xs text-gray-600 hover:text-blue-600 transition truncate">
+                    {{ $comment->content->author->username ?? 'Unknown' }}
+                </a>
+            </div>
+            {{-- Metadata Right --}}
+            <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
+                <span>Commented {{ \Carbon\Carbon::parse($comment->content->creation_date)->diffForHumans() }}</span>
+                @if($comment->content->last_edited_date && (string)$comment->content->last_edited_date !== (string)$comment->content->creation_date)
+                    <span class="ml-2">/&nbsp;&nbsp;Edited {{ \Carbon\Carbon::parse($comment->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($comment->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $comment->content->lastEditor->username ?? 'Unknown' }}</a></span>
+                @endif
+            </div>
         </div>
         {{-- Displayed comment text --}}
         <p id="display-comment-{{ $comment->id }}"
@@ -65,7 +79,8 @@
             @can('delete', $comment)
                 <form action="{{ route('comments.destroy', $comment->id) }}"
                       method="POST"
-                      class="inline-block">
+                      class="inline-block"
+                      data-type="comment-delete">
                     @csrf
                     @method('DELETE')
                     <button id="delete-comment-btn-{{ $comment->id }}" class="text-red-600 hover:text-red-800 transition">
