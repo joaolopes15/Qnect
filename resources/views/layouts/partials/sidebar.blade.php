@@ -42,7 +42,7 @@
 @endphp
 
 <aside id="sidebar"
-    class="fixed md:sticky inset-y-0 left-0 top-0 z-40 w-64 h-screen transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 shadow-sm md:shadow-none">
+    class="fixed inset-y-0 left-0 top-0 z-40 w-64 h-screen transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 shadow-sm md:shadow-none">
     <div class="h-full flex flex-col">
         <div class="px-4 py-4 border-b border-gray-100 flex items-center justify-between">
             <h1 class="text-xl font-bold text-gray-800">
@@ -50,10 +50,12 @@
                     {{ config('app.name', 'Qnect') }}
                 </a>
             </h1>
-            <button id="sidebarClose" class="p-2 rounded hover:bg-gray-100 md:hidden" aria-label="Close sidebar">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            <button id="sidebarClose" class="p-2 rounded-lg hover:bg-brand-50 text-brand-600 hover:text-brand-700 md:hidden transition-colors cursor-pointer" aria-label="Close sidebar">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-x-icon lucide-x w-4 h-4">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
                 </svg>
             </button>
         </div>
