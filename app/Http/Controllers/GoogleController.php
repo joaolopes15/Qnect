@@ -79,6 +79,11 @@ class GoogleController extends Controller
     public function disconnectGoogle()
     {
         $user = Auth::user();
+
+        if (! $user->password) {
+            return redirect()->back()->with('error', 'You cannot disconnect your Google account because you have no password set. Please set a password first.');
+        }
+
         $user->id_oauth = null;
         $user->save();
 
