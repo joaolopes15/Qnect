@@ -131,6 +131,39 @@
                 </div>
             </form>
         </div>
+
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-600 p-6">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Sign in methods</h2>
+            <div class="space-y-4">
+                @if ($user->id_oauth)
+                    <div class="flex items-center justify-between p-4 border border-gray-300 rounded-md">
+                        <div class="flex items-center gap-4">
+                            <img src="{{ asset('images/google-logo.png') }}" alt="Google Logo" class="h-8 w-8 drop-shadow-md">
+                            <span class="font-medium text-gray-900">Signed in with Google</span>
+                        </div>
+                        <form method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                                class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition">
+                                Disconnect
+                            </button>
+                        </form>
+                    </div>
+                @else
+                    <div class="flex items-center justify-between p-4 border border-gray-300 rounded-md">
+                        <div class="flex items-center gap-4">
+                            <img src="{{ asset('images/google-logo.png') }}" alt="Google Logo" class="h-8 w-8 drop-shadow-md">
+                            <span class="font-medium text-gray-900">Sign in with Google</span>
+                        </div>
+                        <a
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition">
+                            Connect
+                        </a>
+                    </div>
+                @endif
+            </div>
+        </div>
     </div>
 
     {{-- AJAX SCRIPT --}}
