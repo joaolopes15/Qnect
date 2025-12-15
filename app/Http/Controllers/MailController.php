@@ -8,16 +8,15 @@ use Mail;
 
 class MailController extends Controller
 {
-    public function send(Request $request)
+    public function sendPasswordRecovery(Request $request)
     {
-
         $mailData = [
-            'name' => $request->name,
+            'subject' => 'Qnect | Password Recovery',
             'email' => $request->email,
         ];
 
         Mail::to($request->email)->send(new MailModel($mailData));
 
-        return redirect()->route('/')->with('success', 'Email sent successfully!');
+        return redirect()->route('home')->with('success', 'Email sent successfully!');
     }
 }

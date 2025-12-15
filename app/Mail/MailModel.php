@@ -31,7 +31,7 @@ class MailModel extends Mailable
     {
         return new Envelope(
             from: new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME')),
-            subject: 'Mail Model',
+            subject: $this->mailData['subject'],
         );
     }
 
@@ -41,7 +41,7 @@ class MailModel extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.example',
+            view: 'emails.recover-password',
         );
     }
 

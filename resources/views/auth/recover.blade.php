@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="flex items-center justify-center min-h-screen">
-        <form method="POST" action="{{ route('send') }}"
+        <form method="POST" action="{{ route('sendPasswordRecoveryEmail') }}"
             class="p-8 mx-2 flex flex-col bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow max-w-md w-full space-y-6">
             @csrf
 
