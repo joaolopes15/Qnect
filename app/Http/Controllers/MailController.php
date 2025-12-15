@@ -3,19 +3,50 @@
 namespace App\Http\Controllers;
 
 use App\Mail\MailModel;
+use App\Repositories\PasswordResetRepository;
+use App\Repositories\UserRepository;
 use Illuminate\Http\Request;
-use Mail;
+use Illuminate\Support\Facades\Mail;
 
 class MailController extends Controller
 {
+    protected PasswordResetRepository $passwordResetRepository;
+
+    protected UserRepository $userRepository;
+
+    public function __construct(
+        PasswordResetRepository $passwordResetRepository,
+        UserRepository $userRepository
+    ) {
+        $this->passwordResetRepository = $passwordResetRepository;
+        $this->userRepository = $userRepository;
+    }
+
     public function sendPasswordRecovery(Request $request)
     {
-        $mailData = [
-            'subject' => 'Qnect | Password Recovery',
-            'email' => $request->email,
-        ];
+        $request->validate([
+            'email' => 'required|email',
+        ]);
 
-        Mail::to($request->email)->send(new MailModel($mailData));
+        $email = $request->email;
+
+        $user = $this->userRepository->findBy('email', $email);
+
+        if ($user) {
+            $resetData = $this->passwordResetRepository->createToken($email);
+            $token = $resetData['token'];
+
+            $resetUrl = route('password.reset.form', ['token' => $token]);
+
+            $mailData = [
+                'subject' => 'Qnect | Password Recovery',
+                'email' => $email,
+                'resetUrl' => $resetUrl,
+                'userName' => $user->username,
+            ];
+
+            Mail::to($email)->send(new MailModel($mailData));
+        }
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
@@ -24,6 +55,6 @@ class MailController extends Controller
             ]);
         }
 
-        return redirect()->route('home')->withSuccess('Email sent successfully!');
+        return redirect()->route('recover')->with('success', 'If an account with that email exists, a password reset link has been sent.');
     }
 }
