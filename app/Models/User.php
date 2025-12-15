@@ -103,4 +103,20 @@ class User extends Authenticatable
     {
         return FileController::get('profiles', $this->id);
     }
+
+    /**
+     * Get all notifications for this user.
+     */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'id_reader');
+    }
+
+    /**
+     * Get unread notifications count for this user.
+     */
+    public function unreadNotificationsCount(): int
+    {
+        return $this->notifications()->where('is_read', false)->count();
+    }
 }

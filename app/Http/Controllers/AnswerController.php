@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Answer;
 use App\Models\Question;
+use App\Models\Notification;
+use App\Models\NewAnswerNotification;
 use App\Repositories\AnswerRepository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Exception;
 
 class AnswerController extends Controller
@@ -28,6 +31,22 @@ class AnswerController extends Controller
                 $request->only('content_body'),
                 $question->id
             );
+
+            // Create notification for question author (if not self-answer)
+            if ($answer->content->id_author !== $question->content->id_author) {
+                DB::transaction(function () use ($answer, $question) {
+                    $notification = Notification::create([
+                        'date' => now(),
+                        'is_read' => false,
+                        'id_reader' => $question->content->id_author
+                    ]);
+
+                    NewAnswerNotification::create([
+                        'id' => $notification->id,
+                        'id_answer' => $answer->id
+                    ]);
+                });
+            }
 
             if ($request->wantsJson()) {
                  $answer->load('content');
