@@ -24,19 +24,23 @@ class NotificationController extends Controller
             ->orderBy('date', 'desc')
             ->paginate(20);
 
-        $notifications->getCollection()->transform(function ($notification) {
-            $notification->type = $notification->getType();
-            $notification->data = $this->getNotificationDisplayData($notification);
-            return $notification;
-        });
+        $filtered = $notifications->getCollection()
+            ->map(function ($notification) {
+                $notification->type = $notification->getType();
+                $notification->data = $this->getNotificationDisplayData($notification);
+                return $notification->data ? $notification : null;
+            })
+            ->filter()
+            ->values();
         
-         $filteredNotifications = $notifications->getCollection()->filter(function ($notification) {
-            return !empty($notification->data) 
-            && isset($notification->data['message']) 
-            && $notification->data['message'] !== 'New notification';
-        })->values(); 
-        
-        $notifications->setCollection($filteredNotifications);
+        $notifications->setCollection($filtered);
+
+        $unreadCount = Notification::where('id_reader', $user->id)
+            ->where('is_read', false)
+            ->with(['answerNotification.answer', 'voteNotification.vote'])
+            ->get()
+            ->filter(fn($n) => $this->getNotificationDisplayData($n) !== null)
+            ->count();
 
         if ($request->wantsJson()) {
             return $this->sendResponse($notifications, 'Notifications retrieved successfully.');
@@ -44,7 +48,7 @@ class NotificationController extends Controller
 
         return view('pages.notifications', [
             'notifications' => $notifications,
-            'unreadCount' => $user->unreadNotificationsCount()
+            'unreadCount' => $unreadCount
         ]);
     }
 
