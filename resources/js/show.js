@@ -141,6 +141,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const answerId = button.dataset.answerId;
         if (!answerId) return;
 
+        if (!button.classList.contains('upvote-btn') && 
+            !button.classList.contains('downvote-btn')) {
+            return;
+        }
+
         const voteValue = button.dataset.voteValue;
         const voteCountElement = document.getElementById(`vote-count-${answerId}`);
         
