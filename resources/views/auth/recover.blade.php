@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="flex items-center justify-center min-h-screen">
-        <form method="POST" action="{{ route('sendPasswordRecoveryEmail') }}"
+        <form method="POST" action="{{ route('sendPasswordRecoveryEmail') }}" id="resetForm"
             class="p-8 mx-2 flex flex-col bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow max-w-md w-full space-y-6">
             @csrf
 
@@ -23,7 +23,7 @@
             </div>
 
             <div class="space-y-2 pt-2">
-                <button type="submit"
+                <button type="submit" id="submitBtn"
                     class="bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 px-4 rounded-lg w-full transition-all cursor-pointer">
                     Send Reset Link
                 </button>
@@ -48,5 +48,67 @@
                 </p>
             </div>
         </form>
+
+        <div id="successContainer"
+            class="hidden p-8 mx-2 flex-col bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow max-w-md w-full space-y-6">
+            <div class="space-y-2 text-gray-900">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-mail-check-icon lucide-mail-check">
+                    <path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    <path d="m16 19 2 2 4-4" />
+                </svg>
+                <h1 class="text-3xl font-bold">Reset Link Sent</h1>
+                <p class="text-gray-600 text-sm">If an account with that email exists, a password reset link has been sent.
+                </p>
+            </div>
+            <div class="text-center">
+                <a href="{{ route('login') }}"
+                    class="inline-block bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 px-4 rounded-lg transition-all cursor-pointer w-full">
+                    Back to Login
+                </a>
+            </div>
+        </div>
     </div>
+
+    <script>
+        document.getElementById('resetForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const form = this;
+            const submitBtn = document.getElementById('submitBtn');
+            const formContainer = document.getElementById('resetForm');
+            const successContainer = document.getElementById('successContainer');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+
+            const formData = new FormData(form);
+
+            fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        formContainer.classList.add('hidden');
+                        successContainer.classList.remove('hidden');
+                    } else {
+                        window.showToast('Error when sending. Try again later.', 'error', 5000);
+                    }
+                })
+                .catch(error => {
+                    window.showToast('Error when sending. Try again later.', 'error', 5000);
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Send Reset Link';
+                });
+        });
+    </script>
 @endsection

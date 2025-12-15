@@ -17,6 +17,13 @@ class MailController extends Controller
 
         Mail::to($request->email)->send(new MailModel($mailData));
 
-        return redirect()->route('home')->with('success', 'Email sent successfully!');
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'If an account with that email exists, a password reset link has been sent.',
+            ]);
+        }
+
+        return redirect()->route('home')->withSuccess('Email sent successfully!');
     }
 }
