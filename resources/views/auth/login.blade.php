@@ -70,7 +70,15 @@
                     <span>Continue with Google</span>
                 </a>
             </div>
-
+            <div class="text-center mb-2">
+                <p class="text-sm text-gray-600">
+                    Forgot password?
+                    <a href="{{ route('register') }}"
+                        class="font-semibold text-brand-600 hover:text-brand-700 hover:underline transition-colors">
+                        Reset here
+                    </a>
+                </p>
+            </div>
             <div class="text-center">
                 <p class="text-sm text-gray-600">
                     Don't have an account yet?
