@@ -1,96 +1,121 @@
+@php
+    $navLinks = [
+        [
+            'name' => 'Home',
+            'route' => route('questions.list'),
+            'active' => request()->routeIs('questions.*'),
+            'icon' =>
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house-icon lucide-house w-5 h-5"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+        ],
+        [
+            'name' => 'Popular',
+            'route' => null,
+            'active' => null,
+            'icon' =>
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-star-icon lucide-star w-5 h-5"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>',
+        ],
+        [
+            'name' => 'Search',
+            'route' => null,
+            'active' => null,
+            'icon' =>
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-icon lucide-search w-5 h-5"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>',
+        ],
+        [
+            'name' => 'Notifications',
+            'route' => null,
+            'active' => null,
+            'icon' =>
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell-ring-icon lucide-bell-ring w-5 h-5"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/></svg>',
+        ],
+    ];
+
+    if (auth()->check() && auth()->user()->isAdmin()) {
+        $navLinks[] = [
+            'name' => 'Admin Panel',
+            'route' => route('admin.index'),
+            'active' => request()->routeIs('admin.*'),
+            'icon' =>
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-icon lucide-shield w-5 h-5"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+        ];
+    }
+@endphp
+
 <aside id="sidebar"
-    class="fixed md:sticky inset-y-0 left-0 top-0 z-40 w-64 h-screen transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 shadow-sm md:shadow-none">
+    class="fixed inset-y-0 left-0 top-0 z-40 w-64 h-screen transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 shadow-sm md:shadow-none">
     <div class="h-full flex flex-col">
-        <!-- App Name Header -->
         <div class="px-4 py-4 border-b border-gray-100 flex items-center justify-between">
             <h1 class="text-xl font-bold text-gray-800">
-                <a href="{{ route('questions.list') }}" class="hover:text-blue-600 transition">
+                <a href="{{ route('questions.list') }}" class="hover:text-brand-600 transition">
                     {{ config('app.name', 'Qnect') }}
                 </a>
             </h1>
-            <button id="sidebarClose" class="p-2 rounded hover:bg-gray-100 md:hidden" aria-label="Close sidebar">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            <button id="sidebarClose" class="p-2 rounded-lg hover:bg-brand-50 text-brand-600 hover:text-brand-700 md:hidden transition-colors cursor-pointer" aria-label="Close sidebar">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-x-icon lucide-x w-4 h-4">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
                 </svg>
             </button>
         </div>
 
-        <!-- Navigation Links (Center) -->
         <nav class="flex-1 overflow-y-auto px-3 py-4">
             <ul class="space-y-1">
-                <li>
-                    <a href="{{ route('questions.list') }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 {{ request()->routeIs('questions.*') ? 'bg-gray-100 font-medium' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="w-5 h-5 text-gray-600">
-                            <path
-                                d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 0 1-1.06 1.06L12 5.56 3.84 13.6a.75.75 0 1 1-1.06-1.06l8.69-8.69Z" />
-                            <path
-                                d="M12 6.56 4.5 14.06V21a.75.75 0 0 0 .75.75H9a.75.75 0 0 0 .75-.75v-3.75h4.5V21a.75.75 0 0 0 .75.75h3.75A.75.75 0 0 0 19.5 21v-6.94L12 6.56Z" />
-                        </svg>
-                        <span>Home</span>
-                    </a>
-                </li>
-
-                @auth
-                    @if (Auth::user()->isAdmin())
-                        <li>
-                            <a href="{{ route('admin.index') }}"
-                                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 {{ request()->routeIs('admin.*') ? 'bg-gray-100 font-medium' : '' }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                                    class="w-5 h-5 text-gray-600">
-                                    <path
-                                        d="M12 2a1 1 0 0 1 1 1v1.055a7.002 7.002 0 0 1 5.945 5.945H20a1 1 0 1 1 0 2h-1.055A7.002 7.002 0 0 1 13 17.945V19a1 1 0 1 1-2 0v-1.055A7.002 7.002 0 0 1 5.055 12H4a1 1 0 1 1 0-2h1.055A7.002 7.002 0 0 1 11 4.055V3a1 1 0 0 1 1-1Z" />
-                                </svg>
-                                <span>Admin Panel</span>
-                            </a>
-                        </li>
-                    @endif
-                @endauth
+                @foreach ($navLinks as $link)
+                    <li>
+                        <a href="{{ $link['route'] }}"
+                            class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 {{ $link['active'] ? 'bg-brand-50 font-medium' : '' }}">
+                            {!! $link['icon'] !!}
+                            <span>{{ $link['name'] }}</span>
+                        </a>
+                    </li>
+                @endforeach
             </ul>
         </nav>
 
-        <!-- Footer -->
-        <div class="px-3 py-3 border-t border-gray-100 text-xs text-gray-500 text-center">
-            <a href="{{ route('about') }}" class="text-gray-600 hover:text-blue-600 transition">About Us</a>
-            <p class="mt-1">&copy; {{ date('Y') }} {{ config('app.name', 'Qnect') }}</p>
+        <div class="px-3 py-3 text-xs text-gray-500 text-center">
+            <span class="mt-1">{{ config('app.name', 'Qnect') }} &copy; {{ date('Y') }} • <a
+                    href="{{ route('about') }}" class="hover:text-brand-600 transition-colors">About Us</a></span>
         </div>
 
-        <!-- Profile & Logout (Bottom) -->
-        <div class="px-3 py-4 border-t border-gray-100 space-y-2">
-            @auth
-                <a href="{{ route('profile.show') }}"
-                    class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 {{ request()->routeIs('profile.*') ? 'bg-gray-100 font-medium' : '' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                        class="w-5 h-5 text-gray-600">
-                        <path
-                            d="M12 12c2.761 0 5-2.686 5-6s-2.239-6-5-6-5 2.686-5 6 2.239 6 5 6Zm0 2c-4.418 0-8 3.134-8 7 0 .552.448 1 1 1h14c.552 0 1-.448 1-1 0-3.866-3.582-7-8-7Z" />
-                    </svg>
-                    <span>{{ Auth::user()->username }}</span>
-                </a>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-red-50 text-red-600 hover:text-red-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                            stroke="currentColor" class="w-5 h-5">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+        <div class="px-3 py-4 border-t border-gray-100">
+            <div class="flex items-center justify-between gap-2">
+                @auth
+                    <a href="{{ route('profile.show') }}"
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 {{ request()->routeIs('profile.*') ? 'bg-brand-50 font-medium' : '' }}">
+                        <img src="{{ Auth::user()->getProfilePicture() ?? asset('images/default-profile.png') }}"
+                            alt="Profile Picture" class="w-8 h-8 rounded-full object-cover">
+                        <span>{{ Auth::user()->username }}</span>
+                    </a>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                            class="p-2 rounded-lg cursor-pointer hover:bg-brand-50 text-brand-600 hover:text-brand-700 transition-colors "
+                            title="Logout" aria-label="Logout">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="lucide lucide-log-out-icon lucide-log-out w-4 h-4">
+                                <path d="m16 17 5-5-5-5" />
+                                <path d="M21 12H9" />
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            </svg>
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}"
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg w-full hover:bg-brand-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-log-in-icon lucide-log-in w-4 h-4">
+                            <path d="m10 17 5-5-5-5" />
+                            <path d="M15 12H3" />
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
                         </svg>
-                        <span>Logout</span>
-                    </button>
-                </form>
-            @else
-                <a href="{{ route('login') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                        stroke="currentColor" class="w-5 h-5 text-gray-600">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-                    </svg>
-                    <span>Login</span>
-                </a>
-            @endauth
+                        <span>Login</span>
+                    </a>
+                @endauth
+            </div>
         </div>
     </div>
 </aside>
