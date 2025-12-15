@@ -40,7 +40,7 @@ class AuthController extends Controller
         }
 
         return back()->with(
-            'loginError', 'The provided credentials do not match our records.'
+            'error', 'The provided credentials do not match our records.'
         )->onlyInput('email');
     }
 
