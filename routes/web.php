@@ -23,8 +23,11 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('/register', 'register');
     Route::post('/logout', 'logout')->name('logout');
     Route::get('/recover-password', 'showRecoverPasswordForm')->name('recover');
+    Route::get('/reset-password/{token}', 'showResetForm')->name('password.reset.form');
+    Route::post('/reset-password', 'resetPassword')->name('password.reset');
 });
 
+// Password recovery email
 Route::post('/recover-password', [MailController::class, 'sendPasswordRecovery'])->name('sendPasswordRecoveryEmail');
 
 Route::controller(GoogleController::class)->group(function () {

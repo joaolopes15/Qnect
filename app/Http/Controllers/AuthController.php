@@ -2,21 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Repositories\PasswordResetRepository;
 use App\Repositories\UserRepository;
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use Exception;
 
 class AuthController extends Controller
 {
     protected UserRepository $userRepository;
 
-    public function __construct(UserRepository $userRepository)
-    {
+    protected PasswordResetRepository $passwordResetRepository;
+
+    public function __construct(
+        UserRepository $userRepository,
+        PasswordResetRepository $passwordResetRepository
+    ) {
         $this->userRepository = $userRepository;
+        $this->passwordResetRepository = $passwordResetRepository;
     }
 
     public function loginForm(): RedirectResponse|View
@@ -24,6 +29,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect()->route('home');
         }
+
         return view('auth.login');
     }
 
@@ -36,6 +42,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
+
             return redirect()->intended(route('home'));
         }
 
@@ -49,6 +56,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect()->route('home');
         }
+
         return view('auth.register');
     }
 
@@ -88,5 +96,61 @@ class AuthController extends Controller
     public function showRecoverPasswordForm(): View
     {
         return view('auth.recover');
+    }
+
+    public function showResetForm(Request $request, string $token)
+    {
+        $passwordReset = $this->passwordResetRepository->findByToken($token);
+
+        if (! $passwordReset) {
+            return redirect()->route('recover')
+                ->with('error', 'Invalid or expired password reset token.');
+        }
+
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $passwordReset->email,
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $passwordReset = $this->passwordResetRepository->findByToken($request->token);
+
+        if (! $passwordReset) {
+            return back()->withErrors(['token' => 'Invalid or expired password reset token.']);
+        }
+
+        if ($passwordReset->email !== $request->email) {
+            return back()->withErrors(['email' => 'Email does not match the reset request.']);
+        }
+
+        $user = $this->userRepository->findBy('email', $request->email);
+
+        if (! $user) {
+            return back()->withErrors(['email' => 'User not found.']);
+        }
+
+        $this->userRepository->update($user, [
+            'password' => $request->password,
+        ]);
+
+        $this->passwordResetRepository->deleteToken($passwordReset);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Password has been reset successfully.',
+            ]);
+        }
+
+        return redirect()->route('login')
+            ->with('success', 'Your password has been reset successfully. You can now log in with your new password.');
     }
 }
