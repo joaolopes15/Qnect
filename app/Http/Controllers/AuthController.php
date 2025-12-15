@@ -84,4 +84,9 @@ class AuthController extends Controller
         return redirect()->route('login')
             ->withSuccess('You have logged out successfully!');
     }
+
+    public function showRecoverPasswordForm(): View
+    {
+        return view('auth.recover');
+    }
 }

@@ -6,7 +6,7 @@
             class="p-8 mx-2 flex flex-col bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow max-w-md w-full space-y-6">
             @csrf
 
-            <div class="text-center space-y-2">
+            <div class="space-y-2">
                 <h1 class="text-3xl font-bold text-gray-900">Welcome!</h1>
                 <p class="text-gray-600 text-sm">Create your account to get started</p>
             </div>

@@ -22,6 +22,7 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/register', 'registerForm')->name('register');
     Route::post('/register', 'register');
     Route::post('/logout', 'logout')->name('logout');
+    Route::get('/recover-password', 'showRecoverPasswordForm')->name('recover');
 });
 
 Route::controller(GoogleController::class)->group(function () {
@@ -30,7 +31,7 @@ Route::controller(GoogleController::class)->group(function () {
     Route::delete('auth/google/disconnect', 'disconnectGoogle')->name('google.disconnect')->middleware('auth');
 });
 
-Route::post('/send', [MailController::class, 'send']);
+Route::post('/send', [MailController::class, 'send'])->name('send');
 
 // User related endpoints
 Route::controller(UserController::class)->group(function () {

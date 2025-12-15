@@ -6,7 +6,7 @@
             class="p-8 mx-2 flex flex-col bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow max-w-md w-full space-y-6">
             @csrf
 
-            <div class="text-center space-y-2">
+            <div class="space-y-2">
                 <h1 class="text-3xl font-bold text-gray-900">Welcome back!</h1>
                 <p class="text-gray-600 text-sm">Sign in to continue to your account</p>
             </div>
@@ -73,7 +73,7 @@
             <div class="text-center mb-2">
                 <p class="text-sm text-gray-600">
                     Forgot password?
-                    <a href="{{ route('register') }}"
+                    <a href="{{ route('recover') }}"
                         class="font-semibold text-brand-600 hover:text-brand-700 hover:underline transition-colors">
                         Reset here
                     </a>
