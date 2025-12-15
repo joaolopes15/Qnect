@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
             button = button.closest('.vote-btn');
         }
         
-        if (!button || button.disabled) return;
+        if (!button) return;
         
         if (!button.classList.contains('question-upvote-btn') && 
             !button.classList.contains('question-downvote-btn')) {
@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         e.preventDefault();
         e.stopPropagation();
+        
+        if (button.disabled || button.dataset.processing === 'true') return;
         
         const questionId = button.dataset.questionId;
         if (!questionId) return;
@@ -28,10 +30,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const voteValue = button.dataset.voteValue;
         const voteCountElement = document.getElementById(`vote-count-question-${questionId}`);
         
+        if (!voteCountElement) {
+            console.error('Vote count element not found');
+            return;
+        }
+        
         const upvoteBtn = document.querySelector(`.question-upvote-btn[data-question-id="${questionId}"]`);
         const downvoteBtn = document.querySelector(`.question-downvote-btn[data-question-id="${questionId}"]`);
         
+        if (!upvoteBtn || !downvoteBtn) {
+            console.error('Vote buttons not found');
+            return;
+        }
+        
         button.disabled = true;
+        button.dataset.processing = 'true';
+        upvoteBtn.disabled = true;
+        downvoteBtn.disabled = true;
         
         try {
             const response = await fetch(`/questions/${questionId}/vote`, {
@@ -82,7 +97,9 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Vote error:', error);
             alert(error.message || 'Failed to register vote. Please try again.');
         } finally {
-            button.disabled = false;
+            button.dataset.processing = 'false';
+            upvoteBtn.disabled = false;
+            downvoteBtn.disabled = false;
         }
     });
 });
