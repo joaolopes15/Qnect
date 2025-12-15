@@ -37,26 +37,22 @@ class VoteController extends Controller
 
             if ($existingVote) {
                 if ($existingVote->value === $voteValue) {
-                    // Remove vote - delete notification completely
+                    
                     $voteNotification = DB::table('new_vote_notification')
                                            ->where('id_vote', $existingVote->id)
                                            ->first();
                     
                     if ($voteNotification) {
-                        // Delete the new_vote_notification record first
                         DB::table('new_vote_notification')
                           ->where('id_vote', $existingVote->id)
                           ->delete();
                         
-                        // Delete the parent notification completely
                         Notification::where('id', $voteNotification->id)->delete();
                     }
                     
-                    // Now safe to delete the vote
                     $existingVote->delete();
                     $action = 'removed';
                 } else {
-                    // Update vote - notification already exists, just update timestamp
                     $existingVote->update([
                         'value' => $voteValue,
                         'date' => now()->toDateString()
@@ -65,7 +61,6 @@ class VoteController extends Controller
                     $action = 'updated';
                 }
             } else {
-                // Create new vote - database trigger will automatically create notification
                 Vote::create([
                     'value' => $voteValue,
                     'date' => now()->toDateString(),
@@ -97,10 +92,7 @@ class VoteController extends Controller
             return $this->sendError('Error processing vote: ' . $e->getMessage(), [], 500);
         }
     }
-
-    /**
-     * Update notification timestamp when vote changes (upvote ↔ downvote)
-     */
+    
     private function updateVoteNotificationTimestamp(int $voteId): void
     {
         $voteNotification = DB::table('new_vote_notification')

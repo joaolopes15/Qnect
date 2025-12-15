@@ -18,18 +18,11 @@ class Question extends Model
         'title',
     ];
 
-
-    /**
-     * Link to content table for body, last editor, creation date, etc.
-     */
     public function content(): BelongsTo
     {
         return $this->belongsTo(Content::class, 'id', 'id');
     }
 
-    /**
-     * Get all the answers for this question.
-     */
     public function answers(): HasMany
     {
         return $this->hasMany(Answer::class, 'id_question', 'id');
