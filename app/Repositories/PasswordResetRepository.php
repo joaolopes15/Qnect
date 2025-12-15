@@ -12,38 +12,29 @@ class PasswordResetRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    public function createToken(string $email): PasswordReset
+    public function createToken(string $email): array
     {
         $this->deleteByEmail($email);
 
         $token = Str::random(60);
 
-        return $this->create([
+        $passwordReset = $this->create([
             'email' => $email,
             'token' => hash('sha256', $token),
             'created_at' => now(),
             'expires_at' => now()->addHour(),
-        ], $token);
-    }
+        ]);
 
-    public function create(array $data, ?string $plainToken = null): PasswordReset|array
-    {
-        $passwordReset = parent::create($data);
-        
-        if ($plainToken) {
-            return [
-                'model' => $passwordReset,
-                'token' => $plainToken,
-            ];
-        }
-        
-        return $passwordReset;
+        return [
+            'model' => $passwordReset,
+            'token' => $token,
+        ];
     }
 
     public function findByToken(string $token): ?PasswordReset
     {
         $hashedToken = hash('sha256', $token);
-        
+
         return $this->model
             ->where('token', $hashedToken)
             ->where('expires_at', '>', now())
