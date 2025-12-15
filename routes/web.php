@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\MailController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
@@ -28,6 +29,8 @@ Route::controller(GoogleController::class)->group(function () {
     Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
     Route::delete('auth/google/disconnect', 'disconnectGoogle')->name('google.disconnect')->middleware('auth');
 });
+
+Route::post('/send', [MailController::class, 'send']);
 
 // User related endpoints
 Route::controller(UserController::class)->group(function () {
