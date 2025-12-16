@@ -79,7 +79,7 @@
             <p>Hello {{ $mailData['userName'] ?? 'there' }},</p>
             <p>We received a request to reset your password. Click the button below to set a new password:</p>
             <p style="text-align:center;">
-                <a href="{{ $mailData['resetUrl'] }}" class="button">Reset Password</a>
+                <a href="{{ $mailData['resetUrl'] }}" class="button" style="color: #fff;">Reset Password</a>
             </p>
             <p>This link will expire in 1 hour for security reasons.</p>
             <p>If you did not request a password reset, please ignore this email.</p>
