@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\Administrator;
 use App\Models\Moderator;
+use App\Models\User;
 use App\Repositories\UserRepository;
-use Illuminate\Http\Request;
 use Exception;
+use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
@@ -26,25 +26,25 @@ class AdminController extends Controller
             $perPage = $request->query('limit', 20);
             $userSearch = $request->query('user_search');
             $tagSearch = $request->query('tag_search');
-            
+
             $usersQuery = User::query()
                 ->where('username', 'NOT LIKE', 'deleted-%');
-            
+
             if ($userSearch) {
-                $usersQuery->where(function($query) use ($userSearch) {
-                    $query->where('username', 'ILIKE', '%' . $userSearch . '%')
-                          ->orWhere('email', 'ILIKE', '%' . $userSearch . '%');
+                $usersQuery->where(function ($query) use ($userSearch) {
+                    $query->where('username', 'ILIKE', '%'.$userSearch.'%')
+                        ->orWhere('email', 'ILIKE', '%'.$userSearch.'%');
                 });
             }
-            
+
             $users = $usersQuery->orderBy('id', 'asc')->paginate($perPage)->appends(['user_search' => $userSearch]);
-            
+
             $tagsQuery = \App\Models\Tag::withCount('content');
-            
+
             if ($tagSearch) {
-                $tagsQuery->where('name', 'ILIKE', '%' . $tagSearch . '%');
+                $tagsQuery->where('name', 'ILIKE', '%'.$tagSearch.'%');
             }
-            
+
             $tags = $tagsQuery->orderBy('name')->paginate(10)->appends(['tag_search' => $tagSearch]);
 
             if ($request->wantsJson()) {
@@ -52,14 +52,15 @@ class AdminController extends Controller
                 if ($type === 'users') {
                     return response()->json([
                         'html' => view('admin.partials.users-table', compact('users'))->render(),
-                        'pagination' => $users->links()->render()
+                        'pagination' => $users->links()->render(),
                     ]);
                 } elseif ($type === 'tags') {
                     return response()->json([
                         'html' => view('admin.partials.tags-table', compact('tags'))->render(),
-                        'pagination' => $tags->links()->render()
+                        'pagination' => $tags->links()->render(),
                     ]);
                 }
+
                 return $this->sendResponse($users, 'Users retrieved successfully.');
             }
 
@@ -68,6 +69,7 @@ class AdminController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendError('Error retrieving users.', [], 500);
             }
+
             return back()->withErrors('Error retrieving users.');
         }
     }
@@ -75,6 +77,7 @@ class AdminController extends Controller
     public function createUserPage()
     {
         $this->authorize('create', User::class);
+
         return view('admin.create');
     }
 
@@ -101,6 +104,7 @@ class AdminController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendError('Error creating user.', [], 500);
             }
+
             return back()->withInput()->withErrors('Error creating user.');
         }
     }
@@ -108,6 +112,7 @@ class AdminController extends Controller
     public function editUserPage(User $user)
     {
         $this->authorize('update', $user);
+
         return view('admin.edit', compact('user'));
     }
 
@@ -131,9 +136,10 @@ class AdminController extends Controller
 
             return redirect()->route('admin.index')->with('success', 'User updated successfully.');
         } catch (Exception $e) {
-             if ($request->wantsJson()) {
+            if ($request->wantsJson()) {
                 return $this->sendError('Error updating user.', [], 500);
             }
+
             return back()->withErrors('Error updating user.');
         }
     }
@@ -154,7 +160,7 @@ class AdminController extends Controller
 
             return redirect()->route('admin.index')->with('success', 'User promoted to moderator successfully.');
         } catch (Exception $e) {
-            return back()->withErrors('Error promoting user to moderator: ' . $e->getMessage());
+            return back()->withErrors('Error promoting user to moderator: '.$e->getMessage());
         }
     }
 
@@ -174,7 +180,7 @@ class AdminController extends Controller
 
             return redirect()->route('admin.index')->with('success', 'User promoted to administrator successfully.');
         } catch (Exception $e) {
-            return back()->withErrors('Error promoting user to administrator: ' . $e->getMessage());
+            return back()->withErrors('Error promoting user to administrator: '.$e->getMessage());
         }
     }
 
@@ -182,7 +188,7 @@ class AdminController extends Controller
     {
         $this->authorize('demoteFromModerator', $user);
 
-        if (!$user->isModerator()) {
+        if (! $user->isModerator()) {
             return back()->withErrors('User is not a moderator.');
         }
 
@@ -191,7 +197,7 @@ class AdminController extends Controller
 
             return redirect()->route('admin.index')->with('success', 'User demoted from moderator successfully.');
         } catch (Exception $e) {
-            return back()->withErrors('Error demoting user from moderator: ' . $e->getMessage());
+            return back()->withErrors('Error demoting user from moderator: '.$e->getMessage());
         }
     }
 
@@ -199,7 +205,7 @@ class AdminController extends Controller
     {
         $this->authorize('demoteFromAdministrator', $user);
 
-        if (!$user->isAdmin()) {
+        if (! $user->isAdmin()) {
             return back()->withErrors('User is not an administrator.');
         }
 
@@ -208,7 +214,24 @@ class AdminController extends Controller
 
             return redirect()->route('admin.index')->with('success', 'User demoted from administrator successfully.');
         } catch (Exception $e) {
-            return back()->withErrors('Error demoting user from administrator: ' . $e->getMessage());
+            return back()->withErrors('Error demoting user from administrator: '.$e->getMessage());
+        }
+    }
+
+    public function deleteUser(User $user)
+    {
+        $this->authorize('delete', $user);
+
+        if ($user->isDeleted()) {
+            return back()->withErrors('User is already deleted.');
+        }
+
+        try {
+            $this->userRepository->deleteAccount($user);
+
+            return redirect()->route('admin.index')->with('success', 'User deleted successfully.');
+        } catch (Exception $e) {
+            return back()->withErrors('Error deleting user: '.$e->getMessage());
         }
     }
 }

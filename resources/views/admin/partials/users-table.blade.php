@@ -114,6 +114,18 @@
                                     class="inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
                                     Edit
                                 </a>
+
+                                @can('delete', $user)
+                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                            class="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition-colors cursor-pointer"
+                                            onclick="return confirm('Are you sure you want to delete {{ $user->username }}? This action cannot be undone.')">
+                                            Delete
+                                        </button>
+                                    </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
