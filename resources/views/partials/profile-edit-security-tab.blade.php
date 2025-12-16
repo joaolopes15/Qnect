@@ -1,44 +1,5 @@
 <div class="space-y-3 w-full">
     <div class="bg-white shadow-sm hover:shadow-md rounded-lg border border-gray-200 p-6 transition-shadow">
-        <h2 class="text-xl font-bold text-gray-900 mb-4">
-            {{ $user->password ? 'Change Password' : 'Set Password' }}
-        </h2>
-
-        <form id="password-form" method="POST" action="{{ route('profile.update.password') }}">
-            @csrf
-            @method('PUT')
-
-            @if ($user->password)
-                <div class="mb-4">
-                    <label for="current_password" class="block text-sm font-medium text-gray-700 mb-2">Current
-                        Password</label>
-                    <input type="password" name="current_password" id="current_password" required
-                        autocomplete="current-password"
-                        class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400"
-                        placeholder="••••••••">
-                </div>
-            @endif
-
-            <div class="mb-4">
-                <label for="new_password" class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
-                <input type="password" name="new_password" id="new_password" required autocomplete="new-password"
-                    class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400"
-                    placeholder="••••••••">
-            </div>
-
-            <div class="mb-2">
-                <label for="new_password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">Confirm
-                    New
-                    Password</label>
-                <input type="password" name="new_password_confirmation" id="new_password_confirmation" required
-                    autocomplete="new-password"
-                    class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400"
-                    placeholder="••••••••">
-            </div>
-        </form>
-    </div>
-
-    <div class="bg-white shadow-sm hover:shadow-md rounded-lg border border-gray-200 p-6 transition-shadow">
         <h2 class="text-xl font-bold text-gray-900 mb-4">Sign-in Methods</h2>
         <div class="space-y-3">
             <div
@@ -95,5 +56,43 @@
                 </div>
             @endif
         </div>
+    </div>
+    <div class="bg-white shadow-sm hover:shadow-md rounded-lg border border-gray-200 p-6 transition-shadow">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">
+            {{ $user->password ? 'Change Password' : 'Set Password' }}
+        </h2>
+
+        <form id="password-form" method="POST" action="{{ route('profile.update.password') }}">
+            @csrf
+            @method('PUT')
+
+            @if ($user->password)
+                <div class="mb-4">
+                    <label for="current_password" class="block text-sm font-medium text-gray-700 mb-2">Current
+                        Password</label>
+                    <input type="password" name="current_password" id="current_password" required
+                        autocomplete="current-password"
+                        class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400"
+                        placeholder="••••••••">
+                </div>
+            @endif
+
+            <div class="mb-4">
+                <label for="new_password" class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+                <input type="password" name="new_password" id="new_password" required autocomplete="new-password"
+                    class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400"
+                    placeholder="••••••••">
+            </div>
+
+            <div class="mb-2">
+                <label for="new_password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">Confirm
+                    New
+                    Password</label>
+                <input type="password" name="new_password_confirmation" id="new_password_confirmation" required
+                    autocomplete="new-password"
+                    class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400"
+                    placeholder="••••••••">
+            </div>
+        </form>
     </div>
 </div>

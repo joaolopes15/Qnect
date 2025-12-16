@@ -85,7 +85,7 @@
             <div class="flex items-center justify-between gap-2">
                 @auth
                     <a href="{{ route('profile.show') }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 {{ request()->routeIs('profile.*') ? 'bg-brand-50 font-medium' : '' }}">
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 text-brand-600 hover:text-brand-700 {{ request()->routeIs('profile.*') ? 'bg-brand-50 font-medium' : '' }}">
                         <img src="{{ Auth::user()->getProfilePicture() ?? asset('images/default-profile.png') }}"
                             alt="Profile Picture" class="w-8 h-8 rounded-full object-cover">
                         <span>{{ Auth::user()->username }}</span>
