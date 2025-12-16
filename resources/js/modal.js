@@ -56,7 +56,8 @@ const modal = {
             });
         }
 
-        this.el.classList.remove('invisible', 'opacity-0');
+        this.el.classList.remove('invisible', 'opacity-0', 'backdrop-blur-0');
+        this.el.classList.add('backdrop-blur-xs');
         this.containerEl.classList.remove('scale-95');
         this.containerEl.classList.add('scale-100');
 
@@ -66,7 +67,8 @@ const modal = {
     close() {
         if (!this.el) return;
 
-        this.el.classList.add('opacity-0');
+        this.el.classList.add('opacity-0', 'backdrop-blur-0');
+        this.el.classList.remove('backdrop-blur-xs');
         this.containerEl.classList.remove('scale-100');
         this.containerEl.classList.add('scale-95');
 
