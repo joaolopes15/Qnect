@@ -26,7 +26,14 @@ class ProfileController extends Controller
             return $this->sendResponse($user, 'Profile retrieved successfully.');
         }
 
-        return view('pages.profile', ['user' => $user]);
+        $questions = $this->userRepository->getAllUserQuestions($user);
+        $answers = $this->userRepository->getAllUserAnswers($user);
+
+        return view('pages.profile', [
+            'user' => $user,
+            'questions' => $questions,
+            'answers' => $answers
+        ]);
     }
 
     public function edit(): View
