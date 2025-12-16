@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Administrator;
+use App\Models\Moderator;
 use App\Repositories\UserRepository;
 use Illuminate\Http\Request;
 use Exception;
@@ -133,6 +135,80 @@ class AdminController extends Controller
                 return $this->sendError('Error updating user.', [], 500);
             }
             return back()->withErrors('Error updating user.');
+        }
+    }
+
+    public function makeModerator(User $user)
+    {
+        $this->authorize('promoteToModerator', $user);
+
+        if ($user->isModerator()) {
+            return back()->withErrors('User is already a moderator.');
+        }
+
+        try {
+            Moderator::create([
+                'id_reader' => $user->id,
+                'moderator_since' => now(),
+            ]);
+
+            return redirect()->route('admin.index')->with('success', 'User promoted to moderator successfully.');
+        } catch (Exception $e) {
+            return back()->withErrors('Error promoting user to moderator: ' . $e->getMessage());
+        }
+    }
+
+    public function makeAdministrator(User $user)
+    {
+        $this->authorize('promoteToAdministrator', $user);
+
+        if ($user->isAdmin()) {
+            return back()->withErrors('User is already an administrator.');
+        }
+
+        try {
+            Administrator::create([
+                'id_reader' => $user->id,
+                'admin_since' => now(),
+            ]);
+
+            return redirect()->route('admin.index')->with('success', 'User promoted to administrator successfully.');
+        } catch (Exception $e) {
+            return back()->withErrors('Error promoting user to administrator: ' . $e->getMessage());
+        }
+    }
+
+    public function removeModerator(User $user)
+    {
+        $this->authorize('demoteFromModerator', $user);
+
+        if (!$user->isModerator()) {
+            return back()->withErrors('User is not a moderator.');
+        }
+
+        try {
+            Moderator::where('id_reader', $user->id)->delete();
+
+            return redirect()->route('admin.index')->with('success', 'User demoted from moderator successfully.');
+        } catch (Exception $e) {
+            return back()->withErrors('Error demoting user from moderator: ' . $e->getMessage());
+        }
+    }
+
+    public function removeAdministrator(User $user)
+    {
+        $this->authorize('demoteFromAdministrator', $user);
+
+        if (!$user->isAdmin()) {
+            return back()->withErrors('User is not an administrator.');
+        }
+
+        try {
+            Administrator::where('id_reader', $user->id)->delete();
+
+            return redirect()->route('admin.index')->with('success', 'User demoted from administrator successfully.');
+        } catch (Exception $e) {
+            return back()->withErrors('Error demoting user from administrator: ' . $e->getMessage());
         }
     }
 }

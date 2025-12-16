@@ -48,7 +48,7 @@ class AnswerPolicy
     public function update(User $user, Answer $answer)
     {
         return !$answer->content->is_deleted
-            && ($user->id == $answer->content->id_author);
+            && ($user->id == $answer->content->id_author || $user->isModeratorOrAdmin());
     }
 
     /**
@@ -57,7 +57,7 @@ class AnswerPolicy
     public function delete(User $user, Answer $answer): bool
     {
         return !$answer->content->is_deleted
-            && ($user->id == $answer->content->id_author);
+            && ($user->id == $answer->content->id_author || $user->isModeratorOrAdmin());
     }
 
 

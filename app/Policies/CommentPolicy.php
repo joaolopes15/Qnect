@@ -48,7 +48,7 @@ class CommentPolicy
     public function update(User $user, Comment $comment)
     {
         return !$comment->content->is_deleted
-            && ($user->id == $comment->content->id_author);
+            && ($user->id == $comment->content->id_author || $user->isModeratorOrAdmin());
     }
 
     /**
@@ -57,7 +57,7 @@ class CommentPolicy
     public function delete(User $user, Comment $comment): bool
     {
         return !$comment->content->is_deleted
-            && ($user->id == $comment->content->id_author);
+            && ($user->id == $comment->content->id_author || $user->isModeratorOrAdmin());
     }
 
 

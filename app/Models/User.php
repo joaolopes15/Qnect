@@ -92,9 +92,24 @@ class User extends Authenticatable
         return $this->hasOne(Administrator::class, 'id_reader');
     }
 
+    public function moderator(): HasOne
+    {
+        return $this->hasOne(Moderator::class, 'id_reader');
+    }
+
     public function isAdmin(): bool
     {
         return $this->administrator()->exists();
+    }
+
+    public function isModerator(): bool
+    {
+        return $this->moderator()->exists();
+    }
+
+    public function isModeratorOrAdmin(): bool
+    {
+        return $this->isModerator() || $this->isAdmin();
     }
 
     public function getProfilePicture(): string
