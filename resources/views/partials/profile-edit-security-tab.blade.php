@@ -95,4 +95,23 @@
             </div>
         </form>
     </div>
+
+    <div class="flex flex-row items-center bg-red-50 shadow-sm hover:shadow-md rounded-lg border border-red-200 p-6 transition-shadow justify-between">
+        <div>
+            <h2 class="text-xl font-bold text-red-600 mb-2">Danger Zone</h2>
+            <p class="text-sm text-gray-600">Once you delete your account, there is no going back. Please be
+                certain.
+            </p>
+        </div>
+        <form method="POST"
+            onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
+            @csrf
+            @method('DELETE')
+
+            <button type="submit"
+                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                Delete Account
+            </button>
+        </form>
+    </div>
 </div>
