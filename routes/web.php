@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\MailController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
@@ -21,7 +22,13 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/register', 'registerForm')->name('register');
     Route::post('/register', 'register');
     Route::post('/logout', 'logout')->name('logout');
+    Route::get('/recover-password', 'showRecoverPasswordForm')->name('recover');
+    Route::get('/reset-password/{token}', 'showResetForm')->name('password.reset.form');
+    Route::post('/reset-password', 'resetPassword')->name('password.reset');
 });
+
+// Password recovery email
+Route::post('/recover-password', [MailController::class, 'sendPasswordRecovery'])->name('sendPasswordRecoveryEmail');
 
 Route::controller(GoogleController::class)->group(function () {
     Route::get('auth/google', 'redirect')->name('google-auth');
