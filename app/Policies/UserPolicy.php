@@ -50,4 +50,34 @@ class UserPolicy
         
         return $currentUser->isAdmin();
     }
+
+    public function promoteToModerator(User $currentUser, User $user): bool
+    {
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+    }
+
+    public function promoteToAdministrator(User $currentUser, User $user): bool
+    {
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+    }
+
+    public function demoteFromModerator(User $currentUser, User $user): bool
+    {
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+    }
+
+    public function demoteFromAdministrator(User $currentUser, User $user): bool
+    {
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+    }
+
+    public function ban(User $currentUser, User $user): bool
+    {
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+    }
+
+    public function unban(User $currentUser, User $user): bool
+    {
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+    }
 }

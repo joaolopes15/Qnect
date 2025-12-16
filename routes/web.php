@@ -103,6 +103,13 @@ Route::controller(AdminController::class)
         Route::post('/users', 'storeUser')->name('users.store');
         Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
         Route::patch('/users/{user}', 'updateUser')->name('users.update');
+        Route::delete('/users/{user}', 'deleteUser')->name('users.destroy');
+        Route::post('/users/{user}/make-moderator', 'makeModerator')->name('users.make-moderator');
+        Route::post('/users/{user}/make-administrator', 'makeAdministrator')->name('users.make-administrator');
+        Route::delete('/users/{user}/remove-moderator', 'removeModerator')->name('users.remove-moderator');
+        Route::delete('/users/{user}/remove-administrator', 'removeAdministrator')->name('users.remove-administrator');
+        Route::post('/users/{user}/ban', 'banUser')->name('users.ban');
+        Route::post('/users/{user}/unban', 'unbanUser')->name('users.unban');
 
         Route::get('/tags', [App\Http\Controllers\TagController::class, 'index'])->name('tags.index');
         Route::post('/tags', [App\Http\Controllers\TagController::class, 'store'])->name('tags.store');
