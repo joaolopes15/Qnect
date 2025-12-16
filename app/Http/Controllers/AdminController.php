@@ -23,12 +23,13 @@ class AdminController extends Controller
         try {
             $perPage = $request->query('limit', 20);
             $users = $this->userRepository->getPaginated($perPage);
+            $tags = \App\Models\Tag::withCount('content')->orderBy('name')->paginate(10);
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($users, 'Users retrieved successfully.');
             }
 
-            return view('admin.admin', compact('users'));
+            return view('admin.admin', compact('users', 'tags'));
         } catch (Exception $e) {
             if ($request->wantsJson()) {
                 return $this->sendError('Error retrieving users.', [], 500);
