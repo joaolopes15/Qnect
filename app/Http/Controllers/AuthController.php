@@ -107,6 +107,11 @@ class AuthController extends Controller
                 ->with('error', 'Invalid or expired password reset token.');
         }
 
+        if (Auth::check() && Auth::user()->email !== $passwordReset->email) {
+            return redirect()->route('questions.list')
+                ->with('error', 'You are logged in as a different user. Please logout to reset this password.');
+        }
+
         return view('auth.reset-password', [
             'token' => $token,
             'email' => $passwordReset->email,
@@ -129,6 +134,10 @@ class AuthController extends Controller
 
         if ($passwordReset->email !== $request->email) {
             return back()->withErrors(['email' => 'Email does not match the reset request.']);
+        }
+
+        if (Auth::check() && Auth::user()->email !== $request->email) {
+            return back()->withErrors(['email' => 'You are logged in as a different user.']);
         }
 
         $user = $this->userRepository->findBy('email', $request->email);
