@@ -41,7 +41,8 @@
                                         {{ $user->username }}
                                     </a>
                                     @if ($user->is_banned)
-                                        <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                                        <span
+                                            class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
                                             Banned
                                         </span>
                                     @endif
@@ -75,8 +76,7 @@
                                     @endcan
                                 @else
                                     @can('ban', $user)
-                                        <form method="POST" action="{{ route('admin.users.ban', $user) }}"
-                                            class="inline">
+                                        <form method="POST" action="{{ route('admin.users.ban', $user) }}" class="inline">
                                             @csrf
                                             <button type="submit"
                                                 class="inline-flex items-center px-3 py-1.5 bg-orange-100 text-orange-700 rounded-md hover:bg-orange-200 transition-colors"

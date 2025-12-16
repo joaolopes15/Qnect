@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Repositories\VoteRepository;
-use Illuminate\Http\Request;
 use Exception;
+use Illuminate\Http\Request;
 
 class VoteController extends Controller
 {
@@ -26,7 +26,7 @@ class VoteController extends Controller
         ]);
 
         try {
-            if (!$answer || !$answer->content) {
+            if (! $answer || ! $answer->content) {
                 return $this->sendError('Answer not found.', [], 404);
             }
 
@@ -38,7 +38,7 @@ class VoteController extends Controller
             return $this->sendResponse($result, 'Vote registered successfully.');
 
         } catch (Exception $e) {
-            return $this->sendError('Error processing vote: ' . $e->getMessage(), [], 500);
+            return $this->sendError('Error processing vote: '.$e->getMessage(), [], 500);
         }
     }
 
@@ -51,7 +51,7 @@ class VoteController extends Controller
         ]);
 
         try {
-            if (!$question || !$question->content) {
+            if (! $question || ! $question->content) {
                 return $this->sendError('Question not found.', [], 404);
             }
 
@@ -63,7 +63,7 @@ class VoteController extends Controller
             return $this->sendResponse($result, 'Vote registered successfully.');
 
         } catch (Exception $e) {
-            return $this->sendError('Error processing vote: ' . $e->getMessage(), [], 500);
+            return $this->sendError('Error processing vote: '.$e->getMessage(), [], 500);
         }
     }
 }
