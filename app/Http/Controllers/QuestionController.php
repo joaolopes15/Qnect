@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Question;
-use App\Models\Tag;
 use App\Repositories\QuestionRepository;
+use App\Repositories\TagRepository;
 use App\Services\SearchService;
 use Illuminate\Support\Facades\Log;
 use Exception;
@@ -13,11 +13,16 @@ use Exception;
 class QuestionController extends Controller
 {
     protected QuestionRepository $questionRepository;
+    protected TagRepository $tagRepository;
     protected SearchService $searchService;
 
-    public function __construct(QuestionRepository $questionRepository, SearchService $searchService) 
-    {
+    public function __construct(
+        QuestionRepository $questionRepository,
+        TagRepository $tagRepository,
+        SearchService $searchService
+    ) {
         $this->questionRepository = $questionRepository;
+        $this->tagRepository = $tagRepository;
         $this->searchService = $searchService;
     }
 
@@ -30,7 +35,7 @@ class QuestionController extends Controller
             $rawQuery = $request->query('q') ?? $request->query('search', '');
             $searchData = $this->searchService->parse($rawQuery);
             $questions = $this->questionRepository->getFeed($perPage, $sort, $searchData);
-            $tags = Tag::orderBy('name')->get();
+            $tags = $this->tagRepository->getAllOrdered();
 
             if ($request->ajax()) {
                 return view('partials.questions_list', compact('questions'))->render();
@@ -74,19 +79,7 @@ class QuestionController extends Controller
                 abort(404);
             }
 
-            $question->load([
-                'answers.content.author',
-                'answers.votes',
-                'answers.comments.content.author',
-                'answers.comments.votes'
-            ]);
-
-            $answers = $question->answers->sortByDesc(function ($answer) {
-                return $answer->votes->where('value', '+1')->count() - 
-                       $answer->votes->where('value', '-1')->count();
-            });
-
-            $tags = Tag::orderBy('name')->get();
+            $tags = $this->tagRepository->getAllOrdered();
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($question, 'Question retrieved successfully.');
@@ -94,7 +87,7 @@ class QuestionController extends Controller
 
             return view('questions.show', [
                 'question' => $question,
-                'answers'  => $answers,
+                'answers'  => $question->answers,
                 'availableTags' => $tags
             ]);
 

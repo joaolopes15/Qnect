@@ -157,10 +157,12 @@ class QuestionRepository extends BaseRepository
             'tags',
             'answers.content.author',
             'answers.votes',
+            'answers.comments.content.author',
+            'answers.comments.votes'
         ])->find($id);
 
         if ($question) {
-            // Sort answers by votes
+            // Sort answers by vote count
             $sortedAnswers = $question->answers
                 ->sortByDesc(function ($answer) {
                     return $answer->votes->sum(fn ($v) => $v->value === '+1' ? 1 : -1);

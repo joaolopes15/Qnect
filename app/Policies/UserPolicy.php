@@ -42,8 +42,12 @@ class UserPolicy
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $currentUser): bool
+    public function delete(User $currentUser, ?User $user = null): bool
     {
+        if ($user === null || $currentUser->id === $user->id) {
+            return true;
+        }
+        
         return $currentUser->isAdmin();
     }
 }

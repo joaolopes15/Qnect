@@ -1,28 +1,27 @@
+@props(['question', 'showAuthor' => true])
+
 <article
     class="p-4 block group relative bg-white rounded-lg border border-gray-200 shadow-sm space-y-2 hover:shadow-md transition-shadow">
-    <header class="flex flex-col">
-        <div class="flex flex-row items-center gap-2 relative z-10 w-fit">
-            <img src="{{ $question->content->author->getProfilePicture() }}"
-                alt="{{ $question->content->author->username }}" class="w-6 h-6 rounded-full object-cover">
-            <span>
-                <a href="{{ url('/users/' . $question->content->author->username) }}"
-                    class="text-sm font-semibold text-gray-600 hover:text-brand-600 transition-colors">{{ $question->content->author->username }}</a>
-                •
-                <span class="text-xs text-gray-600">{{ $question->content->creation_date->diffForHumans() }}</span>
-            </span>
-        </div>
-        <h2 class="text-lg font-semibold text-gray-900 mt-2">
+    <header class="flex flex-col mb-1">
+        @if ($showAuthor)
+            <div class="flex flex-row items-center gap-2 relative z-10 w-fit">
+                <img src="{{ $question->content->author->getProfilePicture() }}"
+                    alt="{{ $question->content->author->username }}" class="w-6 h-6 rounded-full object-cover">
+                <span>
+                    <a href="{{ url('/users/' . $question->content->author->username) }}"
+                        class="text-sm font-semibold text-gray-600 hover:text-brand-600 transition-colors">{{ $question->content->author->username }}</a>
+                    •
+                    <span class="text-xs text-gray-600">{{ $question->content->creation_date->diffForHumans() }}</span>
+                </span>
+            </div>
+        @else
+            <p class="text-xs text-gray-600">{{ $question->content->creation_date->diffForHumans() }}</p>
+        @endif
+        <h2 class="text-lg font-semibold text-gray-900 {{ $showAuthor ? 'mt-2' : '' }}">
             <a href="{{ route('questions.show', ['id' => $question->id]) }}" class="before:absolute before:inset-0">
                 {{ $question->title }}
             </a>
         </h2>
-        <section class="flex flex-row space-x-2 relative z-10 w-fit">
-            @foreach ($question->tags as $tag)
-                <a href="{{ route('questions.list', ['search' => '[' . $tag->name . ']']) }}"
-                    class="px-1 bg-gray-100 text-gray-700 text-xs rounded-sm hover:bg-gray-200 transition-colors"
-                    onclick="event.stopPropagation();">{{ $tag->name }}</a>
-            @endforeach
-        </section>
     </header>
     <section class="text-gray-800 prose max-w-full text-sm wrap-break-word">
         @php
@@ -31,6 +30,13 @@
             $truncated = mb_strlen($body) > $maxChars ? mb_substr($body, 0, $maxChars) . '...' : $body;
         @endphp
         {!! nl2br(e($truncated)) !!}
+    </section>
+    <section class="flex flex-row space-x-2 relative z-10 w-fit">
+        @foreach ($question->tags as $tag)
+            <a href="{{ route('questions.list', ['search' => '[' . $tag->name . ']']) }}"
+                class="px-1 bg-gray-100 text-gray-700 text-xs rounded-sm hover:bg-gray-200 transition-colors"
+                onclick="event.stopPropagation();">{{ $tag->name }}</a>
+        @endforeach
     </section>
     <footer class="flex flex-row space-x-2 relative z-10 w-fit">
         @php

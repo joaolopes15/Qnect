@@ -41,6 +41,15 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
+            $user = Auth::user();
+            
+            if ($user->isDeleted()) {
+                Auth::logout();
+                return back()->with(
+                    'error', 'This account has been deleted.'
+                )->onlyInput('email');
+            }
+
             $request->session()->regenerate();
 
             return redirect()->intended(route('home'));
