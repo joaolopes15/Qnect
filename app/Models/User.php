@@ -121,4 +121,9 @@ class User extends Authenticatable
     {
         return str_starts_with($this->username, 'deleted-');
     }
+
+    public function isBanned(): bool
+    {
+        return $this->is_banned;
+    }
 }
