@@ -102,6 +102,8 @@ class QuestionController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorize('create', Question::class);
+
         $request->validate([
             'title'        => 'required|string|max:255',
             'content_body' => 'required|string',

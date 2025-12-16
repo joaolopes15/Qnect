@@ -108,6 +108,8 @@ Route::controller(AdminController::class)
         Route::post('/users/{user}/make-administrator', 'makeAdministrator')->name('users.make-administrator');
         Route::delete('/users/{user}/remove-moderator', 'removeModerator')->name('users.remove-moderator');
         Route::delete('/users/{user}/remove-administrator', 'removeAdministrator')->name('users.remove-administrator');
+        Route::post('/users/{user}/ban', 'banUser')->name('users.ban');
+        Route::post('/users/{user}/unban', 'unbanUser')->name('users.unban');
 
         Route::get('/tags', [App\Http\Controllers\TagController::class, 'index'])->name('tags.index');
         Route::post('/tags', [App\Http\Controllers\TagController::class, 'store'])->name('tags.store');

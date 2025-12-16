@@ -19,6 +19,8 @@ class AnswerController extends Controller
 
     public function store(Request $request, Question $question)
     {
+        $this->authorize('create', Answer::class);
+
         $request->validate([
             'content_body' => 'required|string',
         ]);

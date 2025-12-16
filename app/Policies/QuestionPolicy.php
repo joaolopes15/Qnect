@@ -29,12 +29,12 @@ class QuestionPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        return !$user->is_banned;
     }
 
     public function vote(User $user, Question $question): bool
     {
-        return !$question->content->is_deleted;
+        return !$user->is_banned && !$question->content->is_deleted;
     }
 
     /**
@@ -42,7 +42,8 @@ class QuestionPolicy
      */
     public function update(User $user, Question $question)
     {
-        return !$question->content->is_deleted
+        return !$user->is_banned
+            && !$question->content->is_deleted
             && ($user->id == $question->content->id_author || $user->isModeratorOrAdmin());
     }
 
@@ -51,7 +52,8 @@ class QuestionPolicy
      */
     public function delete(User $user, Question $question)
     {
-        return !$question->content->is_deleted
+        return !$user->is_banned
+            && !$question->content->is_deleted
             && ($user->id == $question->content->id_author || $user->isModeratorOrAdmin());
     }
 

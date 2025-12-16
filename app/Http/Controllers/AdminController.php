@@ -234,4 +234,40 @@ class AdminController extends Controller
             return back()->withErrors('Error deleting user: '.$e->getMessage());
         }
     }
+
+    public function banUser(User $user)
+    {
+        $this->authorize('ban', $user);
+
+        if ($user->is_banned) {
+            return back()->withErrors('User is already banned.');
+        }
+
+        try {
+            $user->is_banned = true;
+            $user->save();
+
+            return redirect()->route('admin.index')->with('success', 'User banned successfully.');
+        } catch (Exception $e) {
+            return back()->withErrors('Error banning user: '.$e->getMessage());
+        }
+    }
+
+    public function unbanUser(User $user)
+    {
+        $this->authorize('unban', $user);
+
+        if (!$user->is_banned) {
+            return back()->withErrors('User is not banned.');
+        }
+
+        try {
+            $user->is_banned = false;
+            $user->save();
+
+            return redirect()->route('admin.index')->with('success', 'User unbanned successfully.');
+        } catch (Exception $e) {
+            return back()->withErrors('Error unbanning user: '.$e->getMessage());
+        }
+    }
 }

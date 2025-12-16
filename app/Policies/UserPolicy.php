@@ -70,4 +70,14 @@ class UserPolicy
     {
         return $currentUser->isAdmin() && $currentUser->id !== $user->id;
     }
+
+    public function ban(User $currentUser, User $user): bool
+    {
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+    }
+
+    public function unban(User $currentUser, User $user): bool
+    {
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+    }
 }

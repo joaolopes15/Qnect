@@ -40,6 +40,11 @@
                                         class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors">
                                         {{ $user->username }}
                                     </a>
+                                    @if ($user->is_banned)
+                                        <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                                            Banned
+                                        </span>
+                                    @endif
                                 </div>
                             </div>
                         </td>
@@ -56,6 +61,32 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div class="flex items-center justify-end gap-2">
+                                @if ($user->is_banned)
+                                    @can('unban', $user)
+                                        <form method="POST" action="{{ route('admin.users.unban', $user) }}"
+                                            class="inline">
+                                            @csrf
+                                            <button type="submit"
+                                                class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors"
+                                                onclick="return confirm('Are you sure you want to unban {{ $user->username }}?')">
+                                                Unban
+                                            </button>
+                                        </form>
+                                    @endcan
+                                @else
+                                    @can('ban', $user)
+                                        <form method="POST" action="{{ route('admin.users.ban', $user) }}"
+                                            class="inline">
+                                            @csrf
+                                            <button type="submit"
+                                                class="inline-flex items-center px-3 py-1.5 bg-orange-100 text-orange-700 rounded-md hover:bg-orange-200 transition-colors"
+                                                onclick="return confirm('Are you sure you want to ban {{ $user->username }}?')">
+                                                Ban
+                                            </button>
+                                        </form>
+                                    @endcan
+                                @endif
+
                                 @if (!$user->isModerator())
                                     @can('promoteToModerator', $user)
                                         <form method="POST" action="{{ route('admin.users.make-moderator', $user) }}"

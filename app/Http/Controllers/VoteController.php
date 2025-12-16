@@ -19,6 +19,8 @@ class VoteController extends Controller
 
     public function voteAnswer(Request $request, Answer $answer)
     {
+        $this->authorize('vote', $answer);
+
         $request->validate([
             'value' => 'required|in:+1,-1',
         ]);
@@ -42,6 +44,8 @@ class VoteController extends Controller
 
     public function voteQuestion(Request $request, Question $question)
     {
+        $this->authorize('vote', $question);
+
         $request->validate([
             'value' => 'required|in:+1,-1',
         ]);
