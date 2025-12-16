@@ -40,8 +40,6 @@ Route::controller(GoogleController::class)->group(function () {
 Route::controller(UserController::class)->group(function () {
     Route::get('/users', 'index')->name('users.index');
     Route::get('/users/{user}', 'show')->name('users.show');
-    Route::get('/users/{user}/questions', 'questions')->name('users.questions');
-    Route::get('/users/{user}/answers', 'answers')->name('users.answers');
 });
 
 // Profile related endpoints
