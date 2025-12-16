@@ -1,0 +1,64 @@
+@props(['tabs' => []])
+
+<div class="flex flex-col w-full">
+    <div class="mb-4 border border-gray-200 rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
+        <ul class="flex flex-row -mb-px text-sm font-medium text-center w-full relative" role="tablist">
+            <div class="absolute bg-brand-600 rounded-md transition-all duration-300 ease-in-out z-0" id="tab-indicator">
+            </div>
+            @foreach ($tabs as $index => $tab)
+                <li class="m-1 w-full">
+                    <button
+                        class="relative z-10 w-full inline-block px-3 py-2 rounded-md transition-colors duration-300 {{ $index === 0 ? 'text-white' : 'text-brand-600' }}"
+                        id="{{ $tab['id'] }}-tab" data-tab="{{ $tab['id'] }}" type="button" role="tab">
+                        {{ $tab['label'] }}
+                    </button>
+                </li>
+            @endforeach
+        </ul>
+    </div>
+
+    @foreach ($tabs as $index => $tab)
+        <div id="{{ $tab['id'] }}-panel" class="tab-panel {{ $index !== 0 ? 'hidden' : '' }}">
+            {!! $tab['content'] !!}
+        </div>
+    @endforeach
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = @json(array_column($tabs, 'id'));
+            const indicator = document.getElementById('tab-indicator');
+
+            const firstTab = document.getElementById(tabs[0] + '-tab');
+            if (firstTab) {
+                indicator.style.width = firstTab.offsetWidth + 'px';
+                indicator.style.height = firstTab.offsetHeight + 'px';
+                indicator.style.left = firstTab.parentElement.offsetLeft + 'px';
+                indicator.style.top = firstTab.parentElement.offsetTop + 'px';
+            }
+
+            tabs.forEach(function(tabId) {
+                const tabButton = document.getElementById(tabId + '-tab');
+                const tabPanel = document.getElementById(tabId + '-panel');
+
+                tabButton.addEventListener('click', function() {
+                    indicator.style.width = tabButton.offsetWidth + 'px';
+                    indicator.style.height = tabButton.offsetHeight + 'px';
+                    indicator.style.left = tabButton.parentElement.offsetLeft + 'px';
+                    indicator.style.top = tabButton.parentElement.offsetTop + 'px';
+
+                    tabs.forEach(function(id) {
+                        const btn = document.getElementById(id + '-tab');
+                        const panel = document.getElementById(id + '-panel');
+                        btn.classList.remove('text-white', 'active');
+                        btn.classList.add('text-brand-600');
+                        panel.classList.add('hidden');
+                    });
+
+                    tabButton.classList.add('text-white', 'active');
+                    tabButton.classList.remove('text-brand-600');
+                    tabPanel.classList.remove('hidden');
+                });
+            });
+        });
+    </script>
+</div>
