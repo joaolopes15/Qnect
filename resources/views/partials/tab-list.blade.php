@@ -8,7 +8,7 @@
             @foreach ($tabs as $index => $tab)
                 <li class="m-1 w-full">
                     <button
-                        class="relative z-10 w-full inline-block px-3 py-2 rounded-md transition-colors duration-300 {{ $index === 0 ? 'text-white' : 'text-brand-600' }}"
+                        class="cursor-pointer relative z-10 w-full inline-block px-3 py-2 rounded-md transition-colors duration-300 {{ $index === 0 ? 'text-white' : 'text-brand-600' }}"
                         id="{{ $tab['id'] }}-tab" data-tab="{{ $tab['id'] }}" type="button" role="tab">
                         {{ $tab['label'] }}
                     </button>
