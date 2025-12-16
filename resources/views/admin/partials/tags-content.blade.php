@@ -1,7 +1,7 @@
 @props(['tags'])
 
 <div class="space-y-6">
-    <div class="flex justify-between items-center">
+    <div class="flex flex-col lg:flex-row justify-between items-start gap-3">
         <div class="flex gap-2 w-full max-w-md">
             <input type="text" id="tag-search-input" placeholder="Search tags..." value="{{ request('tag_search') }}"
                 class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow">

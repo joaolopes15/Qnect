@@ -1,7 +1,7 @@
 @props(['users'])
 
 <div class="space-y-6">
-    <div class="flex justify-between items-center">
+    <div class="flex flex-col lg:flex-row justify-between items-start gap-3">
         <div class="flex gap-2 w-full max-w-md">
             <input type="text" id="user-search-input" placeholder="Search users by name or email..."
                 value="{{ request('user_search') }}"
