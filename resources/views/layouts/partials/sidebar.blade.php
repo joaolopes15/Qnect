@@ -87,8 +87,8 @@
                     <a href="{{ route('profile.show') }}"
                         class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 text-brand-600 hover:text-brand-700 {{ request()->routeIs('profile.*') ? 'bg-brand-50 font-medium' : '' }}">
                         <img src="{{ Auth::user()->getProfilePicture() ?? asset('images/default-profile.png') }}"
-                            alt="Profile Picture" class="w-8 h-8 rounded-full object-cover">
-                        <span>{{ Auth::user()->username }}</span>
+                            alt="Profile Picture" class="w-8 h-8 rounded-full object-cover border border-brand-600 hover:border-brand-700">
+                        <span class="truncate max-w-32 block">{{ Auth::user()->username }}</span>
                     </a>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
