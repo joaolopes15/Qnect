@@ -12,87 +12,85 @@
         </a>
     </div>
 
-    <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th scope="col"
-                            class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                            ID
-                        </th>
-                        <th scope="col"
-                            class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                            User
-                        </th>
-                        <th scope="col"
-                            class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                            Email
-                        </th>
-                        <th scope="col"
-                            class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                            Registered
-                        </th>
-                        <th scope="col"
-                            class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                            Actions
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                    @forelse ($users as $user)
-                        <tr class="hover:bg-gray-50 transition-colors duration-150">
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="text-sm font-medium text-gray-900">{{ $user->id }}</span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="flex items-center">
-                                    <img src="{{ $user->getProfilePicture() }}" alt="{{ $user->username }}"
-                                        class="w-8 h-8 rounded-full object-cover mr-3">
-                                    <div>
-                                        <a href="{{ route('users.show', $user) }}"
-                                            class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors">
-                                            {{ $user->username }}
-                                        </a>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="text-sm text-gray-600">{{ $user->email }}</span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="flex flex-col">
-                                    <span
-                                        class="text-sm text-gray-900">{{ $user->registration_date->format('M d, Y') }}</span>
-                                    <span
-                                        class="text-xs text-gray-500">{{ $user->registration_date->diffForHumans() }}</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                <a href="{{ route('admin.users.edit', $user) }}"
-                                    class="inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
-                                    Edit
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="px-6 py-12 text-center">
-                                <div class="flex flex-col items-center justify-center">
-                                    <p class="text-gray-500 font-medium">No users found</p>
-                                    <p class="text-sm text-gray-400 mt-1">Get started by creating a new user</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+    <div class="mb-6">
+        <div class="flex gap-2">
+            <input type="text" id="user-search-input" placeholder="Search users by name or email..."
+                value="{{ request('user_search') }}"
+                class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow">
+            <button type="button" id="user-search-clear"
+                class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors {{ request('user_search') ? '' : 'hidden' }}">
+                Clear
+            </button>
         </div>
     </div>
 
-    @if ($users->hasPages())
-        <div class="mt-6">
-            {{ $users->links() }}
-        </div>
-    @endif
+    <div id="users-table-container">
+        @include('admin.partials.users-table', ['users' => $users])
+    </div>
+
+    <div id="users-pagination-container">
+        @if ($users->hasPages())
+            <div class="mt-6">
+                {{ $users->links() }}
+            </div>
+        @endif
+    </div>
 </div>
+
+<script>
+    (function() {
+        const searchInput = document.getElementById('user-search-input');
+        const clearBtn = document.getElementById('user-search-clear');
+        const tableContainer = document.getElementById('users-table-container');
+        const paginationContainer = document.getElementById('users-pagination-container');
+        let searchTimeout;
+
+        function performSearch(query) {
+            const url = new URL('{{ route('admin.index') }}', window.location.origin);
+            url.searchParams.set('user_search', query);
+            url.searchParams.set('type', 'users');
+            url.searchParams.set('tab', 'users');
+
+            fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    tableContainer.innerHTML = data.html;
+                    paginationContainer.innerHTML = data.pagination ?
+                        `<div class="mt-6">${data.pagination}</div>` : '';
+
+                    if (query) {
+                        clearBtn.classList.remove('hidden');
+                    } else {
+                        clearBtn.classList.add('hidden');
+                    }
+
+                    const pageUrl = new URL(window.location);
+                    pageUrl.searchParams.set('tab', 'users');
+                    if (query) {
+                        pageUrl.searchParams.set('user_search', query);
+                    } else {
+                        pageUrl.searchParams.delete('user_search');
+                    }
+                    window.history.pushState({}, '', pageUrl);
+                })
+                .catch(error => console.error('Search error:', error));
+        }
+
+        searchInput.addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                performSearch(e.target.value);
+            }, 300);
+        });
+
+        clearBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            performSearch('');
+        });
+    })();
+</script>

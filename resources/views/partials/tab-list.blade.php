@@ -28,35 +28,45 @@
             const tabs = @json(array_column($tabs, 'id'));
             const indicator = document.getElementById('tab-indicator');
 
-            const firstTab = document.getElementById(tabs[0] + '-tab');
-            if (firstTab) {
-                indicator.style.width = firstTab.offsetWidth + 'px';
-                indicator.style.height = firstTab.offsetHeight + 'px';
-                indicator.style.left = firstTab.parentElement.offsetLeft + 'px';
-                indicator.style.top = firstTab.parentElement.offsetTop + 'px';
-            }
+            const urlParams = new URLSearchParams(window.location.search);
+            const activeTab = urlParams.get('tab') || tabs[0];
 
-            tabs.forEach(function(tabId) {
+            function activateTab(tabId, updateUrl = false) {
                 const tabButton = document.getElementById(tabId + '-tab');
                 const tabPanel = document.getElementById(tabId + '-panel');
 
+                if (!tabButton || !tabPanel) return;
+
+                indicator.style.width = tabButton.offsetWidth + 'px';
+                indicator.style.height = tabButton.offsetHeight + 'px';
+                indicator.style.left = tabButton.parentElement.offsetLeft + 'px';
+                indicator.style.top = tabButton.parentElement.offsetTop + 'px';
+
+                tabs.forEach(function(id) {
+                    const btn = document.getElementById(id + '-tab');
+                    const panel = document.getElementById(id + '-panel');
+                    btn.classList.remove('text-white', 'active');
+                    btn.classList.add('text-brand-600');
+                    panel.classList.add('hidden');
+                });
+
+                tabButton.classList.add('text-white', 'active');
+                tabButton.classList.remove('text-brand-600');
+                tabPanel.classList.remove('hidden');
+
+                if (updateUrl) {
+                    const url = new URL(window.location);
+                    url.searchParams.set('tab', tabId);
+                    window.history.pushState({}, '', url);
+                }
+            }
+
+            activateTab(activeTab);
+
+            tabs.forEach(function(tabId) {
+                const tabButton = document.getElementById(tabId + '-tab');
                 tabButton.addEventListener('click', function() {
-                    indicator.style.width = tabButton.offsetWidth + 'px';
-                    indicator.style.height = tabButton.offsetHeight + 'px';
-                    indicator.style.left = tabButton.parentElement.offsetLeft + 'px';
-                    indicator.style.top = tabButton.parentElement.offsetTop + 'px';
-
-                    tabs.forEach(function(id) {
-                        const btn = document.getElementById(id + '-tab');
-                        const panel = document.getElementById(id + '-panel');
-                        btn.classList.remove('text-white', 'active');
-                        btn.classList.add('text-brand-600');
-                        panel.classList.add('hidden');
-                    });
-
-                    tabButton.classList.add('text-white', 'active');
-                    tabButton.classList.remove('text-brand-600');
-                    tabPanel.classList.remove('hidden');
+                    activateTab(tabId, true);
                 });
             });
         });

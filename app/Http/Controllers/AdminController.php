@@ -22,10 +22,42 @@ class AdminController extends Controller
 
         try {
             $perPage = $request->query('limit', 20);
-            $users = $this->userRepository->getPaginated($perPage);
-            $tags = \App\Models\Tag::withCount('content')->orderBy('name')->paginate(10);
+            $userSearch = $request->query('user_search');
+            $tagSearch = $request->query('tag_search');
+            
+            $usersQuery = User::query()
+                ->where('username', 'NOT LIKE', 'deleted-%');
+            
+            if ($userSearch) {
+                $usersQuery->where(function($query) use ($userSearch) {
+                    $query->where('username', 'ILIKE', '%' . $userSearch . '%')
+                          ->orWhere('email', 'ILIKE', '%' . $userSearch . '%');
+                });
+            }
+            
+            $users = $usersQuery->orderBy('id', 'asc')->paginate($perPage)->appends(['user_search' => $userSearch]);
+            
+            $tagsQuery = \App\Models\Tag::withCount('content');
+            
+            if ($tagSearch) {
+                $tagsQuery->where('name', 'ILIKE', '%' . $tagSearch . '%');
+            }
+            
+            $tags = $tagsQuery->orderBy('name')->paginate(10)->appends(['tag_search' => $tagSearch]);
 
             if ($request->wantsJson()) {
+                $type = $request->query('type');
+                if ($type === 'users') {
+                    return response()->json([
+                        'html' => view('admin.partials.users-table', compact('users'))->render(),
+                        'pagination' => $users->links()->render()
+                    ]);
+                } elseif ($type === 'tags') {
+                    return response()->json([
+                        'html' => view('admin.partials.tags-table', compact('tags'))->render(),
+                        'pagination' => $tags->links()->render()
+                    ]);
+                }
                 return $this->sendResponse($users, 'Users retrieved successfully.');
             }
 
