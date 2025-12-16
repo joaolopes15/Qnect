@@ -82,4 +82,14 @@
         @endphp
         @include('partials.tab-list', ['tabs' => $tabs])
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const successMessage = sessionStorage.getItem('profileUpdateSuccess');
+            if (successMessage) {
+                window.showToast(successMessage, 'success', 3000);
+                sessionStorage.removeItem('profileUpdateSuccess');
+            }
+        });
+    </script>
 @endsection
