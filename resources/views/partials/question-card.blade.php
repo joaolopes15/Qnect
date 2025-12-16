@@ -1,17 +1,23 @@
+@props(['question', 'showAuthor' => true])
+
 <article
     class="p-4 block group relative bg-white rounded-lg border border-gray-200 shadow-sm space-y-2 hover:shadow-md transition-shadow">
     <header class="flex flex-col">
-        <div class="flex flex-row items-center gap-2 relative z-10 w-fit">
-            <img src="{{ $question->content->author->getProfilePicture() }}"
-                alt="{{ $question->content->author->username }}" class="w-6 h-6 rounded-full object-cover">
-            <span>
-                <a href="{{ url('/users/' . $question->content->author->username) }}"
-                    class="text-sm font-semibold text-gray-600 hover:text-brand-600 transition-colors">{{ $question->content->author->username }}</a>
-                •
-                <span class="text-xs text-gray-600">{{ $question->content->creation_date->diffForHumans() }}</span>
-            </span>
-        </div>
-        <h2 class="text-lg font-semibold text-gray-900 mt-2">
+        @if ($showAuthor)
+            <div class="flex flex-row items-center gap-2 relative z-10 w-fit">
+                <img src="{{ $question->content->author->getProfilePicture() }}"
+                    alt="{{ $question->content->author->username }}" class="w-6 h-6 rounded-full object-cover">
+                <span>
+                    <a href="{{ url('/users/' . $question->content->author->username) }}"
+                        class="text-sm font-semibold text-gray-600 hover:text-brand-600 transition-colors">{{ $question->content->author->username }}</a>
+                    •
+                    <p class="text-xs text-gray-600">{{ $question->content->creation_date->diffForHumans() }}</p>
+                </span>
+            </div>
+        @else
+            <p class="text-xs text-gray-600">{{ $question->content->creation_date->diffForHumans() }}</p>
+        @endif
+        <h2 class="text-lg font-semibold text-gray-900 {{ $showAuthor ? 'mt-2' : '' }}">
             <a href="{{ route('questions.show', ['id' => $question->id]) }}" class="before:absolute before:inset-0">
                 {{ $question->title }}
             </a>

@@ -1,3 +1,5 @@
+@props(['answer', 'showAuthor' => true])
+
 <article
     class="block group relative bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
     <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 rounded-t-lg">
@@ -10,17 +12,21 @@
         </span>
     </div>
 
-    <div class="p-4 space-y-2">
-        <header class="flex flex-row items-center gap-2">
-            <img src="{{ $answer->content->author->getProfilePicture() }}" alt="{{ $answer->content->author->username }}"
-                class="w-6 h-6 rounded-full object-cover">
-            <span>
-                <a href="{{ url('/users/' . $answer->content->author->username) }}"
-                    class="text-sm font-semibold text-gray-600 hover:text-brand-600 transition-colors relative z-10">{{ $answer->content->author->username }}</a>
-                •
-                <span class="text-xs text-gray-600">{{ $answer->content->creation_date->diffForHumans() }}</span>
-            </span>
-        </header>
+    <div class="p-4 space-y-2 h-fit">
+        @if ($showAuthor)
+            <header class="flex flex-row items-center gap-2">
+                <img src="{{ $answer->content->author->getProfilePicture() }}"
+                    alt="{{ $answer->content->author->username }}" class="w-6 h-6 rounded-full object-cover">
+                <span>
+                    <a href="{{ url('/users/' . $answer->content->author->username) }}"
+                        class="text-sm font-semibold text-gray-600 hover:text-brand-600 transition-colors relative z-10">{{ $answer->content->author->username }}</a>
+                    •
+                    <p class="text-xs text-gray-600">{{ $answer->content->creation_date->diffForHumans() }}</p>
+                </span>
+            </header>
+        @else
+            <p class="text-xs text-gray-600">{{ $answer->content->creation_date->diffForHumans() }}</p>
+        @endif
 
         <section class="text-gray-800 prose max-w-full text-sm wrap-break-word">
             <a href="{{ route('answers.show', $answer->id) }}" class="before:absolute before:inset-0">
