@@ -70,6 +70,10 @@ class GoogleController extends Controller
 
             Auth::login($new_user);
         } else {
+            if ($user->isDeleted()) {
+                return redirect('/login')->with('error', 'This account has been deleted.');
+            }
+            
             Auth::login($user);
         }
 

@@ -15,7 +15,10 @@ class UserRepository extends BaseRepository
 
     public function getPaginated(int $perPage): LengthAwarePaginator
     {
-        return $this->model->orderBy('id', 'asc')->paginate($perPage);
+        return $this->model
+            ->where('username', 'NOT LIKE', 'deleted-%')
+            ->orderBy('id', 'asc')
+            ->paginate($perPage);
     }
 
     public function create(array $data): User
@@ -94,5 +97,18 @@ class UserRepository extends BaseRepository
         });
 
         return $answers;
+    }
+
+    public function deleteAccount(User $user): bool
+    {
+        $data = [
+            'username' => 'deleted-' . $user->id,
+            'email' => $user->email . '-deleted',
+            'password' => null,
+            'profile_picture' => null,
+            'id_oauth' => null,
+        ];
+
+        return parent::update($user, $data);
     }
 }

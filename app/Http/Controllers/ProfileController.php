@@ -132,4 +132,31 @@ class ProfileController extends Controller
             return back()->withErrors('Error updating profile picture.');
         }
     }
+
+    public function destroy(Request $request)
+    {
+        $user = Auth::user();
+
+        $this->authorize('delete', $user);
+
+        try {
+            $this->userRepository->deleteAccount($user);
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse([], 'Account deleted successfully.');
+            }
+
+            return redirect()->route('home')
+                ->with('status', 'account-deleted');
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
+                return $this->sendError('Error deleting account.', [], 500);
+            }
+            return back()->withErrors('Error deleting account.');
+        }
+    }
 }

@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Repositories\UserRepository;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Exception;
 
 class UserController extends Controller
 {
@@ -21,15 +21,21 @@ class UserController extends Controller
     {
         $perPage = $request->query('limit', 20);
         $users = $this->userRepository->getPaginated($perPage);
+
         return $this->sendResponse($users, 'Users retrieved successfully.');
     }
 
     public function show(Request $request, User $user)
     {
+        if ($user->isDeleted()) {
+            return redirect()->back()->with('error', 'The requested user profile does not exist.');
+        }
+
         if ($user->id == auth()->id()) {
             if ($request->wantsJson()) {
                 return $this->sendResponse($user, 'User retrieved successfully.');
             }
+
             return redirect()->route('profile.show');
         }
 
@@ -43,14 +49,14 @@ class UserController extends Controller
         return view('pages.profile', [
             'user' => $user,
             'questions' => $questions,
-            'answers' => $answers
+            'answers' => $answers,
         ]);
     }
 
     public function questions(Request $request, ?User $user)
     {
         try {
-            if (!$user) {
+            if (! $user) {
                 abort(404);
             }
 
@@ -63,17 +69,18 @@ class UserController extends Controller
 
             return view('dashboard.questions', ['questions' => $questions, 'profileUser' => $user]);
         } catch (Exception $e) {
-             if ($request->wantsJson()) {
+            if ($request->wantsJson()) {
                 return $this->sendError('Error fetching questions.', [], 500);
             }
+
             return back()->withErrors('Error fetching questions.');
         }
     }
 
     public function answers(Request $request, ?User $user)
     {
-         try {
-            if (!$user) {
+        try {
+            if (! $user) {
                 abort(404);
             }
 
@@ -85,10 +92,11 @@ class UserController extends Controller
             }
 
             return view('dashboard.answers', ['answers' => $answers, 'profileUser' => $user]);
-         } catch (Exception $e) {
-             if ($request->wantsJson()) {
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
                 return $this->sendError('Error fetching answers.', [], 500);
             }
+
             return back()->withErrors('Error fetching answers.');
         }
     }

@@ -101,4 +101,9 @@ class User extends Authenticatable
     {
         return FileController::get('profiles', $this->id);
     }
+
+    public function isDeleted(): bool
+    {
+        return str_starts_with($this->username, 'deleted-');
+    }
 }

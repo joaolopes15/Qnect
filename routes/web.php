@@ -51,6 +51,7 @@ Route::controller(ProfileController::class)->group(function () {
     Route::patch('/profile', 'update')->name('profile.update');
     Route::put('/profile/password', 'updatePassword')->name('profile.update.password');
     Route::post('/profile/picture', 'updateProfilePicture')->name('profile.update.picture');
+    Route::delete('/profile', 'destroy')->name('profile.destroy');
 })->middleware('auth');
 
 // Question related endpoints

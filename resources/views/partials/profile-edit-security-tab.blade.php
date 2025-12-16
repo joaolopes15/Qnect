@@ -103,7 +103,7 @@
                 certain.
             </p>
         </div>
-        <form method="POST"
+        <form method="POST" action="{{ route('profile.destroy') }}"
             onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
             @csrf
             @method('DELETE')
