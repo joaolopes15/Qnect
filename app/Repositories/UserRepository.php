@@ -59,7 +59,6 @@ class UserRepository extends BaseRepository
             ->withCount('comments')
             ->paginate($perPage);
 
-        // Calculate votes_count for each answer's content
         $answers->each(function ($answer) {
             $answer->content->votes_count = $answer->content->votes->sum(function ($vote) {
                 return $vote->value === '+1' ? 1 : ($vote->value === '-1' ? -1 : 0);
@@ -88,7 +87,6 @@ class UserRepository extends BaseRepository
             ->withCount('comments')
             ->get();
 
-        // Calculate votes_count for each answer's content
         $answers->each(function ($answer) {
             $answer->content->votes_count = $answer->content->votes->sum(function ($vote) {
                 return $vote->value === '+1' ? 1 : ($vote->value === '-1' ? -1 : 0);

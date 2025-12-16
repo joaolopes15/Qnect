@@ -13,14 +13,6 @@ class VoteRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    /**
-     * Handle voting on content (question or answer)
-     * 
-     * @param int $contentId The content ID to vote on
-     * @param string $voteValue The vote value (+1 or -1)
-     * @param int|null $userId The user ID (defaults to authenticated user)
-     * @return array ['vote_count', 'user_vote', 'action']
-     */
     public function handleVote(int $contentId, string $voteValue, ?int $userId = null): array
     {
         $userId = $userId ?? Auth::id();
@@ -33,21 +25,18 @@ class VoteRepository extends BaseRepository
 
             if ($existingVote) {
                 if ($existingVote->value === $voteValue) {
-                    // Remove vote if clicking the same button
                     DB::table('new_vote_notification')
                         ->where('id_vote', $existingVote->id)
                         ->delete();
                     $existingVote->delete();
                     $action = 'removed';
                 } else {
-                    // Update vote if clicking opposite button
                     $existingVote->value = $voteValue;
                     $existingVote->date = now()->toDateString();
                     $existingVote->save();
                     $action = 'updated';
                 }
             } else {
-                // Create new vote
                 $this->model->create([
                     'value' => $voteValue,
                     'date' => now()->toDateString(),
@@ -57,10 +46,8 @@ class VoteRepository extends BaseRepository
                 $action = 'created';
             }
 
-            // Calculate total vote count
             $voteCount = $this->getVoteCount($contentId);
 
-            // Get current user's vote
             $userVote = $this->getUserVote($contentId, $userId);
 
             return [
@@ -71,12 +58,6 @@ class VoteRepository extends BaseRepository
         });
     }
 
-    /**
-     * Get the total vote count for a content
-     * 
-     * @param int $contentId
-     * @return int
-     */
     public function getVoteCount(int $contentId): int
     {
         return $this->model
@@ -85,13 +66,6 @@ class VoteRepository extends BaseRepository
             ->sum(fn($v) => $v->value === '+1' ? 1 : -1);
     }
 
-    /**
-     * Get a user's vote on a specific content
-     * 
-     * @param int $contentId
-     * @param int|null $userId
-     * @return string|null
-     */
     public function getUserVote(int $contentId, ?int $userId = null): ?string
     {
         $userId = $userId ?? Auth::id();

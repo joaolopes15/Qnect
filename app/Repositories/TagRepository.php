@@ -12,11 +12,6 @@ class TagRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    /**
-     * Get all tags ordered by name
-     * 
-     * @return Collection
-     */
     public function getAllOrdered(): Collection
     {
         return $this->model->orderBy('name')->get();
