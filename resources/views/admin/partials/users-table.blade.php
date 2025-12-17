@@ -35,15 +35,26 @@
                             <div class="flex items-center">
                                 <img src="{{ $user->getProfilePicture() }}" alt="{{ $user->username }}"
                                     class="w-8 h-8 rounded-full object-cover mr-3">
-                                <div>
+                                <div class="flex flex-col">
                                     <a href="{{ route('users.show', $user) }}"
                                         class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors">
                                         {{ $user->username }}
                                     </a>
-                                    @if ($user->is_banned)
+                                    @if ($user->isBanned())
                                         <span
-                                            class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800">
                                             Banned
+                                        </span>
+                                    @endif
+                                    @if ($user->isAdmin())
+                                        <span
+                                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800 mt-1">
+                                            Admin
+                                        </span>
+                                    @elseif ($user->isModerator())
+                                        <span
+                                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 mt-1">
+                                            Moderator
                                         </span>
                                     @endif
                                 </div>

@@ -447,7 +447,15 @@
                                         window.showToast(data.message ||
                                             'User deleted successfully!', 'success');
                                         modal.close();
-                                        refreshUsersTable();
+
+                                        if (data.data && data.data.deleted_self) {
+                                            setTimeout(() => {
+                                                window.location.href =
+                                                    '{{ route('login') }}';
+                                            }, 1500);
+                                        } else {
+                                            refreshUsersTable();
+                                        }
                                     } else {
                                         window.showToast(data.message ||
                                             'Failed to delete user', 'error');

@@ -243,10 +243,24 @@ class AdminController extends Controller
         }
 
         try {
+            $isDeletingSelf = auth()->check() && auth()->id() === $user->id;
+
             $this->userRepository->deleteAccount($user);
 
+            if ($isDeletingSelf) {
+                auth()->logout();
+                request()->session()->invalidate();
+                request()->session()->regenerateToken();
+            }
+
             if (request()->wantsJson()) {
-                return $this->sendResponse(null, 'User deleted successfully.');
+                return $this->sendResponse([
+                    'deleted_self' => $isDeletingSelf,
+                ], 'User deleted successfully.');
+            }
+
+            if ($isDeletingSelf) {
+                return redirect()->route('login')->with('success', 'Your account has been deleted successfully.');
             }
 
             return redirect()->route('admin.index')->with('success', 'User deleted successfully.');
