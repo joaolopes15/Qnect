@@ -188,155 +188,31 @@
 
         @include('partials.answer-form', ['question' => $question])
 
-        {{-- Answers List --}}
-        <h2 class="text-xl font-bold text-gray-900 mb-4">
-            {{ $question->answers->count() }} {{ Str::plural('Answer', $question->answers->count()) }}
-        </h2>
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-brand-600">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                {{ $question->answers->count() }} {{ Str::plural('Answer', $question->answers->count()) }}
+            </h2>
+        </div>
 
         <div id="answers-container" class="space-y-6">
             @forelse($question->answers as $answer)
-                @php
-                    $voteCount = $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
-                    $userVote = auth()->check() ? $answer->votes->firstWhere('id_voter', auth()->id())?->value : null;
-                @endphp
-                <div id="answer-{{ $answer->id }}" class="group">
-                    <div
-                        class="answer-card bg-white border border-gray-200 rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="flex items-center gap-2">
-                                <img src="{{ $answer->content->author->getProfilePicture() }}"
-                                    alt="{{ $answer->content->author->username ?? 'Unknown' }}"
-                                    class="w-8 h-8 rounded-full object-cover">
-                                <span
-                                    class="text-sm font-medium text-gray-900">{{ $answer->content->author->username ?? 'Unknown' }}</span>
-                                <span class="text-xs text-gray-500">•
-                                    {{ \Carbon\Carbon::parse($answer->content->creation_date)->diffForHumans() }}</span>
-                            </div>
-                            @if (
-                                $answer->content->last_edited_date &&
-                                    (string) $answer->content->last_edited_date !== (string) $answer->content->creation_date)
-                                <span class="text-xs text-gray-400">edited</span>
-                            @endif
-                        </div>
-
-                        {{-- Content --}}
-                        <div id="display-answer-{{ $answer->id }}"
-                            class="prose max-w-none text-gray-800 mb-4 leading-relaxed">
-                            {!! nl2br(e($answer->content->content_body)) !!}
-                        </div>
-
-                        {{-- Edit Answer Form --}}
-                        <div id="edit-answer-container-{{ $answer->id }}" class="hidden mb-4">
-                            <form action="{{ route('answers.update', $answer->id) }}" method="POST">
-                                @csrf
-                                @method('PATCH')
-                                <textarea id="answer-input-{{ $answer->id }}" name="content_body" rows="4"
-                                    class="w-full border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ $answer->content->content_body }}</textarea>
-                            </form>
-                        </div>
-
-                        {{-- Actions Footer --}}
-                        <div class="flex items-center gap-2 pt-4 border-t border-gray-50 text-xs">
-                            @php
-                                $aVoteStyle = '';
-                                if ($voteCount > 0) {
-                                    $aVoteStyle = 'bg-brand-50 text-brand-600';
-                                } elseif ($voteCount < 0) {
-                                    $aVoteStyle = 'bg-red-50 text-red-600';
-                                } else {
-                                    $aVoteStyle = 'bg-gray-100 text-gray-700';
-                                }
-                            @endphp
-                            {{-- Voting --}}
-                            <div class="vote-btn answer-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} cursor-pointer transition-colors"
-                                data-answer-id="{{ $answer->id }}" data-vote-value="+1"
-                                data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" class="w-4 h-4">
-                                    <path
-                                        d="M9 13a1 1 0 0 0-1-1H5.061a1 1 0 0 1-.75-1.811l6.836-6.835a1.207 1.207 0 0 1 1.707 0l6.835 6.835a1 1 0 0 1-.75 1.811H16a1 1 0 0 0-1 1v6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z" />
-                                </svg>
-                                <span>Upvote</span>
-                            </div>
-
-                            <div class="px-2 py-1 rounded-md text-xs select-none {{ $aVoteStyle }}">
-                                <span id="vote-count-answer-{{ $answer->id }}">{{ $voteCount }}</span>
-                            </div>
-
-                            <div class="vote-btn answer-downvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '-1' ? 'bg-red-100 text-red-700 font-semibold' : 'bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700' }} cursor-pointer transition-colors"
-                                data-answer-id="{{ $answer->id }}" data-vote-value="-1"
-                                data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" class="w-4 h-4">
-                                    <path
-                                        d="M15 11a1 1 0 0 0 1 1h2.939a1 1 0 0 1 .75 1.811l-6.835 6.836a1.207 1.207 0 0 1-1.707 0L4.31 13.81a1 1 0 0 1 .75-1.811H8a1 1 0 0 0 1-1V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1z" />
-                                </svg>
-                                <span>Downvote</span>
-                            </div>
-
-                            @auth
-                                @can('reply', $answer)
-                                    <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
-                                        class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 cursor-pointer transition-colors">Reply</button>
-                                @endcan
-
-                                @can('update', $answer)
-                                    <button id="edit-answer-btn-{{ $answer->id }}"
-                                        class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 cursor-pointer transition-colors">Edit</button>
-                                    <button id="save-answer-btn-{{ $answer->id }}"
-                                        class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700 font-medium cursor-pointer transition-colors">Save</button>
-                                    <button id="cancel-answer-btn-{{ $answer->id }}"
-                                        class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 cursor-pointer transition-colors">Cancel</button>
-                                @endcan
-
-                                @can('delete', $answer)
-                                    <button id="delete-answer-btn-{{ $answer->id }}"
-                                        class="px-2 py-1 rounded-md flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 cursor-pointer transition-colors delete-answer-btn"
-                                        data-answer-id="{{ $answer->id }}" data-question-id="{{ $question->id }}"
-                                        data-delete-url="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}">
-                                        Delete
-                                    </button>
-                                @endcan
-                            @endauth
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Reply Form --}}
-                <div id="reply-answer-form-{{ $answer->id }}" class="ml-12 mt-4 hidden">
-                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                        <div class="text-xs text-gray-500 mb-2">Reply to
-                            {{ $answer->content->author->username ?? 'user' }}</div>
-                        <form action="{{ route('answers.comments.store', $answer->id) }}" method="POST"
-                            class="reply-form">
-                            @csrf
-                            <textarea name="content_body" rows="3"
-                                class="w-full border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm"
-                                placeholder="Write a reply..."></textarea>
-                            <div class="flex justify-end gap-2 mt-2">
-                                <button type="button" onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
-                                    class="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900">Cancel</button>
-                                <button type="submit"
-                                    class="px-3 py-1.5 text-sm bg-brand-600 text-white rounded-md hover:bg-brand-700 shadow-sm">Post
-                                    Reply</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                {{-- Comments --}}
-                @if ($answer->comments && $answer->comments->count() > 0)
-                    <div class="ml-12 space-y-3 pl-4 border-l-2 border-gray-100">
-                        @foreach ($answer->comments as $comment)
-                            @include('partials.comment', ['comment' => $comment])
-                        @endforeach
-                    </div>
-                @endif
+                @include('partials.answer', ['answer' => $answer, 'question' => $question])
             @empty
-                <div class="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-                    <p class="text-gray-500">No answers yet. Be the first to share your knowledge!</p>
+                <div
+                    class="text-center py-16 bg-linear-to-br from-gray-50 to-gray-100 rounded-lg border-2 border-dashed border-gray-300">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-white rounded-full mb-4 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="w-8 h-8 text-gray-400">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                    </div>
+                    <p class="text-gray-600 font-medium mb-1">No answers yet</p>
+                    <p class="text-sm text-gray-500">Be the first to share your knowledge and help the community!</p>
                 </div>
             @endforelse
         </div>
