@@ -11,10 +11,10 @@
                 Clear
             </button>
         </div>
-        <a href="{{ route('admin.users.create') }}"
-            class="inline-flex items-center px-4 py-2 bg-brand-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-brand-700 transition-all duration-200 hover:shadow-md">
-            Create New User
-        </a>
+        <button type="button" id="create-user-btn"
+            class="inline-flex items-center px-4 py-2 bg-brand-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-brand-700 transition-all duration-200 hover:shadow-md cursor-pointer">
+            Create User
+        </button>
     </div>
 
     <div id="users-table-container">
@@ -28,6 +28,10 @@
             </div>
         @endif
     </div>
+</div>
+
+<div style="display: none;">
+    @include('admin.partials.create-user-form')
 </div>
 
 <script>
@@ -86,4 +90,89 @@
             performSearch('');
         });
     })();
+
+    document.getElementById('create-user-btn').addEventListener('click', function() {
+        const form = document.getElementById('create-user-form').cloneNode(true);
+        const passwordInput = form.querySelector('#password');
+        const confirmInput = form.querySelector('#password_confirmation');
+        const errorMsg = form.querySelector('#password-error');
+
+        function validatePasswords() {
+            if (confirmInput.value && passwordInput.value !== confirmInput.value) {
+                confirmInput.classList.add('border-red-500');
+                errorMsg.classList.remove('hidden');
+                return false;
+            } else {
+                confirmInput.classList.remove('border-red-500');
+                errorMsg.classList.add('hidden');
+                return true;
+            }
+        }
+
+        function validateForm() {
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return false;
+            }
+
+            if (!validatePasswords()) {
+                return false;
+            }
+
+            return true;
+        }
+
+        passwordInput.addEventListener('input', validatePasswords);
+        confirmInput.addEventListener('input', validatePasswords);
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+        });
+
+        showModal({
+            title: 'Create New User',
+            content: form,
+            buttons: [{
+                    text: 'Cancel',
+                    class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
+                    onClick: (modal) => modal.close()
+                },
+                {
+                    text: 'Create User',
+                    class: 'px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors cursor-pointer',
+                    onClick: (modal) => {
+                        if (validateForm()) {
+                            const formData = new FormData(form);
+
+                            fetch(form.action, {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                        'Accept': 'application/json'
+                                    },
+                                    body: formData
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        window.showToast(data.message ||
+                                            'User created successfully!', 'success');
+                                        modal.close();
+                                    } else {
+                                        window.showToast(data.message ||
+                                            'Failed to create user', 'error');
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Error:', error);
+                                    window.showToast(
+                                        'An error occurred while creating the user',
+                                        'error');
+                                });
+                        }
+                    }
+                }
+            ]
+        });
+    });
 </script>
