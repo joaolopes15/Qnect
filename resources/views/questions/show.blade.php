@@ -9,8 +9,10 @@
             $qVoteStyle = '';
             if ($questionVoteCount > 0) {
                 $qVoteStyle = 'bg-brand-50 text-brand-600';
-            } else {
+            } elseif ($questionVoteCount < 0) {
                 $qVoteStyle = 'bg-red-50 text-red-600';
+            } else {
+                $qVoteStyle = 'bg-gray-100 text-gray-700';
             }
         @endphp
 

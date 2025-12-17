@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tagsSearch.addEventListener('input', (e) => {
                 const searchTerm = e.target.value.toLowerCase();
                 const options = tagsDropdown.querySelectorAll('.tag-option');
-                
+
                 options.forEach(option => {
                     const tagName = option.dataset.tagName;
                     if (tagName.includes(searchTerm)) {
@@ -87,20 +87,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const container = document.getElementById(`selected-tags-${qId}`);
             const hiddenInput = document.getElementById(`tags-input-${qId}`);
             const checkboxes = document.querySelectorAll(`#tags-dropdown-${qId} input[type="checkbox"]:checked`);
-            
+
             const selectedTags = Array.from(checkboxes).map(cb => cb.value);
-            
+
             container.innerHTML = selectedTags.map(tag => `
                 <span class="inline-flex items-center px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-sm selected-tag" data-tag="${tag}">
                     ${tag}
                     <button type="button" class="ml-1 text-gray-500 hover:text-red-600" onclick="removeTag('${qId}', '${tag}')">&times;</button>
                 </span>
             `).join('');
-            
+
             hiddenInput.value = selectedTags.join(' ');
         }
 
-        window.removeTag = function(qId, tagName) {
+        window.removeTag = function (qId, tagName) {
             const checkbox = document.querySelector(`#tags-dropdown-${qId} input[value="${tagName}"]`);
             if (checkbox) {
                 checkbox.checked = false;
@@ -202,23 +202,23 @@ document.addEventListener('DOMContentLoaded', () => {
                                     },
                                     body: formData
                                 })
-                                .then(response => response.json())
-                                .then(data => {
-                                    if (data.success) {
-                                        window.showToast(data.message || 'Question deleted successfully!', 'success');
-                                        modal.close();
-                                        // Redirect to questions list
-                                        setTimeout(() => {
-                                            window.location.href = '/questions';
-                                        }, 1000);
-                                    } else {
-                                        window.showToast(data.message || 'Failed to delete question', 'error');
-                                    }
-                                })
-                                .catch(error => {
-                                    console.error('Error:', error);
-                                    window.showToast('An error occurred while deleting the question', 'error');
-                                });
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.success) {
+                                            window.showToast(data.message || 'Question deleted successfully!', 'success');
+                                            modal.close();
+                                            // Redirect to questions list
+                                            setTimeout(() => {
+                                                window.location.href = '/questions';
+                                            }, 1000);
+                                        } else {
+                                            window.showToast(data.message || 'Failed to delete question', 'error');
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Error:', error);
+                                        window.showToast('An error occurred while deleting the question', 'error');
+                                    });
                             }
                         }
                     ]
@@ -296,60 +296,60 @@ document.addEventListener('DOMContentLoaded', () => {
                 handleAjaxSubmit(form, editContainer, display, display, null, [editBtn, deleteBtn], [saveBtn, cancelBtn]);
             }
         });
-    }
 
-    // Delegated listener for ANSWER DELETE buttons
-    container.addEventListener('click', (e) => {
-        if (e.target.classList.contains('delete-answer-btn') || e.target.closest('.delete-answer-btn')) {
-            const btn = e.target.classList.contains('delete-answer-btn') ? e.target : e.target.closest('.delete-answer-btn');
-            const answerId = btn.dataset.answerId;
-            const deleteUrl = btn.dataset.deleteUrl;
+        // Delegated listener for ANSWER DELETE buttons
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-answer-btn') || e.target.closest('.delete-answer-btn')) {
+                const btn = e.target.classList.contains('delete-answer-btn') ? e.target : e.target.closest('.delete-answer-btn');
+                const answerId = btn.dataset.answerId;
+                const deleteUrl = btn.dataset.deleteUrl;
 
-            showModal({
-                title: 'Delete Answer',
-                content: '<p class="text-gray-600">Are you sure you want to delete this answer? This action cannot be undone.</p>',
-                buttons: [
-                    {
-                        text: 'Cancel',
-                        class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
-                        onClick: (modal) => modal.close()
-                    },
-                    {
-                        text: 'Delete Answer',
-                        class: 'px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer',
-                        onClick: (modal) => {
-                            const formData = new FormData();
-                            formData.append('_method', 'DELETE');
-                            formData.append('_token', document.querySelector('meta[name="csrf-token"]').content);
+                showModal({
+                    title: 'Delete Answer',
+                    content: '<p class="text-gray-600">Are you sure you want to delete this answer? This action cannot be undone.</p>',
+                    buttons: [
+                        {
+                            text: 'Cancel',
+                            class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
+                            onClick: (modal) => modal.close()
+                        },
+                        {
+                            text: 'Delete Answer',
+                            class: 'px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer',
+                            onClick: (modal) => {
+                                const formData = new FormData();
+                                formData.append('_method', 'DELETE');
+                                formData.append('_token', document.querySelector('meta[name="csrf-token"]').content);
 
-                            fetch(deleteUrl, {
-                                method: 'POST',
-                                headers: {
-                                    'X-Requested-With': 'XMLHttpRequest',
-                                    'Accept': 'application/json'
-                                },
-                                body: formData
-                            })
-                            .then(response => response.json())
-                            .then(data => {
-                                if (data.success) {
-                                    window.showToast(data.message || 'Answer deleted successfully!', 'success');
-                                    modal.close();
-                                    handleAjaxDeleteSuccess(data.data);
-                                } else {
-                                    window.showToast(data.message || 'Failed to delete answer', 'error');
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error:', error);
-                                window.showToast('An error occurred while deleting the answer', 'error');
-                            });
+                                fetch(deleteUrl, {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                        'Accept': 'application/json'
+                                    },
+                                    body: formData
+                                })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.success) {
+                                            window.showToast(data.message || 'Answer deleted successfully!', 'success');
+                                            modal.close();
+                                            handleAjaxDeleteSuccess(data.data);
+                                        } else {
+                                            window.showToast(data.message || 'Failed to delete answer', 'error');
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Error:', error);
+                                        window.showToast('An error occurred while deleting the answer', 'error');
+                                    });
+                            }
                         }
-                    }
-                ]
-            });
-        }
-    });
+                    ]
+                });
+            }
+        });
+    }
 
     const answerForm = document.getElementById('answer-form');
     if (answerForm) {
@@ -389,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('Error posting answer.');
+                window.showToast('Error posting answer.', 'error');
             }
         });
     }
@@ -496,7 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="bg-white p-4">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-3">
-                                <img src="${data.author_picture || '/images/default-avatar.png'}" 
+                                <img src="${data.author_picture || '/images/default-avatar.png'}"
                                     alt="${data.author ?? 'Unknown'}"
                                     class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm">
                                 <div>
@@ -693,20 +693,20 @@ document.addEventListener('DOMContentLoaded', () => {
                                 },
                                 body: formData
                             })
-                            .then(response => response.json())
-                            .then(data => {
-                                if (data.success) {
-                                    window.showToast(data.message || 'Comment deleted successfully!', 'success');
-                                    modal.close();
-                                    handleAjaxDeleteSuccess(data.data);
-                                } else {
-                                    window.showToast(data.message || 'Failed to delete comment', 'error');
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error:', error);
-                                window.showToast('An error occurred while deleting the comment', 'error');
-                            });
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        window.showToast(data.message || 'Comment deleted successfully!', 'success');
+                                        modal.close();
+                                        handleAjaxDeleteSuccess(data.data);
+                                    } else {
+                                        window.showToast(data.message || 'Failed to delete comment', 'error');
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Error:', error);
+                                    window.showToast('An error occurred while deleting the comment', 'error');
+                                });
                         }
                     }
                 ]
@@ -782,7 +782,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (err) {
             console.error(err);
-            alert('Error updating content.');
+            window.showToast('Error updating content.', 'error');
         }
     }
 
@@ -857,11 +857,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 window.showToast(data.message || 'Operation successful', 'success');
             } else {
-                alert(data.message || 'Error posting reply.');
+                window.showToast(data.message || 'Error posting reply.', 'error');
             }
         } catch (err) {
             console.error(err);
-            alert('An error occurred.');
+            window.showToast('An error occurred.', 'error');
         } finally {
             if (submitBtn) submitBtn.disabled = false;
         }
