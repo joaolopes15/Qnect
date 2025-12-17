@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Administrator;
+use App\Models\AdminCreateAdmin;
+use App\Models\AdminCreateModerator;
+use App\Models\AdminManageReader;
 use App\Models\Moderator;
 use App\Models\User;
 use App\Repositories\UserRepository;
@@ -107,6 +110,15 @@ class AdminController extends Controller
         try {
             $user = $this->userRepository->create($request->only('username', 'email', 'password', 'is_banned'));
 
+            if (auth()->user()->isAdmin()) {
+                AdminManageReader::create([
+                    'id_admin' => auth()->id(),
+                    'id_reader' => $user->id,
+                    'action_date' => now(),
+                    'action_type' => 'create',
+                ]);
+            }
+
             if ($request->wantsJson()) {
                 return $this->sendResponse($user, 'User created successfully.');
             }
@@ -170,6 +182,14 @@ class AdminController extends Controller
                 'moderator_since' => now(),
             ]);
 
+            if (auth()->user()->isAdmin()) {
+                AdminCreateModerator::create([
+                    'id_admin' => auth()->id(),
+                    'id_moderator' => $user->id,
+                    'creation_date' => now(),
+                ]);
+            }
+
             return redirect()->route('admin.index')->with('success', 'User promoted to moderator successfully.');
         } catch (Exception $e) {
             return back()->withErrors('Error promoting user to moderator: '.$e->getMessage());
@@ -189,6 +209,14 @@ class AdminController extends Controller
                 'id_reader' => $user->id,
                 'admin_since' => now(),
             ]);
+
+            if (auth()->user()->isAdmin()) {
+                AdminCreateAdmin::create([
+                    'id_admin' => auth()->id(),
+                    'id_new_admin' => $user->id,
+                    'creation_date' => now(),
+                ]);
+            }
 
             return redirect()->route('admin.index')->with('success', 'User promoted to administrator successfully.');
         } catch (Exception $e) {
@@ -245,6 +273,15 @@ class AdminController extends Controller
         try {
             $isDeletingSelf = auth()->check() && auth()->id() === $user->id;
 
+            if (auth()->user()->isAdmin() && !$isDeletingSelf) {
+                AdminManageReader::create([
+                    'id_admin' => auth()->id(),
+                    'id_reader' => $user->id,
+                    'action_date' => now(),
+                    'action_type' => 'delete',
+                ]);
+            }
+
             $this->userRepository->deleteAccount($user);
 
             if ($isDeletingSelf) {
@@ -285,6 +322,15 @@ class AdminController extends Controller
             $user->is_banned = true;
             $user->save();
 
+            if (auth()->user()->isAdmin()) {
+                AdminManageReader::create([
+                    'id_admin' => auth()->id(),
+                    'id_reader' => $user->id,
+                    'action_date' => now(),
+                    'action_type' => 'block',
+                ]);
+            }
+
             return redirect()->route('admin.index')->with('success', 'User banned successfully.');
         } catch (Exception $e) {
             return back()->withErrors('Error banning user: '.$e->getMessage());
@@ -302,6 +348,15 @@ class AdminController extends Controller
         try {
             $user->is_banned = false;
             $user->save();
+
+            if (auth()->user()->isAdmin()) {
+                AdminManageReader::create([
+                    'id_admin' => auth()->id(),
+                    'id_reader' => $user->id,
+                    'action_date' => now(),
+                    'action_type' => 'unblock',
+                ]);
+            }
 
             return redirect()->route('admin.index')->with('success', 'User unbanned successfully.');
         } catch (Exception $e) {
