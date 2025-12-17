@@ -62,6 +62,13 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div class="flex items-center justify-end gap-2">
+                                <button type="button"
+                                    class="edit-user-btn inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors cursor-pointer"
+                                    data-user-id="{{ $user->id }}" data-user-username="{{ $user->username }}"
+                                    data-user-email="{{ $user->email }}">
+                                    Edit
+                                </button>
+
                                 @if ($user->is_banned)
                                     @can('unban', $user)
                                         <form method="POST" action="{{ route('admin.users.unban', $user) }}"
@@ -86,67 +93,6 @@
                                         </form>
                                     @endcan
                                 @endif
-
-                                @if (!$user->isModerator())
-                                    @can('promoteToModerator', $user)
-                                        <form method="POST" action="{{ route('admin.users.make-moderator', $user) }}"
-                                            class="inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to make {{ $user->username }} a moderator?')">
-                                                Make Moderator
-                                            </button>
-                                        </form>
-                                    @endcan
-                                @else
-                                    @can('demoteFromModerator', $user)
-                                        <form method="POST" action="{{ route('admin.users.remove-moderator', $user) }}"
-                                            class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to remove moderator role from {{ $user->username }}?')">
-                                                Remove Moderator
-                                            </button>
-                                        </form>
-                                    @endcan
-                                @endif
-
-                                @if (!$user->isAdmin())
-                                    @can('promoteToAdministrator', $user)
-                                        <form method="POST" action="{{ route('admin.users.make-administrator', $user) }}"
-                                            class="inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to make {{ $user->username }} an administrator?')">
-                                                Make Admin
-                                            </button>
-                                        </form>
-                                    @endcan
-                                @else
-                                    @can('demoteFromAdministrator', $user)
-                                        <form method="POST"
-                                            action="{{ route('admin.users.remove-administrator', $user) }}" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to remove administrator role from {{ $user->username }}?')">
-                                                Remove Admin
-                                            </button>
-                                        </form>
-                                    @endcan
-                                @endif
-
-                                <button type="button"
-                                    class="edit-user-btn inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors cursor-pointer"
-                                    data-user-id="{{ $user->id }}" data-user-username="{{ $user->username }}"
-                                    data-user-email="{{ $user->email }}">
-                                    Edit
-                                </button>
 
                                 <div style="display: none;">
                                     @include('admin.partials.edit-user-form', ['user' => $user])

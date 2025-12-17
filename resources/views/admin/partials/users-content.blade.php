@@ -251,6 +251,85 @@
                 e.preventDefault();
             });
 
+            form.querySelectorAll('.role-action-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const actionUrl = btn.dataset.url;
+                    const method = btn.dataset.method;
+                    const message = btn.dataset.message;
+                    const successMessage = btn.dataset.successMessage;
+
+                    window.closeModal();
+
+                    setTimeout(() => {
+                        showModal({
+                            title: 'Confirm Role Change',
+                            content: `<p class="text-gray-600">${message}</p>`,
+                            buttons: [{
+                                    text: 'Cancel',
+                                    class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
+                                    onClick: (modal) => modal.close()
+                                },
+                                {
+                                    text: 'Confirm',
+                                    class: 'px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors cursor-pointer',
+                                    onClick: (modal) => {
+                                        const formData = new FormData();
+                                        formData.append('_token',
+                                            '{{ csrf_token() }}');
+                                        if (method === 'DELETE') {
+                                            formData.append('_method',
+                                                'DELETE');
+                                        }
+
+                                        fetch(actionUrl, {
+                                                method: 'POST',
+                                                headers: {
+                                                    'X-Requested-With': 'XMLHttpRequest',
+                                                    'Accept': 'application/json'
+                                                },
+                                                body: formData
+                                            })
+                                            .then(response => response
+                                                .json())
+                                            .then(data => {
+                                                if (data.success) {
+                                                    window
+                                                        .showToast(
+                                                            successMessage,
+                                                            'success'
+                                                            );
+                                                    modal.close();
+                                                    refreshUsersTable
+                                                        ();
+                                                } else {
+                                                    window
+                                                        .showToast(
+                                                            data
+                                                            .message ||
+                                                            'Failed to change role',
+                                                            'error'
+                                                            );
+                                                }
+                                            })
+                                            .catch(error => {
+                                                console.error(
+                                                    'Error:',
+                                                    error);
+                                                window.showToast(
+                                                    'An error occurred while changing the role',
+                                                    'error');
+                                            });
+                                    }
+                                }
+                            ]
+                        });
+                    }, 350);
+                });
+            });
+
             showModal({
                 title: 'Editing ' + username,
                 content: form,
