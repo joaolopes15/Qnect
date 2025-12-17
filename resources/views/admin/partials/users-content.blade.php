@@ -91,6 +91,30 @@
         });
     })();
 
+    function refreshUsersTable() {
+        const url = new URL('{{ route('admin.index') }}', window.location.origin);
+        const searchQuery = document.getElementById('user-search-input').value;
+        url.searchParams.set('type', 'users');
+        url.searchParams.set('tab', 'users');
+        if (searchQuery) {
+            url.searchParams.set('user_search', searchQuery);
+        }
+
+        fetch(url, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('users-table-container').innerHTML = data.html;
+                document.getElementById('users-pagination-container').innerHTML = data.pagination ?
+                    `<div class="mt-6">${data.pagination}</div>` : '';
+            })
+            .catch(error => console.error('Error refreshing table:', error));
+    }
+
     document.getElementById('create-user-btn').addEventListener('click', function() {
         const form = document.getElementById('create-user-form').cloneNode(true);
         const passwordInput = form.querySelector('#password');
@@ -158,6 +182,7 @@
                                         window.showToast(data.message ||
                                             'User created successfully!', 'success');
                                         modal.close();
+                                        refreshUsersTable();
                                     } else {
                                         window.showToast(data.message ||
                                             'Failed to create user', 'error');
@@ -255,6 +280,7 @@
                                             window.showToast(data.message ||
                                                 'User updated successfully!', 'success');
                                             modal.close();
+                                            refreshUsersTable();
                                         } else {
                                             window.showToast(data.message ||
                                                 'Failed to update user', 'error');
@@ -312,6 +338,7 @@
                                         window.showToast(data.message ||
                                             'User deleted successfully!', 'success');
                                         modal.close();
+                                        refreshUsersTable();
                                     } else {
                                         window.showToast(data.message ||
                                             'Failed to delete user', 'error');
