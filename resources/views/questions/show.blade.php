@@ -121,7 +121,7 @@
                     </form>
                 </div>
 
-                <div class="flex flex-row justify-between items-center">
+                <div class="flex lg:flex-row flex-col justify-between">
                     <div id="voting-actions-{{ $question->id }}"
                         class="flex items-center gap-2 pt-4 border-t border-gray-50">
                         <div class="vote-btn question-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $questionUserVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} text-xs cursor-pointer transition-colors"
@@ -186,35 +186,7 @@
             </div>
         </div>
 
-        {{-- Answer Input --}}
-        @auth
-            @if (!$question->content->is_deleted)
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Your Answer</h3>
-                    <form id="answer-form" action="{{ route('answers.store', $question->id) }}" method="POST">
-                        @csrf
-                        <div class="mb-4">
-                            <textarea name="content_body" rows="5"
-                                class="w-full border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500"
-                                placeholder="Write your answer here..."></textarea>
-                        </div>
-                        <div class="flex justify-end">
-                            <button type="submit"
-                                class="bg-brand-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-700 transition-colors shadow-sm">
-                                Post Answer
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            @endif
-        @else
-            <div class="bg-blue-50 border border-blue-100 rounded-lg p-6 mb-8 text-center">
-                <p class="text-blue-800">
-                    Please <a href="{{ route('login') }}" class="font-semibold underline hover:text-blue-900">log in</a> to
-                    post an answer.
-                </p>
-            </div>
-        @endauth
+        @include('partials.answer-form', ['question' => $question])
 
         {{-- Answers List --}}
         <h2 class="text-xl font-bold text-gray-900 mb-4">
