@@ -141,10 +141,16 @@
                                     @endcan
                                 @endif
 
-                                <a href="{{ route('admin.users.edit', $user) }}"
-                                    class="inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
+                                <button type="button"
+                                    class="edit-user-btn inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors cursor-pointer"
+                                    data-user-id="{{ $user->id }}" data-user-username="{{ $user->username }}"
+                                    data-user-email="{{ $user->email }}">
                                     Edit
-                                </a>
+                                </button>
+
+                                <div style="display: none;">
+                                    @include('admin.partials.edit-user-form', ['user' => $user])
+                                </div>
 
                                 @can('delete', $user)
                                     <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline">

@@ -175,4 +175,102 @@
             ]
         });
     });
+
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('edit-user-btn') || e.target.closest('.edit-user-btn')) {
+            const btn = e.target.classList.contains('edit-user-btn') ? e.target : e.target.closest(
+                '.edit-user-btn');
+            const userId = btn.dataset.userId;
+            const username = btn.dataset.userUsername;
+
+            const formTemplate = document.getElementById('edit-user-form-' + userId);
+            if (!formTemplate) return;
+
+            const form = formTemplate.cloneNode(true);
+            const passwordInput = form.querySelector('.edit-password-input');
+            const confirmInput = form.querySelector('.edit-password-confirmation-input');
+            const errorMsg = form.querySelector('.edit-password-error');
+
+            function validatePasswords() {
+                if (passwordInput.value) {
+                    if (passwordInput.value !== confirmInput.value) {
+                        confirmInput.classList.add('border-red-500');
+                        errorMsg.classList.remove('hidden');
+                        return false;
+                    } else {
+                        confirmInput.classList.remove('border-red-500');
+                        errorMsg.classList.add('hidden');
+                        return true;
+                    }
+                }
+                return true;
+            }
+
+            function validateForm() {
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return false;
+                }
+
+                if (!validatePasswords()) {
+                    return false;
+                }
+
+                return true;
+            }
+
+            passwordInput.addEventListener('input', validatePasswords);
+            confirmInput.addEventListener('input', validatePasswords);
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+            });
+
+            showModal({
+                title: 'Editing ' + username,
+                content: form,
+                buttons: [{
+                        text: 'Cancel',
+                        class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
+                        onClick: (modal) => modal.close()
+                    },
+                    {
+                        text: 'Update User',
+                        class: 'px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors cursor-pointer',
+                        onClick: (modal) => {
+                            if (validateForm()) {
+                                const formData = new FormData(form);
+
+                                fetch(form.action, {
+                                        method: 'POST',
+                                        headers: {
+                                            'X-Requested-With': 'XMLHttpRequest',
+                                            'Accept': 'application/json'
+                                        },
+                                        body: formData
+                                    })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.success) {
+                                            window.showToast(data.message ||
+                                                'User updated successfully!', 'success');
+                                            modal.close();
+                                        } else {
+                                            window.showToast(data.message ||
+                                                'Failed to update user', 'error');
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Error:', error);
+                                        window.showToast(
+                                            'An error occurred while updating the user',
+                                            'error');
+                                    });
+                            }
+                        }
+                    }
+                ]
+            });
+        }
+    });
 </script>
