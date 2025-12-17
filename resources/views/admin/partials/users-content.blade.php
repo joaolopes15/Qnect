@@ -2,14 +2,25 @@
 
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row justify-between items-start gap-3">
-        <div class="flex gap-2 w-full max-w-md">
-            <input type="text" id="user-search-input" placeholder="Search users by name or email..."
-                value="{{ request('user_search') }}"
-                class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow w-full">
-            <button type="button" id="user-search-clear"
-                class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors {{ request('user_search') ? '' : 'hidden' }}">
-                Clear
-            </button>
+        <div class="flex lg:flex-row flex-col lg:w-2xl w-full gap-3">
+            <div class="flex gap-2 w-full max-w-2xl">
+                <input type="text" id="user-search-input" placeholder="Search users by name or email..."
+                    value="{{ request('user_search') }}"
+                    class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow w-full">
+                <button type="button" id="user-search-clear"
+                    class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors {{ request('user_search') ? '' : 'hidden' }}">
+                    Clear
+                </button>
+            </div>
+            <select id="user-filter-select"
+                class="lg:w-fit w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow">
+                <option value="" {{ request('user_filter') == null ? 'selected' : '' }}>All</option>
+                <option value="banned" {{ request('user_filter') == 'banned' ? 'selected' : '' }}>Banned</option>
+                <option value="moderators" {{ request('user_filter') == 'moderators' ? 'selected' : '' }}>Moderators
+                </option>
+                <option value="administrators" {{ request('user_filter') == 'administrators' ? 'selected' : '' }}>
+                    Administrators</option>
+            </select>
         </div>
         <button type="button" id="create-user-btn"
             class="inline-flex items-center px-4 py-2 bg-brand-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-brand-700 transition-all duration-200 hover:shadow-md cursor-pointer">
@@ -38,6 +49,7 @@
     (function() {
         const searchInput = document.getElementById('user-search-input');
         const clearBtn = document.getElementById('user-search-clear');
+        const filterSelect = document.getElementById('user-filter-select');
         const tableContainer = document.getElementById('users-table-container');
         const paginationContainer = document.getElementById('users-pagination-container');
         let searchTimeout;
@@ -47,6 +59,11 @@
             url.searchParams.set('user_search', query);
             url.searchParams.set('type', 'users');
             url.searchParams.set('tab', 'users');
+            if (filterSelect && filterSelect.value) {
+                url.searchParams.set('user_filter', filterSelect.value);
+            } else {
+                url.searchParams.delete('user_filter');
+            }
 
             fetch(url, {
                     headers: {
@@ -73,6 +90,11 @@
                     } else {
                         pageUrl.searchParams.delete('user_search');
                     }
+                    if (filterSelect && filterSelect.value) {
+                        pageUrl.searchParams.set('user_filter', filterSelect.value);
+                    } else {
+                        pageUrl.searchParams.delete('user_filter');
+                    }
                     window.history.pushState({}, '', pageUrl);
                 })
                 .catch(error => console.error('Search error:', error));
@@ -89,6 +111,10 @@
             searchInput.value = '';
             performSearch('');
         });
+
+        filterSelect.addEventListener('change', function() {
+            performSearch(searchInput.value);
+        });
     })();
 
     function refreshUsersTable() {
@@ -98,6 +124,10 @@
         url.searchParams.set('tab', 'users');
         if (searchQuery) {
             url.searchParams.set('user_search', searchQuery);
+        }
+        const filterSelect = document.getElementById('user-filter-select');
+        if (filterSelect && filterSelect.value) {
+            url.searchParams.set('user_filter', filterSelect.value);
         }
 
         fetch(url, {

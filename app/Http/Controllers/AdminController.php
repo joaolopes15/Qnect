@@ -25,6 +25,7 @@ class AdminController extends Controller
         try {
             $perPage = $request->query('limit', 20);
             $userSearch = $request->query('user_search');
+            $userFilter = $request->query('user_filter');
             $tagSearch = $request->query('tag_search');
 
             $usersQuery = User::query()
@@ -37,7 +38,18 @@ class AdminController extends Controller
                 });
             }
 
-            $users = $usersQuery->orderBy('id', 'asc')->paginate($perPage)->appends(['user_search' => $userSearch]);
+            if ($userFilter === 'banned') {
+                $usersQuery->where('is_banned', true);
+            } elseif ($userFilter === 'moderators') {
+                $usersQuery->whereHas('moderator');
+            } elseif ($userFilter === 'administrators') {
+                $usersQuery->whereHas('administrator');
+            }
+
+            $users = $usersQuery->orderBy('id', 'asc')->paginate($perPage)->appends([
+                'user_search' => $userSearch,
+                'user_filter' => $userFilter,
+            ]);
 
             $tagsQuery = \App\Models\Tag::withCount('content');
 
