@@ -223,14 +223,26 @@ class AdminController extends Controller
         $this->authorize('delete', $user);
 
         if ($user->isDeleted()) {
+            if (request()->wantsJson()) {
+                return $this->sendError('User is already deleted.', [], 400);
+            }
+
             return back()->withErrors('User is already deleted.');
         }
 
         try {
             $this->userRepository->deleteAccount($user);
 
+            if (request()->wantsJson()) {
+                return $this->sendResponse(null, 'User deleted successfully.');
+            }
+
             return redirect()->route('admin.index')->with('success', 'User deleted successfully.');
         } catch (Exception $e) {
+            if (request()->wantsJson()) {
+                return $this->sendError('Error deleting user: '.$e->getMessage(), [], 500);
+            }
+
             return back()->withErrors('Error deleting user: '.$e->getMessage());
         }
     }
@@ -257,7 +269,7 @@ class AdminController extends Controller
     {
         $this->authorize('unban', $user);
 
-        if (!$user->is_banned) {
+        if (! $user->is_banned) {
             return back()->withErrors('User is not banned.');
         }
 

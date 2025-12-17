@@ -273,4 +273,60 @@
             });
         }
     });
+
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('delete-user-btn') || e.target.closest('.delete-user-btn')) {
+            const btn = e.target.classList.contains('delete-user-btn') ? e.target : e.target.closest(
+                '.delete-user-btn');
+            const userId = btn.dataset.userId;
+            const username = btn.dataset.userUsername;
+            const deleteUrl = btn.dataset.deleteUrl;
+
+            showModal({
+                title: 'Delete User',
+                content: `<p class="text-gray-600">Are you sure you want to delete <strong>${username}</strong>? This action cannot be undone.</p>`,
+                buttons: [{
+                        text: 'Cancel',
+                        class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
+                        onClick: (modal) => modal.close()
+                    },
+                    {
+                        text: 'Delete User',
+                        class: 'px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer',
+                        onClick: (modal) => {
+                            const formData = new FormData();
+                            formData.append('_method', 'DELETE');
+                            formData.append('_token', '{{ csrf_token() }}');
+
+                            fetch(deleteUrl, {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                        'Accept': 'application/json'
+                                    },
+                                    body: formData
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        window.showToast(data.message ||
+                                            'User deleted successfully!', 'success');
+                                        modal.close();
+                                    } else {
+                                        window.showToast(data.message ||
+                                            'Failed to delete user', 'error');
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Error:', error);
+                                    window.showToast(
+                                        'An error occurred while deleting the user',
+                                        'error');
+                                });
+                        }
+                    }
+                ]
+            });
+        }
+    });
 </script>
