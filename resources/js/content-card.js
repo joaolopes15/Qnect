@@ -163,26 +163,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 voteCountElement.textContent = newVoteCount;
                 
                 const voteCountContainer = voteCountElement.parentElement;
-                voteCountContainer.classList.remove('bg-brand-50', 'text-brand-600', 'bg-red-50', 'text-red-600');
+                voteCountContainer.classList.remove('bg-brand-50', 'text-brand-600', 'bg-red-50', 'text-red-600', 'bg-gray-100', 'text-gray-700');
                 if (newVoteCount > 0) {
                     voteCountContainer.classList.add('bg-brand-50', 'text-brand-600');
-                } else {
+                } else if (newVoteCount < 0) {
                     voteCountContainer.classList.add('bg-red-50', 'text-red-600');
+                } else {
+                    voteCountContainer.classList.add('bg-gray-100', 'text-gray-700');
                 }
                 
                 const currentVote = result.data.user_vote;
                 
                 upvoteBtn.classList.remove('bg-brand-100', 'text-brand-700', 'font-semibold');
-                upvoteBtn.classList.add('bg-brand-50', 'text-brand-600', 'hover:bg-brand-100', 'hover:text-brand-700');
+                upvoteBtn.classList.add('bg-brand-50', 'text-brand-600');
                 
                 downvoteBtn.classList.remove('bg-red-100', 'text-red-700', 'font-semibold');
-                downvoteBtn.classList.add('bg-red-50', 'text-red-600', 'hover:bg-red-100', 'hover:text-red-700');
+                downvoteBtn.classList.add('bg-red-50', 'text-red-600');
                 
                 if (currentVote === '+1') {
-                    upvoteBtn.classList.remove('bg-brand-50', 'text-brand-600', 'hover:bg-brand-100', 'hover:text-brand-700');
+                    upvoteBtn.classList.remove('bg-brand-50', 'text-brand-600');
                     upvoteBtn.classList.add('bg-brand-100', 'text-brand-700', 'font-semibold');
                 } else if (currentVote === '-1') {
-                    downvoteBtn.classList.remove('bg-red-50', 'text-red-600', 'hover:bg-red-100', 'hover:text-red-700');
+                    downvoteBtn.classList.remove('bg-red-50', 'text-red-600');
                     downvoteBtn.classList.add('bg-red-100', 'text-red-700', 'font-semibold');
                 }
             }

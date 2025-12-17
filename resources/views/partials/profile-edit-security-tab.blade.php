@@ -96,22 +96,48 @@
         </form>
     </div>
 
-    <div class="flex flex-row items-center bg-red-50 shadow-sm hover:shadow-md rounded-lg border border-red-200 p-6 transition-shadow justify-between">
+    <div
+        class="flex flex-row items-center bg-red-50 shadow-sm hover:shadow-md rounded-lg border border-red-200 p-6 transition-shadow justify-between">
         <div>
             <h2 class="text-xl font-bold text-red-600 mb-2">Danger Zone</h2>
             <p class="text-sm text-gray-600">Once you delete your account, there is no going back. Please be
                 certain.
             </p>
         </div>
-        <form method="POST" action="{{ route('profile.destroy') }}"
-            onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
-            @csrf
-            @method('DELETE')
-
-            <button type="submit"
-                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
-                Delete Account
-            </button>
-        </form>
+        <button type="button" id="delete-account-btn"
+            class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+            Delete Account
+        </button>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const deleteBtn = document.getElementById('delete-account-btn');
+
+        deleteBtn.addEventListener('click', function() {
+            showModal({
+                title: 'Delete Account',
+                content: 'Are you sure you want to delete your account? This action cannot be undone.',
+                buttons: [{
+                        text: 'Cancel',
+                        class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
+                        onClick: (modal) => modal.close()
+                    },
+                    {
+                        text: 'Delete Account',
+                        class: 'px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer',
+                        onClick: () => {
+                            const form = document.createElement('form');
+                            form.method = 'POST';
+                            form.action = '{{ route('profile.destroy') }}';
+                            form.innerHTML = '@csrf @method('DELETE')';
+                            document.body.appendChild(form);
+                            form.submit();
+                        }
+                    }
+                ]
+            });
+        });
+    });
+</script>

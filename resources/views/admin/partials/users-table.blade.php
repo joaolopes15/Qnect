@@ -35,15 +35,26 @@
                             <div class="flex items-center">
                                 <img src="{{ $user->getProfilePicture() }}" alt="{{ $user->username }}"
                                     class="w-8 h-8 rounded-full object-cover mr-3">
-                                <div>
+                                <div class="flex flex-col">
                                     <a href="{{ route('users.show', $user) }}"
                                         class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors">
                                         {{ $user->username }}
                                     </a>
-                                    @if ($user->is_banned)
+                                    @if ($user->isBanned())
                                         <span
-                                            class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800">
                                             Banned
+                                        </span>
+                                    @endif
+                                    @if ($user->isAdmin())
+                                        <span
+                                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800 mt-1">
+                                            Admin
+                                        </span>
+                                    @elseif ($user->isModerator())
+                                        <span
+                                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 mt-1">
+                                            Moderator
                                         </span>
                                     @endif
                                 </div>
@@ -62,100 +73,44 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div class="flex items-center justify-end gap-2">
+                                <button type="button"
+                                    class="edit-user-btn inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors cursor-pointer"
+                                    data-user-id="{{ $user->id }}" data-user-username="{{ $user->username }}"
+                                    data-user-email="{{ $user->email }}">
+                                    Edit
+                                </button>
+
                                 @if ($user->is_banned)
                                     @can('unban', $user)
-                                        <form method="POST" action="{{ route('admin.users.unban', $user) }}"
-                                            class="inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to unban {{ $user->username }}?')">
-                                                Unban
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                            class="ban-action-btn inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors cursor-pointer"
+                                            data-user-id="{{ $user->id }}" data-user-username="{{ $user->username }}"
+                                            data-action="unban" data-url="{{ route('admin.users.unban', $user) }}">
+                                            Unban
+                                        </button>
                                     @endcan
                                 @else
                                     @can('ban', $user)
-                                        <form method="POST" action="{{ route('admin.users.ban', $user) }}" class="inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-orange-100 text-orange-700 rounded-md hover:bg-orange-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to ban {{ $user->username }}?')">
-                                                Ban
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                            class="ban-action-btn inline-flex items-center px-3 py-1.5 bg-orange-100 text-orange-700 rounded-md hover:bg-orange-200 transition-colors cursor-pointer"
+                                            data-user-id="{{ $user->id }}" data-user-username="{{ $user->username }}"
+                                            data-action="ban" data-url="{{ route('admin.users.ban', $user) }}">
+                                            Ban
+                                        </button>
                                     @endcan
                                 @endif
 
-                                @if (!$user->isModerator())
-                                    @can('promoteToModerator', $user)
-                                        <form method="POST" action="{{ route('admin.users.make-moderator', $user) }}"
-                                            class="inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to make {{ $user->username }} a moderator?')">
-                                                Make Moderator
-                                            </button>
-                                        </form>
-                                    @endcan
-                                @else
-                                    @can('demoteFromModerator', $user)
-                                        <form method="POST" action="{{ route('admin.users.remove-moderator', $user) }}"
-                                            class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to remove moderator role from {{ $user->username }}?')">
-                                                Remove Moderator
-                                            </button>
-                                        </form>
-                                    @endcan
-                                @endif
-
-                                @if (!$user->isAdmin())
-                                    @can('promoteToAdministrator', $user)
-                                        <form method="POST" action="{{ route('admin.users.make-administrator', $user) }}"
-                                            class="inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to make {{ $user->username }} an administrator?')">
-                                                Make Admin
-                                            </button>
-                                        </form>
-                                    @endcan
-                                @else
-                                    @can('demoteFromAdministrator', $user)
-                                        <form method="POST"
-                                            action="{{ route('admin.users.remove-administrator', $user) }}" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to remove administrator role from {{ $user->username }}?')">
-                                                Remove Admin
-                                            </button>
-                                        </form>
-                                    @endcan
-                                @endif
-
-                                <a href="{{ route('admin.users.edit', $user) }}"
-                                    class="inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
-                                    Edit
-                                </a>
+                                <div style="display: none;">
+                                    @include('admin.partials.edit-user-form', ['user' => $user])
+                                </div>
 
                                 @can('delete', $user)
-                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                            class="inline-flex items-center px-3 py-1.5 bg-red-50 text-red-700 rounded-md hover:bg-red-100 transition-colors cursor-pointer"
-                                            onclick="return confirm('Are you sure you want to delete {{ $user->username }}? This action cannot be undone.')">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                        class="delete-user-btn inline-flex items-center px-3 py-1.5 bg-red-50 text-red-700 rounded-md hover:bg-red-100 transition-colors cursor-pointer"
+                                        data-user-id="{{ $user->id }}" data-user-username="{{ $user->username }}"
+                                        data-delete-url="{{ route('admin.users.destroy', $user) }}">
+                                        Delete
+                                    </button>
                                 @endcan
                             </div>
                         </td>

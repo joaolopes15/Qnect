@@ -69,6 +69,18 @@
                     activateTab(tabId, true);
                 });
             });
+
+            let resizeTimeout;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(function() {
+                    const activeTabButton = document.querySelector('.active[role="tab"]');
+                    if (activeTabButton) {
+                        const activeTabId = activeTabButton.getAttribute('data-tab');
+                        activateTab(activeTabId, false);
+                    }
+                }, 100);
+            });
         });
     </script>
 </div>

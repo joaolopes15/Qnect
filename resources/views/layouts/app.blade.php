@@ -42,6 +42,8 @@
         data-success="{{ session('success') ?? '' }}"
         data-error="{{ session('error') ?? '' }}">
     </div>
+
+    @include('layouts.partials.global-modal')
 </body>
 
 </html>

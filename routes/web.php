@@ -40,8 +40,6 @@ Route::controller(GoogleController::class)->group(function () {
 Route::controller(UserController::class)->group(function () {
     Route::get('/users', 'index')->name('users.index');
     Route::get('/users/{user}', 'show')->name('users.show');
-    Route::get('/users/{user}/questions', 'questions')->name('users.questions');
-    Route::get('/users/{user}/answers', 'answers')->name('users.answers');
 });
 
 // Profile related endpoints
@@ -99,7 +97,6 @@ Route::controller(AdminController::class)
     ->middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])
     ->group(function () {
         Route::get('/', 'index')->name('index');
-        Route::get('/users/create', 'createUserPage')->name('users.create');
         Route::post('/users', 'storeUser')->name('users.store');
         Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
         Route::patch('/users/{user}', 'updateUser')->name('users.update');

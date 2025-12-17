@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Administrator;
+use App\Models\AdminCreateAdmin;
+use App\Models\AdminCreateModerator;
+use App\Models\AdminManageReader;
 use App\Models\Moderator;
 use App\Models\User;
 use App\Repositories\UserRepository;
@@ -25,6 +28,7 @@ class AdminController extends Controller
         try {
             $perPage = $request->query('limit', 20);
             $userSearch = $request->query('user_search');
+            $userFilter = $request->query('user_filter');
             $tagSearch = $request->query('tag_search');
 
             $usersQuery = User::query()
@@ -37,7 +41,18 @@ class AdminController extends Controller
                 });
             }
 
-            $users = $usersQuery->orderBy('id', 'asc')->paginate($perPage)->appends(['user_search' => $userSearch]);
+            if ($userFilter === 'banned') {
+                $usersQuery->where('is_banned', true);
+            } elseif ($userFilter === 'moderators') {
+                $usersQuery->whereHas('moderator');
+            } elseif ($userFilter === 'administrators') {
+                $usersQuery->whereHas('administrator');
+            }
+
+            $users = $usersQuery->orderBy('id', 'asc')->paginate($perPage)->appends([
+                'user_search' => $userSearch,
+                'user_filter' => $userFilter,
+            ]);
 
             $tagsQuery = \App\Models\Tag::withCount('content');
 
@@ -94,6 +109,15 @@ class AdminController extends Controller
 
         try {
             $user = $this->userRepository->create($request->only('username', 'email', 'password', 'is_banned'));
+
+            if (auth()->user()->isAdmin()) {
+                AdminManageReader::create([
+                    'id_admin' => auth()->id(),
+                    'id_reader' => $user->id,
+                    'action_date' => now(),
+                    'action_type' => 'create',
+                ]);
+            }
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($user, 'User created successfully.');
@@ -158,6 +182,14 @@ class AdminController extends Controller
                 'moderator_since' => now(),
             ]);
 
+            if (auth()->user()->isAdmin()) {
+                AdminCreateModerator::create([
+                    'id_admin' => auth()->id(),
+                    'id_moderator' => $user->id,
+                    'creation_date' => now(),
+                ]);
+            }
+
             return redirect()->route('admin.index')->with('success', 'User promoted to moderator successfully.');
         } catch (Exception $e) {
             return back()->withErrors('Error promoting user to moderator: '.$e->getMessage());
@@ -177,6 +209,14 @@ class AdminController extends Controller
                 'id_reader' => $user->id,
                 'admin_since' => now(),
             ]);
+
+            if (auth()->user()->isAdmin()) {
+                AdminCreateAdmin::create([
+                    'id_admin' => auth()->id(),
+                    'id_new_admin' => $user->id,
+                    'creation_date' => now(),
+                ]);
+            }
 
             return redirect()->route('admin.index')->with('success', 'User promoted to administrator successfully.');
         } catch (Exception $e) {
@@ -223,14 +263,49 @@ class AdminController extends Controller
         $this->authorize('delete', $user);
 
         if ($user->isDeleted()) {
+            if (request()->wantsJson()) {
+                return $this->sendError('User is already deleted.', [], 400);
+            }
+
             return back()->withErrors('User is already deleted.');
         }
 
         try {
+            $isDeletingSelf = auth()->check() && auth()->id() === $user->id;
+
+            if (auth()->user()->isAdmin() && !$isDeletingSelf) {
+                AdminManageReader::create([
+                    'id_admin' => auth()->id(),
+                    'id_reader' => $user->id,
+                    'action_date' => now(),
+                    'action_type' => 'delete',
+                ]);
+            }
+
             $this->userRepository->deleteAccount($user);
+
+            if ($isDeletingSelf) {
+                auth()->logout();
+                request()->session()->invalidate();
+                request()->session()->regenerateToken();
+            }
+
+            if (request()->wantsJson()) {
+                return $this->sendResponse([
+                    'deleted_self' => $isDeletingSelf,
+                ], 'User deleted successfully.');
+            }
+
+            if ($isDeletingSelf) {
+                return redirect()->route('login')->with('success', 'Your account has been deleted successfully.');
+            }
 
             return redirect()->route('admin.index')->with('success', 'User deleted successfully.');
         } catch (Exception $e) {
+            if (request()->wantsJson()) {
+                return $this->sendError('Error deleting user: '.$e->getMessage(), [], 500);
+            }
+
             return back()->withErrors('Error deleting user: '.$e->getMessage());
         }
     }
@@ -247,6 +322,15 @@ class AdminController extends Controller
             $user->is_banned = true;
             $user->save();
 
+            if (auth()->user()->isAdmin()) {
+                AdminManageReader::create([
+                    'id_admin' => auth()->id(),
+                    'id_reader' => $user->id,
+                    'action_date' => now(),
+                    'action_type' => 'block',
+                ]);
+            }
+
             return redirect()->route('admin.index')->with('success', 'User banned successfully.');
         } catch (Exception $e) {
             return back()->withErrors('Error banning user: '.$e->getMessage());
@@ -257,13 +341,22 @@ class AdminController extends Controller
     {
         $this->authorize('unban', $user);
 
-        if (!$user->is_banned) {
+        if (! $user->is_banned) {
             return back()->withErrors('User is not banned.');
         }
 
         try {
             $user->is_banned = false;
             $user->save();
+
+            if (auth()->user()->isAdmin()) {
+                AdminManageReader::create([
+                    'id_admin' => auth()->id(),
+                    'id_reader' => $user->id,
+                    'action_date' => now(),
+                    'action_type' => 'unblock',
+                ]);
+            }
 
             return redirect()->route('admin.index')->with('success', 'User unbanned successfully.');
         } catch (Exception $e) {

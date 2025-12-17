@@ -40,16 +40,12 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <form action="{{ route('admin.tags.destroy', $tag->id) }}" method="POST"
-                                onsubmit="return confirm('Are you sure you want to delete the tag &quot;{{ $tag->name }}&quot;? It will be removed from {{ $tag->content_count }} {{ Str::plural('question', $tag->content_count) }}.');"
-                                class="inline-block">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                    class="inline-flex items-center px-3 py-1.5 bg-red-50 text-red-700 rounded-md hover:bg-red-100 transition-colors duration-150">
-                                    Delete
-                                </button>
-                            </form>
+                            <button type="button"
+                                class="delete-tag-btn inline-flex items-center px-3 py-1.5 bg-red-50 text-red-700 rounded-md hover:bg-red-100 transition-colors duration-150 cursor-pointer"
+                                data-tag-id="{{ $tag->id }}" data-tag-name="{{ $tag->name }}"
+                                data-delete-url="{{ route('admin.tags.destroy', $tag->id) }}">
+                                Delete
+                            </button>
                         </td>
                     </tr>
                 @empty
