@@ -27,10 +27,6 @@
                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                                 </svg>
                                 edited {{ \Carbon\Carbon::parse($comment->content->last_edited_date)->diffForHumans() }}
-                                @if ($comment->content->lastEditor)
-                                    by <a href="{{ url('/users/' . ($comment->content->lastEditor->username ?? '')) }}"
-                                        class="text-brand-600 hover:text-brand-700 font-medium">{{ $comment->content->lastEditor->username }}</a>
-                                @endif
                             </span>
                         @endif
                     </div>
@@ -78,7 +74,7 @@
                         Edit
                     </button>
                     <button id="save-comment-btn-{{ $comment->id }}" onclick="submitCommentEdit({{ $comment->id }})"
-                        class="hidden px-2 py-1 rounded-md items-center gap-1 bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700 font-medium transition-colors cursor-pointer">
+                        class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700 font-medium transition-colors cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
                             <polyline points="20 6 9 17 4 12" />
@@ -86,7 +82,7 @@
                         Save
                     </button>
                     <button id="cancel-comment-btn-{{ $comment->id }}" onclick="cancelCommentEdit({{ $comment->id }})"
-                        class="hidden px-2 py-1 rounded-md items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer">
+                        class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
                             <line x1="18" y1="6" x2="6" y2="18" />

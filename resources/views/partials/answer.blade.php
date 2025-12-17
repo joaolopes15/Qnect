@@ -66,91 +66,94 @@
         </div>
 
         <div class="p-4 bg-white">
-            <div class="flex items-center gap-2 text-xs flex-wrap">
-                <div class="vote-btn answer-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} cursor-pointer transition-colors"
-                    data-answer-id="{{ $answer->id }}" data-vote-value="+1"
-                    data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-                        <path
-                            d="M9 13a1 1 0 0 0-1-1H5.061a1 1 0 0 1-.75-1.811l6.836-6.835a1.207 1.207 0 0 1 1.707 0l6.835 6.835a1 1 0 0 1-.75 1.811H16a1 1 0 0 0-1 1v6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z" />
-                    </svg>
-                    <span>Upvote</span>
+            @if ($answer->content->content_body !== '[deleted]')
+                <div class="flex items-center gap-2 text-xs flex-wrap">
+                    <div class="vote-btn answer-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} cursor-pointer transition-colors"
+                        data-answer-id="{{ $answer->id }}" data-vote-value="+1"
+                        data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                            <path
+                                d="M9 13a1 1 0 0 0-1-1H5.061a1 1 0 0 1-.75-1.811l6.836-6.835a1.207 1.207 0 0 1 1.707 0l6.835 6.835a1 1 0 0 1-.75 1.811H16a1 1 0 0 0-1 1v6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z" />
+                        </svg>
+                        <span>Upvote</span>
+                    </div>
+
+                    <div class="px-2 py-1 rounded-md text-xs select-none {{ $aVoteStyle }}">
+                        <span id="vote-count-answer-{{ $answer->id }}">{{ $voteCount }}</span>
+                    </div>
+
+                    <div class="vote-btn answer-downvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '-1' ? 'bg-red-100 text-red-700 font-semibold' : 'bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700' }} cursor-pointer transition-colors"
+                        data-answer-id="{{ $answer->id }}" data-vote-value="-1"
+                        data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                            <path
+                                d="M15 11a1 1 0 0 0 1 1h2.939a1 1 0 0 1 .75 1.811l-6.835 6.836a1.207 1.207 0 0 1-1.707 0L4.31 13.81a1 1 0 0 1 .75-1.811H8a1 1 0 0 0 1-1V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1z" />
+                        </svg>
+                        <span>Downvote</span>
+                    </div>
+
+                    <div class="flex-1"></div>
+
+                    @auth
+                        @can('reply', $answer)
+                            <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
+                                class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 cursor-pointer transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                </svg>
+                                Reply
+                            </button>
+                        @endcan
+
+                        @can('update', $answer)
+                            <button id="edit-answer-btn-{{ $answer->id }}"
+                                class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 cursor-pointer transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                                Edit
+                            </button>
+                            <button id="save-answer-btn-{{ $answer->id }}"
+                                class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700 font-medium cursor-pointer transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                                Save
+                            </button>
+                            <button id="cancel-answer-btn-{{ $answer->id }}"
+                                class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                                Cancel
+                            </button>
+                        @endcan
+
+                        @can('delete', $answer)
+                            <button id="delete-answer-btn-{{ $answer->id }}"
+                                class="px-2 py-1 rounded-md flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 cursor-pointer transition-colors delete-answer-btn"
+                                data-answer-id="{{ $answer->id }}" data-question-id="{{ $question->id }}"
+                                data-delete-url="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    class="w-3.5 h-3.5">
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                </svg>
+                                Delete
+                            </button>
+                        @endcan
+                    @endauth
                 </div>
-
-                <div class="px-2 py-1 rounded-md text-xs select-none {{ $aVoteStyle }}">
-                    <span id="vote-count-answer-{{ $answer->id }}">{{ $voteCount }}</span>
-                </div>
-
-                <div class="vote-btn answer-downvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '-1' ? 'bg-red-100 text-red-700 font-semibold' : 'bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700' }} cursor-pointer transition-colors"
-                    data-answer-id="{{ $answer->id }}" data-vote-value="-1"
-                    data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-                        <path
-                            d="M15 11a1 1 0 0 0 1 1h2.939a1 1 0 0 1 .75 1.811l-6.835 6.836a1.207 1.207 0 0 1-1.707 0L4.31 13.81a1 1 0 0 1 .75-1.811H8a1 1 0 0 0 1-1V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1z" />
-                    </svg>
-                    <span>Downvote</span>
-                </div>
-
-                <div class="flex-1"></div>
-
-                @auth
-                    @can('reply', $answer)
-                        <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
-                            class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 cursor-pointer transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                            </svg>
-                            Reply
-                        </button>
-                    @endcan
-
-                    @can('update', $answer)
-                        <button id="edit-answer-btn-{{ $answer->id }}"
-                            class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 cursor-pointer transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                            </svg>
-                            Edit
-                        </button>
-                        <button id="save-answer-btn-{{ $answer->id }}"
-                            class="hidden px-2 py-1 rounded-md items-center gap-1 bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700 font-medium cursor-pointer transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            Save
-                        </button>
-                        <button id="cancel-answer-btn-{{ $answer->id }}"
-                            class="hidden px-2 py-1 rounded-md items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                            </svg>
-                            Cancel
-                        </button>
-                    @endcan
-
-                    @can('delete', $answer)
-                        <button id="delete-answer-btn-{{ $answer->id }}"
-                            class="px-2 py-1 rounded-md flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 cursor-pointer transition-colors delete-answer-btn"
-                            data-answer-id="{{ $answer->id }}" data-question-id="{{ $question->id }}"
-                            data-delete-url="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                                <polyline points="3 6 5 6 21 6" />
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                            </svg>
-                            Delete
-                        </button>
-                    @endcan
-                @endauth
-            </div>
+            @endif
         </div>
     </div>
 
