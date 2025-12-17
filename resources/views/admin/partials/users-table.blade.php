@@ -71,26 +71,21 @@
 
                                 @if ($user->is_banned)
                                     @can('unban', $user)
-                                        <form method="POST" action="{{ route('admin.users.unban', $user) }}"
-                                            class="inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to unban {{ $user->username }}?')">
-                                                Unban
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                            class="ban-action-btn inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors cursor-pointer"
+                                            data-user-id="{{ $user->id }}" data-user-username="{{ $user->username }}"
+                                            data-action="unban" data-url="{{ route('admin.users.unban', $user) }}">
+                                            Unban
+                                        </button>
                                     @endcan
                                 @else
                                     @can('ban', $user)
-                                        <form method="POST" action="{{ route('admin.users.ban', $user) }}" class="inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 bg-orange-100 text-orange-700 rounded-md hover:bg-orange-200 transition-colors"
-                                                onclick="return confirm('Are you sure you want to ban {{ $user->username }}?')">
-                                                Ban
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                            class="ban-action-btn inline-flex items-center px-3 py-1.5 bg-orange-100 text-orange-700 rounded-md hover:bg-orange-200 transition-colors cursor-pointer"
+                                            data-user-id="{{ $user->id }}" data-user-username="{{ $user->username }}"
+                                            data-action="ban" data-url="{{ route('admin.users.ban', $user) }}">
+                                            Ban
+                                        </button>
                                     @endcan
                                 @endif
 

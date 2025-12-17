@@ -300,7 +300,7 @@
                                                         .showToast(
                                                             successMessage,
                                                             'success'
-                                                            );
+                                                        );
                                                     modal.close();
                                                     refreshUsersTable
                                                         ();
@@ -311,7 +311,7 @@
                                                             .message ||
                                                             'Failed to change role',
                                                             'error'
-                                                            );
+                                                        );
                                                 }
                                             })
                                             .catch(error => {
@@ -388,7 +388,7 @@
             const deleteUrl = btn.dataset.deleteUrl;
 
             showModal({
-                title: 'Delete User',
+                title: `Delete ${username}`,
                 content: `<p class="text-gray-600">Are you sure you want to delete <strong>${username}</strong>? This action cannot be undone.</p>`,
                 buttons: [{
                         text: 'Cancel',
@@ -427,6 +427,75 @@
                                     console.error('Error:', error);
                                     window.showToast(
                                         'An error occurred while deleting the user',
+                                        'error');
+                                });
+                        }
+                    }
+                ]
+            });
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('ban-action-btn') || e.target.closest('.ban-action-btn')) {
+            const btn = e.target.classList.contains('ban-action-btn') ? e.target : e.target.closest(
+                '.ban-action-btn');
+            const userId = btn.dataset.userId;
+            const username = btn.dataset.userUsername;
+            const action = btn.dataset.action;
+            const banUrl = btn.dataset.url;
+
+            const isUnban = action === 'unban';
+            const title = isUnban ? `Unban ${username}` : `Ban ${username}`;
+            const message = isUnban ?
+                `<p class="text-gray-600">Are you sure you want to unban <strong>${username}</strong>?</p>` :
+                `<p class="text-gray-600">Are you sure you want to ban <strong>${username}</strong>? They will not be able to interact with the platform anymore.</p>`;
+            const confirmText = isUnban ? 'Unban User' : 'Ban User';
+            const confirmClass = isUnban ?
+                'px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors cursor-pointer' :
+                'px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer';
+
+            showModal({
+                title: title,
+                content: message,
+                buttons: [{
+                        text: 'Cancel',
+                        class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
+                        onClick: (modal) => modal.close()
+                    },
+                    {
+                        text: confirmText,
+                        class: confirmClass,
+                        onClick: (modal) => {
+                            const formData = new FormData();
+                            formData.append('_token', '{{ csrf_token() }}');
+
+                            fetch(banUrl, {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                        'Accept': 'application/json'
+                                    },
+                                    body: formData
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        const message = isUnban ?
+                                            `${username} has been unbanned successfully!` :
+                                            `${username} has been banned successfully!`;
+                                        window.showToast(message, 'success');
+                                        modal.close();
+                                        refreshUsersTable();
+                                    } else {
+                                        window.showToast(data.message ||
+                                            'Failed to update ban status', 'error');
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Error:', error);
+                                    window.showToast(
+                                        'An error occurred while updating ban status',
                                         'error');
                                 });
                         }
