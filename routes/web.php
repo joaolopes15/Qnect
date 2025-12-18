@@ -122,3 +122,7 @@ Route::post('/file/upload', [FileController::class, 'upload']);
 Route::get('/about', function () {
     return view('pages.about');
 })->name('about');
+
+Route::get('/search', function() {
+    return view('search.show');
+})->name('search');
