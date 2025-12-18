@@ -74,6 +74,8 @@ Route::controller(AnswerController::class)->group(function () {
     Route::post('/questions/{question}/answers', 'store')->name('answers.store');
     Route::patch('/answers/{answer}', 'update')->name('answers.update');
     Route::delete('/questions/{question}/answers/{answer}', 'destroy')->name('answers.destroy');
+    Route::post('/answers/{answer}/accept', 'accept')->name('answers.accept');
+    Route::delete('/answers/{answer}/accept', 'unaccept')->name('answers.unaccept');
 })->middleware('auth');
 
 // Vote related endpoints

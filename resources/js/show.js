@@ -349,6 +349,75 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
         });
+
+        // Delegated listener for ACCEPT ANSWER buttons
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('accept-answer-btn') || e.target.closest('.accept-answer-btn')) {
+                const btn = e.target.classList.contains('accept-answer-btn') ? e.target : e.target.closest('.accept-answer-btn');
+                const answerId = btn.dataset.answerId;
+                const acceptUrl = btn.dataset.acceptUrl;
+
+                const formData = new FormData();
+                formData.append('_token', document.querySelector('meta[name="csrf-token"]').content);
+
+                fetch(acceptUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.showToast(data.message || 'Answer accepted!', 'success');
+                            handleAcceptSuccess(answerId, acceptUrl);
+                        } else {
+                            window.showToast(data.message || 'Failed to accept answer', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        window.showToast('An error occurred while accepting the answer', 'error');
+                    });
+            }
+        });
+
+        // Delegated listener for UNACCEPT ANSWER buttons
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('unaccept-answer-btn') || e.target.closest('.unaccept-answer-btn')) {
+                const btn = e.target.classList.contains('unaccept-answer-btn') ? e.target : e.target.closest('.unaccept-answer-btn');
+                const answerId = btn.dataset.answerId;
+                const unacceptUrl = btn.dataset.unacceptUrl;
+
+                const formData = new FormData();
+                formData.append('_method', 'DELETE');
+                formData.append('_token', document.querySelector('meta[name="csrf-token"]').content);
+
+                fetch(unacceptUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.showToast(data.message || 'Answer unaccepted!', 'success');
+                            handleUnacceptSuccess(answerId, unacceptUrl);
+                        } else {
+                            window.showToast(data.message || 'Failed to unaccept answer', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        window.showToast('An error occurred while unaccepting the answer', 'error');
+                    });
+            }
+        });
     }
 
     const answerForm = document.getElementById('answer-form');
@@ -415,6 +484,100 @@ document.addEventListener('DOMContentLoaded', () => {
                 const actionFooter = answerContainer.querySelector('.p-4.bg-white:has(.flex.items-center.gap-2.text-xs.flex-wrap)');
                 if (actionFooter) actionFooter.remove();
             }
+        }
+    }
+
+    function handleAcceptSuccess(answerId, acceptUrl) {
+        const container = document.getElementById('answers-container');
+        if (container) {
+            container.querySelectorAll('[data-is-accepted="true"]').forEach(el => {
+                const oldId = el.id.replace('answer-', '');
+                if (oldId !== answerId) {
+                    removeAcceptedStatus(oldId);
+                }
+            });
+        }
+
+        addAcceptedStatus(answerId, acceptUrl);
+    }
+
+    function handleUnacceptSuccess(answerId, unacceptUrl) {
+        removeAcceptedStatus(answerId, unacceptUrl);
+    }
+
+    function addAcceptedStatus(answerId, acceptUrl) {
+        const answerEl = document.getElementById(`answer-${answerId}`);
+        if (!answerEl) return;
+
+        answerEl.dataset.isAccepted = 'true';
+
+        const card = answerEl.querySelector('.answer-card');
+        if (card) {
+            card.classList.remove('border-gray-200');
+            card.classList.add('border-green-400', 'ring-2', 'ring-green-100');
+        }
+
+        const headerDiv = answerEl.querySelector('.bg-white.p-4 .flex.items-center.justify-between');
+        if (headerDiv && !headerDiv.querySelector(`#accepted-badge-${answerId}`)) {
+            const badge = document.createElement('div');
+            badge.id = `accepted-badge-${answerId}`;
+            badge.className = 'flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium';
+            badge.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Accepted Answer
+            `;
+            headerDiv.appendChild(badge);
+        }
+
+        const acceptBtn = document.getElementById(`accept-answer-btn-${answerId}`);
+        if (acceptBtn) {
+            acceptBtn.id = `unaccept-answer-btn-${answerId}`;
+            acceptBtn.className = 'px-2 py-1 rounded-md flex items-center gap-1 bg-green-100 text-green-700 hover:bg-green-200 hover:text-green-800 cursor-pointer transition-colors unaccept-answer-btn';
+            acceptBtn.classList.remove('accept-answer-btn');
+            acceptBtn.classList.add('unaccept-answer-btn');
+            acceptBtn.dataset.unacceptUrl = acceptUrl.replace('/accept', '/accept'); // Same endpoint, different method
+            delete acceptBtn.dataset.acceptUrl;
+            acceptBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Unaccept
+            `;
+        }
+    }
+
+    function removeAcceptedStatus(answerId, unacceptUrl = null) {
+        const answerEl = document.getElementById(`answer-${answerId}`);
+        if (!answerEl) return;
+
+        answerEl.dataset.isAccepted = 'false';
+
+        const card = answerEl.querySelector('.answer-card');
+        if (card) {
+            card.classList.remove('border-green-400', 'ring-2', 'ring-green-100');
+            card.classList.add('border-gray-200');
+        }
+
+        const badge = document.getElementById(`accepted-badge-${answerId}`);
+        if (badge) badge.remove();
+
+        const unacceptBtn = document.getElementById(`unaccept-answer-btn-${answerId}`);
+        if (unacceptBtn) {
+            const acceptUrl = unacceptUrl || unacceptBtn.dataset.unacceptUrl;
+            unacceptBtn.id = `accept-answer-btn-${answerId}`;
+            unacceptBtn.className = 'px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700 cursor-pointer transition-colors accept-answer-btn';
+            unacceptBtn.classList.remove('unaccept-answer-btn');
+            unacceptBtn.classList.add('accept-answer-btn');
+            unacceptBtn.dataset.acceptUrl = acceptUrl;
+            delete unacceptBtn.dataset.unacceptUrl;
+            unacceptBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Accept
+            `;
         }
     }
 

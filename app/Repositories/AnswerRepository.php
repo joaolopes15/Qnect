@@ -88,4 +88,23 @@ class AnswerRepository extends BaseRepository
             ])
             ->find($id);
     }
+
+    public function acceptAnswer(int $questionId, int $answerId): bool
+    {
+        return DB::table('accepted_answer')->upsert(
+            [
+                'question_id' => $questionId,
+                'answer_id' => $answerId,
+            ],
+            ['question_id'],
+            ['answer_id']
+        ) > 0;
+    }
+
+    public function unacceptAnswer(int $questionId): bool
+    {
+        return DB::table('accepted_answer')
+            ->where('question_id', $questionId)
+            ->delete() > 0;
+    }
 }
