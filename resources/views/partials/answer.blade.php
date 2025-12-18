@@ -3,6 +3,7 @@
 @php
     $voteCount = $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
     $userVote = auth()->check() ? $answer->votes->firstWhere('id_voter', auth()->id())?->value : null;
+    $isAccepted = $answer->isAccepted();
     $aVoteStyle = '';
     if ($voteCount > 0) {
         $aVoteStyle = 'bg-brand-50 text-brand-600';
@@ -13,9 +14,9 @@
     }
 @endphp
 
-<div id="answer-{{ $answer->id }}" class="group">
+<div id="answer-{{ $answer->id }}" class="group" data-is-accepted="{{ $isAccepted ? 'true' : 'false' }}">
     <div
-        class="answer-card bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        class="answer-card bg-white border {{ $isAccepted ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-200' }} rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden">
         <div class="bg-white p-4">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -46,6 +47,14 @@
                         @endif
                     </div>
                 </div>
+                @if ($isAccepted)
+                    <div id="accepted-badge-{{ $answer->id }}" class="flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Accepted Answer
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -150,6 +159,34 @@
                                 </svg>
                                 Delete
                             </button>
+                        @endcan
+
+                        @can('accept', $answer)
+                            @if ($isAccepted)
+                                <button id="unaccept-answer-btn-{{ $answer->id }}"
+                                    class="px-2 py-1 rounded-md flex items-center gap-1 bg-green-100 text-green-700 hover:bg-green-200 hover:text-green-800 cursor-pointer transition-colors unaccept-answer-btn"
+                                    data-answer-id="{{ $answer->id }}"
+                                    data-unaccept-url="{{ route('answers.unaccept', $answer->id) }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                        class="w-3.5 h-3.5">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                    Unaccept
+                                </button>
+                            @else
+                                <button id="accept-answer-btn-{{ $answer->id }}"
+                                    class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700 cursor-pointer transition-colors accept-answer-btn"
+                                    data-answer-id="{{ $answer->id }}"
+                                    data-accept-url="{{ route('answers.accept', $answer->id) }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                        class="w-3.5 h-3.5">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                    Accept
+                                </button>
+                            @endif
                         @endcan
                     @endauth
                 </div>
