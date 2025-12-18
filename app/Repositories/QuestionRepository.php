@@ -73,8 +73,11 @@ class QuestionRepository extends BaseRepository
 
         if ($isPhraseSearch) {
             $phrase = trim($term, '"');
-            $query->selectRaw("ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank", [$phrase])
-                  ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase]);
+            $query->where(function($q) use ($phrase) {
+                $q->where('question.title', 'ILIKE', '%' . $phrase . '%')
+                  ->orWhere('content.content_body', 'ILIKE', '%' . $phrase . '%');
+            });
+            $query->selectRaw('1 as rank');
             
         } else {
             $query->selectRaw("ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank", [$term])
