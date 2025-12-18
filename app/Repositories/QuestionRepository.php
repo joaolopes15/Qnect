@@ -162,10 +162,13 @@ class QuestionRepository extends BaseRepository
         ])->find($id);
 
         if ($question) {
-            // Sort answers by vote count
+            $acceptedAnswerId = $question->getAcceptedAnswerId();
+            
             $sortedAnswers = $question->answers
-                ->sortByDesc(function ($answer) {
-                    return $answer->votes->sum(fn ($v) => $v->value === '+1' ? 1 : -1);
+                ->sortByDesc(function ($answer) use ($acceptedAnswerId) {
+                    $voteScore = $answer->votes->sum(fn ($v) => $v->value === '+1' ? 1 : -1);
+                    $isAccepted = $answer->id === $acceptedAnswerId;
+                    return $isAccepted ? PHP_INT_MAX : $voteScore;
                 });
 
             $question->setRelation('answers', $sortedAnswers->values());

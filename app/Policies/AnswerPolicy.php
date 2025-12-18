@@ -42,6 +42,19 @@ class AnswerPolicy
         return !$user->is_banned && !$answer->content->is_deleted;
     }
 
+    public function accept(User $user, Answer $answer): bool
+    {
+        if ($user->is_banned) {
+            return false;
+        }
+
+        if ($answer->content->is_deleted) {
+            return false;
+        }
+
+        return $user->id === $answer->question->content->id_author;
+    }
+
     /**
      * Determine whether the user can update the model.
      */
