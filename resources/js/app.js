@@ -3,6 +3,7 @@ import './show';
 import './index';
 import './content-card';
 import './modal';
+import './search';
 
 
 // Contextual feedback

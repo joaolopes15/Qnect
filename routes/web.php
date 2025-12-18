@@ -9,6 +9,7 @@ use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\MailController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VoteController;
 use Illuminate\Support\Facades\Route;
@@ -118,11 +119,12 @@ Route::controller(AdminController::class)
 // File related endpoints
 Route::post('/file/upload', [FileController::class, 'upload']);
 
-// About Us page
 Route::get('/about', function () {
     return view('pages.about');
 })->name('about');
 
-Route::get('/search', function() {
-    return view('search.show');
-})->name('search');
+// Search related endpoints
+Route::controller(SearchController::class)->group(function () {
+    Route::get('/search', 'show')->name('search');
+    Route::get('/search/autocomplete', 'autocomplete')->name('search.autocomplete');
+});
