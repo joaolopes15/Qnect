@@ -18,8 +18,8 @@
 
     @include('layouts.partials.sidebar')
 
-    <div class="flex-1 flex flex-col">
-        <main class="flex-1 max-w-6xl mx-auto px-4 py-6 w-full">
+    <div class="flex-1 flex flex-col md:pl-64">
+        <main class="flex-1 max-w-6xl mx-auto w-full">
             @yield('content')
         </main>
     </div>
@@ -42,6 +42,8 @@
         data-success="{{ session('success') ?? '' }}"
         data-error="{{ session('error') ?? '' }}">
     </div>
+
+    @include('layouts.partials.global-modal')
 </body>
 
 </html>

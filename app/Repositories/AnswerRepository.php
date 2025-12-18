@@ -19,11 +19,13 @@ class AnswerRepository extends BaseRepository
     public function createForQuestion(array $data, int $questionId): Answer
     {
         return DB::transaction(function () use ($data, $questionId) {
+            $timestamp = now();
+
             $content = Content::create([
                 'content_body'     => $data['content_body'],
                 'id_author'        => Auth::id(),
-                'creation_date'    => now()->toDateString(),
-                'last_edited_date' => now()->toDateString(),
+                'creation_date'    => $timestamp,
+                'last_edited_date' => $timestamp,
                 'id_last_editor'   => Auth::id(),
                 'is_deleted'       => false,
             ]);
@@ -35,7 +37,7 @@ class AnswerRepository extends BaseRepository
 
             Vote::create([
                 'value'      => '+1',             
-                'date'       => now()->toDateString(),
+                'date'       => $timestamp,
                 'id_voter'   => Auth::id(),
                 'id_content' => $content->id,
             ]);
@@ -48,7 +50,7 @@ class AnswerRepository extends BaseRepository
     {
         return DB::transaction(function () use ($model, $data) {
             $contentData = [
-                'last_edited_date' => now()->toDateString(),
+                'last_edited_date' => now(),
                 'id_last_editor'   => Auth::id(),
             ];
 
@@ -67,7 +69,7 @@ class AnswerRepository extends BaseRepository
                 'is_deleted'       => true,
                 'content_body'     => '[deleted]',
                 'id_last_editor'   => Auth::id(),
-                'last_edited_date' => now()->toDateString(),
+                'last_edited_date' => now(),
             ]);
         });
     }
@@ -85,5 +87,24 @@ class AnswerRepository extends BaseRepository
                 'comments.replies.votes'
             ])
             ->find($id);
+    }
+
+    public function acceptAnswer(int $questionId, int $answerId): bool
+    {
+        return DB::table('accepted_answer')->upsert(
+            [
+                'question_id' => $questionId,
+                'answer_id' => $answerId,
+            ],
+            ['question_id'],
+            ['answer_id']
+        ) > 0;
+    }
+
+    public function unacceptAnswer(int $questionId): bool
+    {
+        return DB::table('accepted_answer')
+            ->where('question_id', $questionId)
+            ->delete() > 0;
     }
 }

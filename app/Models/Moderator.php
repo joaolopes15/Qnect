@@ -11,8 +11,11 @@ class Moderator extends Model
     use HasFactory;
 
     protected $table = 'moderator';
+
     protected $primaryKey = 'id_reader';
+
     public $incrementing = false;
+
     public $timestamps = false;
 
     protected $fillable = [

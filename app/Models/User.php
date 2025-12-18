@@ -17,8 +17,18 @@ class User extends Authenticatable
 
     public $timestamps = false;
 
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
     protected $table = 'reader';
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'username',
         'email',
@@ -26,13 +36,25 @@ class User extends Authenticatable
         'profile_picture',
         'registration_date',
         'is_banned',
+        'id_oauth' 
     ];
 
+    /**
+     * The attributes that should be hidden when serializing the model
+     * (e.g., to arrays or JSON).
+     *
+     * @var list<string>
+     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    /**
+     * The attributes that should be cast to a specific type.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -42,6 +64,9 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Get all the content (questions, answers, comments) written by this user.
+     */
     public function content(): HasMany
     {
         return $this->hasMany(Content::class, 'id_author');
@@ -79,11 +104,26 @@ class User extends Authenticatable
 
     public function isModerator(): bool
     {
-        return $this->moderator()->exists() || $this->isAdmin(); 
+        return $this->moderator()->exists() || $this->isAdmin();
+    }
+
+    public function isModeratorOrAdmin(): bool
+    {
+        return $this->isModerator(); 
     }
 
     public function getProfilePicture(): string
     {
         return FileController::get('profiles', $this->id);
+    }
+
+    public function isDeleted(): bool
+    {
+        return str_starts_with($this->username, 'deleted-');
+    }
+
+    public function isBanned(): bool
+    {
+        return $this->is_banned;
     }
 }

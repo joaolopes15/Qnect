@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Question;
 use App\Repositories\QuestionRepository;
+use App\Repositories\TagRepository;
+use App\Services\SearchService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Exception;
@@ -12,10 +14,17 @@ use Exception;
 class QuestionController extends Controller
 {
     protected QuestionRepository $questionRepository;
+    protected TagRepository $tagRepository;
+    protected SearchService $searchService;
 
-    public function __construct(QuestionRepository $questionRepository)
-    {
+    public function __construct(
+        QuestionRepository $questionRepository,
+        TagRepository $tagRepository,
+        SearchService $searchService
+    ) {
         $this->questionRepository = $questionRepository;
+        $this->tagRepository = $tagRepository;
+        $this->searchService = $searchService;
     }
 
     public function index(Request $request)
@@ -23,17 +32,26 @@ class QuestionController extends Controller
         try {
             $perPage = $request->query('limit', 20);
             $sort = $request->query('sort', 'votes');
-            $tag = $request->query('tag');
-            $search = $request->query('search');
-
-            // Pass empty array for searchData initially or adapt based on SearchService
-            $questions = $this->questionRepository->getFeed($perPage, $sort, []);
+            
+            $rawQuery = $request->query('q') ?? $request->query('search', '');
+            $searchData = $this->searchService->parse($rawQuery);
+            
+            $questions = $this->questionRepository->getFeed($perPage, $sort, $searchData);
+            
+            $tags = $this->tagRepository->getAllOrdered();
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }
 
-            return view('questions.index', compact('questions', 'sort', 'tag', 'search'));
+            return view('questions.index', [
+                'questions' => $questions,
+                'sort' => $sort,
+                'tag' => $searchData['tags'][0] ?? null, 
+                'search' => $searchData['term'],
+                'tags' => $tags 
+            ]);
+
         } catch (Exception $e) {
             Log::error("Error fetching questions: " . $e->getMessage());
             if ($request->wantsJson()) {
@@ -42,8 +60,8 @@ class QuestionController extends Controller
             return view('questions.index', [
                 'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
                 'sort' => $sort,
-                'tag' => $tag,
-                'search' => $search
+                'tag' => null,
+                'search' => null
             ])->withErrors('Unable to load questions at this time.');
         }
     }
@@ -60,17 +78,7 @@ class QuestionController extends Controller
                 abort(404);
             }
 
-            $question->load([
-                'answers.content.author',
-                'answers.votes',
-                'answers.comments.content.author',
-                'answers.comments.votes'
-            ]);
-
-            $answers = $question->answers->sortByDesc(function ($answer) {
-                return $answer->votes->where('value', '+1')->count() - 
-                       $answer->votes->where('value', '-1')->count();
-            });
+            $tags = $this->tagRepository->getAllOrdered();
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($question, 'Question retrieved successfully.');
@@ -78,7 +86,8 @@ class QuestionController extends Controller
 
             return view('questions.show', [
                 'question' => $question,
-                'answers'  => $answers 
+                'answers'  => $question->answers, 
+                'availableTags' => $tags 
             ]);
 
         } catch (Exception $e) {
@@ -92,6 +101,8 @@ class QuestionController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorize('create', Question::class);
+
         $request->validate([
             'title'        => 'required|string|max:255',
             'content_body' => 'required|string',
@@ -142,7 +153,7 @@ class QuestionController extends Controller
 
             if ($request->wantsJson()) {
                 return $this->sendResponse([
-                    'title' => $question->title,
+                    'title' => $question->title, 
                     'body' => $question->content->content_body,
                 ], 'Question successfully updated!');
             }
@@ -171,7 +182,7 @@ class QuestionController extends Controller
                 abort(404);
             }
 
-            $this->authorize('delete', $question);
+            $this->authorize('delete', $question); 
 
             $this->questionRepository->delete($question);
 

@@ -4,137 +4,66 @@ namespace App\Http\Controllers;
 
 use App\Models\Answer;
 use App\Models\Question;
-use App\Models\Vote;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use App\Repositories\VoteRepository;
 use Exception;
+use Illuminate\Http\Request;
 
 class VoteController extends Controller
 {
+    protected VoteRepository $voteRepository;
+
+    public function __construct(VoteRepository $voteRepository)
+    {
+        $this->voteRepository = $voteRepository;
+    }
+
     public function voteAnswer(Request $request, Answer $answer)
     {
+        $this->authorize('vote', $answer);
+
         $request->validate([
             'value' => 'required|in:+1,-1',
         ]);
 
         try {
-            $userId = Auth::id();
-            $voteValue = $request->value;
-
-            if (!$answer || !$answer->content) {
+            if (! $answer || ! $answer->content) {
                 return $this->sendError('Answer not found.', [], 404);
             }
 
-            $existingVote = Vote::where('id_voter', $userId)
-                                ->where('id_content', $answer->id)
-                                ->first();
+            $result = $this->voteRepository->handleVote(
+                $answer->id,
+                $request->value
+            );
 
-            DB::beginTransaction();
-
-            if ($existingVote) {
-                if ($existingVote->value === $voteValue) {
-                    DB::table('new_vote_notification')->where('id_vote', $existingVote->id)->delete();
-                    $existingVote->delete();
-                    $action = 'removed';
-                } else {
-                    $existingVote->value = $voteValue;
-                    $existingVote->date = now()->toDateString();
-                    $existingVote->save();
-                    $action = 'updated';
-                }
-            } else {
-                Vote::create([
-                    'value' => $voteValue,
-                    'date' => now()->toDateString(),
-                    'id_voter' => $userId,
-                    'id_content' => $answer->id,
-                ]);
-                $action = 'created';
-            }
-
-            DB::commit();
-
-            $voteCount = Vote::where('id_content', $answer->id)
-                             ->get()
-                             ->sum(fn($v) => $v->value === '+1' ? 1 : -1);
-
-            $userVote = Vote::where('id_voter', $userId)
-                            ->where('id_content', $answer->id)
-                            ->first();
-
-            return $this->sendResponse([
-                'vote_count' => $voteCount,
-                'user_vote' => $userVote ? $userVote->value : null,
-                'action' => $action,
-            ], 'Vote registered successfully.');
+            return $this->sendResponse($result, 'Vote registered successfully.');
 
         } catch (Exception $e) {
-            DB::rollBack();
-            return $this->sendError('Error processing vote: ' . $e->getMessage(), [], 500);
+            return $this->sendError('Error processing vote: '.$e->getMessage(), [], 500);
         }
     }
 
     public function voteQuestion(Request $request, Question $question)
     {
+        $this->authorize('vote', $question);
+
         $request->validate([
             'value' => 'required|in:+1,-1',
         ]);
 
         try {
-            $userId = Auth::id();
-            $voteValue = $request->value;
-
-            if (!$question || !$question->content) {
+            if (! $question || ! $question->content) {
                 return $this->sendError('Question not found.', [], 404);
             }
 
-            $existingVote = Vote::where('id_voter', $userId)
-                                ->where('id_content', $question->id)
-                                ->first();
+            $result = $this->voteRepository->handleVote(
+                $question->id,
+                $request->value
+            );
 
-            DB::beginTransaction();
-
-            if ($existingVote) {
-                if ($existingVote->value === $voteValue) {
-                    DB::table('new_vote_notification')->where('id_vote', $existingVote->id)->delete();
-                    $existingVote->delete();
-                    $action = 'removed';
-                } else {
-                    $existingVote->value = $voteValue;
-                    $existingVote->date = now()->toDateString();
-                    $existingVote->save();
-                    $action = 'updated';
-                }
-            } else {
-                Vote::create([
-                    'value' => $voteValue,
-                    'date' => now()->toDateString(),
-                    'id_voter' => $userId,
-                    'id_content' => $question->id,
-                ]);
-                $action = 'created';
-           }
-
-            DB::commit();
-
-           $voteCount = Vote::where('id_content', $question->id)
-                             ->get()
-                             ->sum(fn($v) => $v->value === '+1' ? 1 : -1);
-
-            $userVote = Vote::where('id_voter', $userId)
-                            ->where('id_content', $question->id)
-                            ->first();
-
-            return $this->sendResponse([
-                'vote_count' => $voteCount,
-                'user_vote' => $userVote ? $userVote->value : null,
-                'action' => $action,
-            ], 'Vote registered successfully.');
+            return $this->sendResponse($result, 'Vote registered successfully.');
 
         } catch (Exception $e) {
-            DB::rollBack();
-            return $this->sendError('Error processing vote: ' . $e->getMessage(), [], 500);
+            return $this->sendError('Error processing vote: '.$e->getMessage(), [], 500);
         }
     }
 }

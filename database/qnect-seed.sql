@@ -55,7 +55,8 @@ DROP TABLE IF EXISTS
     administrator,
     moderator,
     reader,
-    oauthapi
+    oauthapi,
+    password_resets
 CASCADE;
 
 DROP TYPE IF EXISTS VoteType CASCADE;
@@ -83,19 +84,19 @@ CREATE TABLE reader (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     username TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
-    password TEXT NOT NULL,
+    password TEXT,
     profile_picture TEXT,
-    registration_date DATE NOT NULL CHECK (registration_date <= CURRENT_DATE),
+    registration_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (registration_date <= NOW()),
     is_banned BOOLEAN NOT NULL DEFAULT FALSE,
-    id_oauth BIGINT REFERENCES oauthapi(id),
+    id_oauth TEXT,
     remember_token TEXT
 );
 
 -- R03: content
 CREATE TABLE content (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    creation_date DATE NOT NULL CHECK (creation_date <= CURRENT_DATE),
-    last_edited_date DATE NOT NULL CHECK (last_edited_date <= CURRENT_DATE AND last_edited_date >= creation_date),
+    creation_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (creation_date <= NOW()),
+    last_edited_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (last_edited_date <= NOW() AND last_edited_date >= creation_date),
     content_body TEXT NOT NULL,
     is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     id_author BIGINT NOT NULL REFERENCES reader(id),
@@ -135,7 +136,7 @@ CREATE TABLE tag (
 CREATE TABLE vote (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     value VoteType NOT NULL,
-    date DATE NOT NULL CHECK (date <= CURRENT_DATE),
+    date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (date <= NOW()),
     id_voter BIGINT NOT NULL REFERENCES reader(id),
     id_content BIGINT NOT NULL REFERENCES content(id)
 );
@@ -158,7 +159,7 @@ CREATE TABLE reader_badge (
 -- R11: notification
 CREATE TABLE notification (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    date DATE NOT NULL CHECK (date <= CURRENT_DATE),
+    date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (date <= NOW()),
     is_read BOOLEAN NOT NULL,
     id_reader BIGINT NOT NULL REFERENCES reader(id)
 );
@@ -184,13 +185,13 @@ CREATE TABLE new_badge_notification (
 -- R15: moderator
 CREATE TABLE moderator (
     id_reader BIGINT PRIMARY KEY REFERENCES reader(id),
-    moderator_since DATE NOT NULL CHECK (moderator_since <= CURRENT_DATE)
+    moderator_since TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (moderator_since <= NOW())
 );
 
 -- R16: administrator
 CREATE TABLE administrator (
     id_reader BIGINT PRIMARY KEY REFERENCES reader(id),
-    admin_since DATE NOT NULL CHECK (admin_since <= CURRENT_DATE)
+    admin_since TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (admin_since <= NOW())
 );
 
 -- R17: reader_question_follow
@@ -219,7 +220,7 @@ CREATE TABLE admin_manage_reader (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
     id_reader BIGINT NOT NULL REFERENCES reader(id),
     action_type ActionType NOT NULL,
-    action_date DATE NOT NULL CHECK (action_date <= CURRENT_DATE),
+    action_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (action_date <= NOW()),
     notes TEXT,
     PRIMARY KEY (id_admin, id_reader, action_date)
 );
@@ -229,7 +230,7 @@ CREATE TABLE admin_manage_tag (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
     id_tag BIGINT NOT NULL REFERENCES tag(id),
     action_type ActionType NOT NULL,
-    action_date DATE NOT NULL CHECK (action_date <= CURRENT_DATE),
+    action_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (action_date <= NOW()),
     PRIMARY KEY (id_admin, id_tag, action_date)
 );
 
@@ -243,7 +244,7 @@ CREATE TABLE accepted_answer (
 CREATE TABLE profile_view (
     viewer_id BIGINT NOT NULL REFERENCES reader(id),
     viewed_id BIGINT NOT NULL REFERENCES reader(id),
-    view_date DATE NOT NULL,
+    view_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     PRIMARY KEY (viewer_id, viewed_id, view_date)
 );
 
@@ -251,7 +252,7 @@ CREATE TABLE profile_view (
 CREATE TABLE admin_create_moderator (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
     id_moderator BIGINT NOT NULL REFERENCES moderator(id_reader),
-    creation_date DATE NOT NULL CHECK (creation_date <= CURRENT_DATE),
+    creation_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (creation_date <= NOW()),
     notes TEXT,
     PRIMARY KEY (id_admin, id_moderator)
 );
@@ -260,9 +261,17 @@ CREATE TABLE admin_create_moderator (
 CREATE TABLE admin_create_admin (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
     id_new_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
-    creation_date DATE NOT NULL CHECK (creation_date <= CURRENT_DATE),
+    creation_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (creation_date <= NOW()),
     notes TEXT,
     PRIMARY KEY (id_admin, id_new_admin)
+);
+
+CREATE TABLE password_resets (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email TEXT NOT NULL,
+    token TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP NOT NULL
 );
 
 -- ==========================================================
@@ -280,6 +289,10 @@ CREATE INDEX idx_comment_parent_answer ON comment(parent_answer_id);
 
 --IDX03
 CREATE INDEX idx_content_tag_tag ON content_tag(id_tag);
+
+CREATE INDEX idx_password_resets_token ON password_resets(token);
+
+CREATE INDEX idx_password_resets_email ON password_resets(email);
 
 --IDX04
 ALTER TABLE question
@@ -487,7 +500,7 @@ RETURNS TRIGGER AS
 $$
 BEGIN
     IF NEW.content_body IS DISTINCT FROM OLD.content_body THEN
-        NEW.last_edited_date := CURRENT_DATE;
+        NEW.last_edited_date := NOW();
     END IF;
     RETURN NEW;
 END;

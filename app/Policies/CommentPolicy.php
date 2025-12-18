@@ -20,7 +20,7 @@ class CommentPolicy
 
     public function create(User $user): bool
     {
-        return false;
+        return !$user->is_banned;
     }
 
     public function vote(User $user, Comment $comment): bool
@@ -30,18 +30,20 @@ class CommentPolicy
 
     public function reply(User $user, Comment $comment): bool
     {
-        return !$comment->content->is_deleted;
+        return !$user->is_banned && !$comment->content->is_deleted;
     }
 
     public function update(User $user, Comment $comment)
     {
-        return !$comment->content->is_deleted
-            && ($user->id == $comment->content->id_author);
+        return !$user->is_banned
+            && !$comment->content->is_deleted
+            && ($user->id == $comment->content->id_author || $user->isModerator());
     }
 
     public function delete(User $user, Comment $comment): bool
     {
-        return !$comment->content->is_deleted
+        return !$user->is_banned
+            && !$comment->content->is_deleted
             && ($user->id == $comment->content->id_author || $user->isModerator());
     }
 

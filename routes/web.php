@@ -3,11 +3,13 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\MailController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\CommentController;
 use App\Http\Controllers\VoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,14 +22,24 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/register', 'registerForm')->name('register');
     Route::post('/register', 'register');
     Route::post('/logout', 'logout')->name('logout');
+    Route::get('/recover-password', 'showRecoverPasswordForm')->name('recover');
+    Route::get('/reset-password/{token}', 'showResetForm')->name('password.reset.form');
+    Route::post('/reset-password', 'resetPassword')->name('password.reset');
+});
+
+// Password recovery email
+Route::post('/recover-password', [MailController::class, 'sendPasswordRecovery'])->name('sendPasswordRecoveryEmail');
+
+Route::controller(GoogleController::class)->group(function () {
+    Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
+    Route::delete('auth/google/disconnect', 'disconnectGoogle')->name('google.disconnect')->middleware('auth');
 });
 
 // User related endpoints
 Route::controller(UserController::class)->group(function () {
     Route::get('/users', 'index')->name('users.index');
     Route::get('/users/{user}', 'show')->name('users.show');
-    Route::get('/users/{user}/questions', 'questions')->name('users.questions');
-    Route::get('/users/{user}/answers', 'answers')->name('users.answers');
 });
 
 // Profile related endpoints
@@ -37,6 +49,7 @@ Route::controller(ProfileController::class)->group(function () {
     Route::patch('/profile', 'update')->name('profile.update');
     Route::put('/profile/password', 'updatePassword')->name('profile.update.password');
     Route::post('/profile/picture', 'updateProfilePicture')->name('profile.update.picture');
+    Route::delete('/profile', 'destroy')->name('profile.destroy');
 })->middleware('auth');
 
 // Question related endpoints
@@ -61,6 +74,8 @@ Route::controller(AnswerController::class)->group(function () {
     Route::post('/questions/{question}/answers', 'store')->name('answers.store');
     Route::patch('/answers/{answer}', 'update')->name('answers.update');
     Route::delete('/questions/{question}/answers/{answer}', 'destroy')->name('answers.destroy');
+    Route::post('/answers/{answer}/accept', 'accept')->name('answers.accept');
+    Route::delete('/answers/{answer}/accept', 'unaccept')->name('answers.unaccept');
 })->middleware('auth');
 
 // Vote related endpoints
@@ -84,10 +99,16 @@ Route::controller(AdminController::class)
     ->middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])
     ->group(function () {
         Route::get('/', 'index')->name('index');
-        Route::get('/users/create', 'createUserPage')->name('users.create');
         Route::post('/users', 'storeUser')->name('users.store');
         Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
         Route::patch('/users/{user}', 'updateUser')->name('users.update');
+        Route::delete('/users/{user}', 'deleteUser')->name('users.destroy');
+        Route::post('/users/{user}/make-moderator', 'makeModerator')->name('users.make-moderator');
+        Route::post('/users/{user}/make-administrator', 'makeAdministrator')->name('users.make-administrator');
+        Route::delete('/users/{user}/remove-moderator', 'removeModerator')->name('users.remove-moderator');
+        Route::delete('/users/{user}/remove-administrator', 'removeAdministrator')->name('users.remove-administrator');
+        Route::post('/users/{user}/ban', 'banUser')->name('users.ban');
+        Route::post('/users/{user}/unban', 'unbanUser')->name('users.unban');
 
         Route::get('/tags', [App\Http\Controllers\TagController::class, 'index'])->name('tags.index');
         Route::post('/tags', [App\Http\Controllers\TagController::class, 'store'])->name('tags.store');

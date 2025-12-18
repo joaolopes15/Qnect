@@ -18,6 +18,8 @@ class CommentController extends Controller
 
     public function storeAnswerComment(Request $request, int $answerId)
     {
+        $this->authorize('create', Comment::class);
+
         $request->validate(['content_body' => 'required|string|max:1000']);
 
         $comment = $this->comments->createForAnswer($request->content_body, $answerId);
@@ -42,6 +44,8 @@ class CommentController extends Controller
 
     public function storeCommentReply(Request $request, int $commentId)
     {
+        $this->authorize('create', Comment::class);
+
         $request->validate(['content_body' => 'required|string|max:1000']);
 
         $comment = $this->comments->createForComment($request->content_body, $commentId);

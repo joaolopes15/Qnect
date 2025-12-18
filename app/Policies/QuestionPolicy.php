@@ -20,32 +20,32 @@ class QuestionPolicy
 
     public function create(User $user): bool
     {
-        return true;
+        return !$user->is_banned;
     }
 
     public function vote(User $user, Question $question): bool
     {
-        return !$question->content->is_deleted;
+        return !$user->is_banned && !$question->content->is_deleted;
     }
-
 
     public function update(User $user, Question $question)
     {
-        return !$question->content->is_deleted
+        return !$user->is_banned
+            && !$question->content->is_deleted
             && ($user->id == $question->content->id_author);
     }
 
-
     public function editTags(User $user, Question $question): bool
     {
-        return !$question->content->is_deleted && 
-               ($user->id == $question->content->id_author || $user->isModerator());
+        return !$user->is_banned 
+            && !$question->content->is_deleted 
+            && ($user->id == $question->content->id_author || $user->isModerator());
     }
-
 
     public function delete(User $user, Question $question)
     {
-        return !$question->content->is_deleted
+        return !$user->is_banned
+            && !$question->content->is_deleted
             && ($user->id == $question->content->id_author || $user->isModerator());
     }
 
