@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewVoteNotification as NewVoteEvent;
 use App\Models\Answer;
+use App\Models\Content;
+use App\Models\Notification;
 use App\Models\Question;
 use App\Models\Vote;
-use App\Models\Notification;
+use App\Repositories\NotificationRepository;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Exception;
 
 class VoteController extends Controller
 {
@@ -35,6 +38,8 @@ class VoteController extends Controller
 
             DB::beginTransaction();
 
+            $newVoteId = null;
+
             if ($existingVote) {
                 if ($existingVote->value === $voteValue) {
                     
@@ -59,19 +64,28 @@ class VoteController extends Controller
                     ]);
                     $this->updateVoteNotificationTimestamp($existingVote->id);
                     $action = 'updated';
+                    $newVoteId = $existingVote->id; 
                 }
             } else {
-                Vote::create([
+                $newVote = Vote::create([
                     'value' => $voteValue,
                     'date' => now()->toDateString(),
                     'id_voter' => $userId,
                     'id_content' => $contentId,
                 ]);
                 
+                $newVoteId = $newVote->id;
                 $action = 'created';
             }
 
             DB::commit();
+
+            if (($action === 'created' || $action === 'updated') && $newVoteId) {
+                app(NotificationRepository::class)->broadcastForVote($newVoteId);
+            }
+            else if ($action === 'created' && $newVoteId) {
+                $this->broadcastVoteNotification($contentId, $newVoteId, $userId);
+            }
 
             $voteCount = Vote::where('id_content', $contentId)
                              ->get()
@@ -90,6 +104,35 @@ class VoteController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             return $this->sendError('Error processing vote: ' . $e->getMessage(), [], 500);
+        }
+    }
+    
+    private function broadcastVoteNotification(int $contentId, int $voteId, int $voterId): void
+    {
+        try {
+            $content = Content::find($contentId);
+            
+            if (!$content || $content->id_author === $voterId) {
+                return;
+            }
+            
+            $notification = Notification::where('id_reader', $content->id_author)
+                ->whereHas('voteNotification', function($q) use ($voteId) {
+                    $q->where('id_vote', $voteId);
+                })
+                ->orderBy('date','desc')
+                ->first();
+            
+            if ($notification) {
+                $notificationRepo = app(NotificationRepository::class);
+                $displayData = $notificationRepo->getNotificationDisplayData($notification);
+                
+                if ($displayData) {
+                    event(new NewVoteEvent($notification, $displayData));
+                }
+            }
+        } catch (Exception $e) {
+            \Log::error('Failed to broadcast vote notification: ' . $e->getMessage());
         }
     }
     

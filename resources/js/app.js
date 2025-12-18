@@ -2,6 +2,8 @@ import './bootstrap';
 import './show';
 import './index';
 import './question-card';
+import './notifications'; 
+
 
 // Contextual feedback
 window.showToast = function(message, type = 'success', timeout = 5000) {

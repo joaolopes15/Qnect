@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Models\Notification;
-use App\Models\NewAnswerNotification;
 use App\Repositories\AnswerRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

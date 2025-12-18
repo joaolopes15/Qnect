@@ -41,6 +41,11 @@ class Notification extends Model
         return $this->hasOne(NewVoteNotification::class, 'id');
     }
 
+    public function badgeNotification(): HasOne
+    {
+        return $this->hasOne(NewBadgeNotification::class, 'id');
+    }
+
     public function getNotificationData()
     {
         if ($this->answerNotification) {
@@ -49,6 +54,7 @@ class Notification extends Model
         if ($this->voteNotification) {
             return $this->voteNotification;
         }
+        
         return null;
     }
 
@@ -60,6 +66,10 @@ class Notification extends Model
         if ($this->voteNotification()->exists()) {
             return 'vote';
         }
+        if ($this->badgeNotification()->exists()) {
+            return 'badge';
+        }
+        
         return 'unknown';
     }
 }
@@ -100,6 +110,18 @@ class NewVoteNotification extends Model
     public function vote(): BelongsTo
     {
         return $this->belongsTo(Vote::class, 'id_vote');
+    }
+}
+
+class NewBadgeNotification extends Model
+{
+    public $timestamps = false;
+    protected $table = 'new_badge_notification';
+    protected $fillable = ['id', 'id_badge'];
+
+    public function notification(): BelongsTo
+    {
+        return $this->belongsTo(Notification::class, 'id');
     }
 }
 
