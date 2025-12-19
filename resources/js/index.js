@@ -196,22 +196,4 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         });
     }
-
-    const searchHelpBtn = document.getElementById('search-help-btn');
-    if (searchHelpBtn) {
-        searchHelpBtn.addEventListener('click', () => {
-            window.showToast(
-                "<strong>Advanced Search Filters</strong><br><br>" +
-                "• <strong>[tag]</strong>: Search within a specific tag (e.g., <code>[linux]</code>).<br>" +
-                "• <strong>user:name</strong>: Find posts by a specific author.<br>" +
-                "• <strong>&quot;phrase&quot;</strong>: Search for an exact phrase match.<br>" +
-                "• <strong>score:n</strong>: Questions with a score of <i>n</i> or higher.<br>" +
-                "• <strong>answers:n</strong>: Questions with <i>n</i> or fewer answers.<br>" +
-                "• <strong>accepted:yes/no</strong>: Filter by solved status.<br><br>" +
-                "<strong>Pro Tip:</strong> You can combine them! Example: <code>[python] answers:0</code>",
-                'info',
-                0
-            );
-        });
-    }
 });
