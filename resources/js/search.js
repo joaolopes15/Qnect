@@ -173,9 +173,36 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const query = searchInput.value.trim();
         if (query) {
-            window.location.href = `/questions?search=${encodeURIComponent(query)}`;
+            const sortInput = document.getElementById('sort-input');
+            const sort = sortInput ? sortInput.value : 'relevance';
+            window.location.href = `/search/results?q=${encodeURIComponent(query)}&sort=${sort}`;
         }
     });
+
+    const sortButtons = document.querySelectorAll('.sort-btn');
+    if (sortButtons.length > 0) {
+        sortButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const newSort = btn.dataset.sort;
+                const sortInput = document.getElementById('sort-input');
+                if (sortInput) {
+                    sortInput.value = newSort;
+                }
+
+                sortButtons.forEach(b => {
+                    b.classList.remove('border-brand-600', 'text-brand-600');
+                    b.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+                });
+                btn.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+                btn.classList.add('border-brand-600', 'text-brand-600');
+
+                const query = searchInput.value.trim();
+                if (query) {
+                    window.location.href = `/search/results?q=${encodeURIComponent(query)}&sort=${newSort}`;
+                }
+            });
+        });
+    }
 
     if (helpBtn) {
         helpBtn.addEventListener('click', () => {
@@ -194,3 +221,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+

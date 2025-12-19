@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Repositories\QuestionRepository;
+use App\Repositories\TagRepository;
 use App\Repositories\UserRepository;
 use App\Services\SearchService;
 use Illuminate\Http\Request;
@@ -11,21 +12,47 @@ class SearchController extends Controller
 {
     protected QuestionRepository $questionRepository;
     protected UserRepository $userRepository;
+    protected TagRepository $tagRepository;
     protected SearchService $searchService;
 
     public function __construct(
         QuestionRepository $questionRepository,
         UserRepository $userRepository,
+        TagRepository $tagRepository,
         SearchService $searchService
     ) {
         $this->questionRepository = $questionRepository;
         $this->userRepository = $userRepository;
+        $this->tagRepository = $tagRepository;
         $this->searchService = $searchService;
     }
 
     public function show()
     {
         return view('search.show');
+    }
+
+    public function results(Request $request)
+    {
+        $query = $request->query('q', '');
+        $sort = $request->query('sort', 'relevance');
+        
+        $searchData = $this->searchService->parse($query);
+        
+        $questions = $this->questionRepository->getFeed(20, $sort, $searchData);
+        
+        $userSearchTerm = !empty($searchData['term']) ? $searchData['term'] : trim($query);
+        $users = $this->userRepository->searchPaginated($userSearchTerm, 10);
+        
+        $tags = $this->tagRepository->getAllOrdered();
+
+        return view('search.results', [
+            'query' => $query,
+            'questions' => $questions,
+            'users' => $users,
+            'sort' => $sort,
+            'availableTags' => $tags,
+        ]);
     }
 
     public function autocomplete(Request $request)
@@ -67,3 +94,4 @@ class SearchController extends Controller
         ]);
     }
 }
+

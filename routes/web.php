@@ -126,5 +126,6 @@ Route::get('/about', function () {
 // Search related endpoints
 Route::controller(SearchController::class)->group(function () {
     Route::get('/search', 'show')->name('search');
+    Route::get('/search/results', 'results')->name('search.results');
     Route::get('/search/autocomplete', 'autocomplete')->name('search.autocomplete');
 });

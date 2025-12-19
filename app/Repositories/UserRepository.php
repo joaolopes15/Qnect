@@ -34,6 +34,19 @@ class UserRepository extends BaseRepository
             ->get();
     }
 
+    public function searchPaginated(string $term, int $perPage = 10)
+    {
+        if (empty(trim($term))) {
+            return new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage);
+        }
+
+        return $this->model
+            ->where('username', 'NOT LIKE', 'deleted-%')
+            ->where('username', 'ILIKE', '%' . $term . '%')
+            ->paginate($perPage, ['*'], 'users_page')
+            ->withQueryString();
+    }
+
     public function create(array $data): User
     {
         $data['registration_date'] = $data['registration_date'] ?? now();
