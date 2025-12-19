@@ -41,15 +41,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!questionId) return;
         
         const voteValue = button.dataset.voteValue;
-        const voteCountElement = document.getElementById(`vote-count-question-${questionId}`);
+        
+        const card = button.closest('article');
+        if (!card) {
+            console.error('Card container not found');
+            return;
+        }
+        
+        const voteCountElement = card.querySelector(`#vote-count-question-${questionId}`);
         
         if (!voteCountElement) {
             console.error('Vote count element not found');
             return;
         }
         
-        const upvoteBtn = document.querySelector(`.question-upvote-btn[data-question-id="${questionId}"]`);
-        const downvoteBtn = document.querySelector(`.question-downvote-btn[data-question-id="${questionId}"]`);
+        const upvoteBtn = card.querySelector(`.question-upvote-btn[data-question-id="${questionId}"]`);
+        const downvoteBtn = card.querySelector(`.question-downvote-btn[data-question-id="${questionId}"]`);
         
         if (!upvoteBtn || !downvoteBtn) {
             console.error('Vote buttons not found');
@@ -92,17 +99,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 const currentVote = result.data.user_vote;
                 
+                // Reset both buttons to default state
                 upvoteBtn.classList.remove('bg-brand-100', 'text-brand-700', 'font-semibold');
-                upvoteBtn.classList.add('bg-brand-50', 'text-brand-600', 'hover:bg-brand-100', 'hover:text-brand-700');
+                upvoteBtn.classList.add('bg-brand-50', 'text-brand-600');
                 
                 downvoteBtn.classList.remove('bg-red-100', 'text-red-700', 'font-semibold');
-                downvoteBtn.classList.add('bg-red-50', 'text-red-600', 'hover:bg-red-100', 'hover:text-red-700');
+                downvoteBtn.classList.add('bg-red-50', 'text-red-600');
                 
+                // Apply active state if user has voted
                 if (currentVote === '+1') {
-                    upvoteBtn.classList.remove('bg-brand-50', 'text-brand-600', 'hover:bg-brand-100', 'hover:text-brand-700');
+                    upvoteBtn.classList.remove('bg-brand-50', 'text-brand-600');
                     upvoteBtn.classList.add('bg-brand-100', 'text-brand-700', 'font-semibold');
                 } else if (currentVote === '-1') {
-                    downvoteBtn.classList.remove('bg-red-50', 'text-red-600', 'hover:bg-red-100', 'hover:text-red-700');
+                    downvoteBtn.classList.remove('bg-red-50', 'text-red-600');
                     downvoteBtn.classList.add('bg-red-100', 'text-red-700', 'font-semibold');
                 }
             }

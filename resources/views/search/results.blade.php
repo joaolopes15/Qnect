@@ -55,9 +55,11 @@
                             <p class="mt-4 text-gray-600">No questions found for your search.</p>
                         </div>';
                     }
-                    $paginationHtml = $questions->hasPages() ? '<div class="mt-6">' . $questions->links()->toHtml() . '</div>' : '';
+                    $paginationHtml = $questions->hasPages()
+                        ? '<div class="mt-6">' . $questions->links()->toHtml() . '</div>'
+                        : '';
                     $contentHtml = '<div id="questions-content">' . $questionsHtml . $paginationHtml . '</div>';
-                    
+
                     $sortTabs = [
                         ['id' => 'relevance', 'label' => 'Relevance', 'content' => $contentHtml],
                         ['id' => 'votes', 'label' => 'Score', 'content' => $contentHtml],
@@ -103,38 +105,41 @@
             const tabs = ['relevance', 'votes', 'date'];
             const query = @json($query);
             let currentSort = @json($sort);
-            
+
             tabs.forEach(function(tabId) {
                 const tabButton = document.getElementById(tabId + '-tab');
                 if (tabButton) {
                     tabButton.addEventListener('click', function() {
                         if (tabId === currentSort) return;
                         currentSort = tabId;
-                        
-                        fetch(`/questions?q=${encodeURIComponent(query)}&sort=${tabId}`, {
-                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                        })
-                        .then(response => response.text())
-                        .then(html => {
-                            tabs.forEach(function(tid) {
-                                const panel = document.getElementById(tid + '-panel');
-                                if (panel) {
-                                    const container = panel.querySelector('#questions-content');
-                                    if (container) {
-                                        container.innerHTML = html;
-                                    } else {
-                                        panel.innerHTML = '<div id="questions-content">' + html + '</div>';
-                                    }
+
+                        fetch(`/search/results?q=${encodeURIComponent(query)}&sort=${tabId}`, {
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest'
                                 }
-                            });
-                        })
-                        .catch(error => console.error('Error loading results:', error));
+                            })
+                            .then(response => response.text())
+                            .then(html => {
+                                tabs.forEach(function(tid) {
+                                    const panel = document.getElementById(tid +
+                                        '-panel');
+                                    if (panel) {
+                                        const container = panel.querySelector(
+                                            '#questions-content');
+                                        if (container) {
+                                            container.innerHTML = html;
+                                        } else {
+                                            panel.innerHTML =
+                                                '<div id="questions-content">' + html +
+                                                '</div>';
+                                        }
+                                    }
+                                });
+                            })
+                            .catch(error => console.error('Error loading results:', error));
                     });
                 }
             });
         });
     </script>
 @endsection
-
-
-
