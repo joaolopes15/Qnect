@@ -115,6 +115,49 @@
         filterSelect.addEventListener('change', function() {
             performSearch(searchInput.value);
         });
+
+        document.addEventListener('click', function(e) {
+            const paginationLink = e.target.closest('#users-pagination-container a');
+            if (paginationLink) {
+                e.preventDefault();
+                const url = new URL(paginationLink.href);
+                url.searchParams.set('type', 'users');
+                url.searchParams.set('tab', 'users');
+                const searchQuery = document.getElementById('user-search-input').value;
+                const filterValue = document.getElementById('user-filter-select').value;
+                if (searchQuery) {
+                    url.searchParams.set('user_search', searchQuery);
+                }
+                if (filterValue) {
+                    url.searchParams.set('user_filter', filterValue);
+                }
+                
+                fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    paginationContainer.innerHTML = data.pagination ?
+                        `<div class="mt-6">${data.pagination}</div>` : '';
+                    tableContainer.innerHTML = data.html;
+                    
+                    const pageUrl = new URL(window.location);
+                    pageUrl.searchParams.set('tab', 'users');
+                    pageUrl.searchParams.set('page', url.searchParams.get('page'));
+                    if (searchQuery) {
+                        pageUrl.searchParams.set('user_search', searchQuery);
+                    }
+                    if (filterValue) {
+                        pageUrl.searchParams.set('user_filter', filterValue);
+                    }
+                    window.history.pushState({}, '', pageUrl);
+                })
+                .catch(error => console.error('Pagination error:', error));
+            }
+        });
     })();
 
     function refreshUsersTable() {
