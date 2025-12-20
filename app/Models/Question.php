@@ -18,18 +18,11 @@ class Question extends Model
         'title',
     ];
 
-
-    /**
-     * Link to content table for body, last editor, creation date, etc.
-     */
     public function content(): BelongsTo
     {
         return $this->belongsTo(Content::class, 'id', 'id');
     }
 
-    /**
-     * Get all the answers for this question.
-     */
     public function answers(): HasMany
     {
         return $this->hasMany(Answer::class, 'id_question', 'id');
@@ -48,5 +41,31 @@ class Question extends Model
     public function followers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'reader_question_follow', 'id_question', 'id_reader');
+    }
+    
+    public function acceptedAnswer(): ?Answer
+    {
+        return Answer::whereHas('question', function ($q) {
+            $q->where('id', $this->id);
+        })->whereExists(function ($query) {
+            $query->selectRaw(1)
+                ->from('accepted_answer')
+                ->whereColumn('accepted_answer.answer_id', 'answer.id')
+                ->where('accepted_answer.question_id', $this->id);
+        })->first();
+    }
+
+    public function hasAcceptedAnswer(): bool
+    {
+        return \DB::table('accepted_answer')
+            ->where('question_id', $this->id)
+            ->exists();
+    }
+
+    public function getAcceptedAnswerId(): ?int
+    {
+        return \DB::table('accepted_answer')
+            ->where('question_id', $this->id)
+            ->value('answer_id');
     }
 }

@@ -73,8 +73,11 @@ class QuestionRepository extends BaseRepository
 
         if ($isPhraseSearch) {
             $phrase = trim($term, '"');
-            $query->selectRaw("ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank", [$phrase])
-                  ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase]);
+            $query->where(function($q) use ($phrase) {
+                $q->where('question.title', 'ILIKE', '%' . $phrase . '%')
+                  ->orWhere('content.content_body', 'ILIKE', '%' . $phrase . '%');
+            });
+            $query->selectRaw('1 as rank');
             
         } else {
             $query->selectRaw("ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank", [$term])
@@ -157,13 +160,18 @@ class QuestionRepository extends BaseRepository
             'tags',
             'answers.content.author',
             'answers.votes',
+            'answers.comments.content.author',
+            'answers.comments.votes'
         ])->find($id);
 
         if ($question) {
-            // Sort answers by votes
+            $acceptedAnswerId = $question->getAcceptedAnswerId();
+            
             $sortedAnswers = $question->answers
-                ->sortByDesc(function ($answer) {
-                    return $answer->votes->sum(fn ($v) => $v->value === '+1' ? 1 : -1);
+                ->sortByDesc(function ($answer) use ($acceptedAnswerId) {
+                    $voteScore = $answer->votes->sum(fn ($v) => $v->value === '+1' ? 1 : -1);
+                    $isAccepted = $answer->id === $acceptedAnswerId;
+                    return $isAccepted ? PHP_INT_MAX : $voteScore;
                 });
 
             $question->setRelation('answers', $sortedAnswers->values());
@@ -175,11 +183,13 @@ class QuestionRepository extends BaseRepository
     public function create(array $data): Question
     {
         return DB::transaction(function () use ($data) {
+            $timestamp = now();
+
             $content = Content::create([
                 'content_body' => $data['content_body'],
                 'id_author' => Auth::id(),
-                'creation_date' => now()->toDateString(),
-                'last_edited_date' => now()->toDateString(),
+                'creation_date' => $timestamp,
+                'last_edited_date' => $timestamp,
                 'id_last_editor' => Auth::id(),
                 'is_deleted' => false,
             ]);
@@ -191,7 +201,7 @@ class QuestionRepository extends BaseRepository
 
             Vote::create([
                 'value'      => '+1',             
-                'date'       => now()->toDateString(),
+                'date'       => $timestamp,
                 'id_voter'   => Auth::id(),
                 'id_content' => $content->id,
             ]);
@@ -232,7 +242,7 @@ class QuestionRepository extends BaseRepository
             }
 
             $contentData = [
-                'last_edited_date' => now()->toDateString(),
+                'last_edited_date' => now(),
                 'id_last_editor' => Auth::id(),
             ];
 
@@ -283,7 +293,7 @@ class QuestionRepository extends BaseRepository
                 'is_deleted' => true,
                 'content_body' => '[deleted]',
                 'id_last_editor' => Auth::id(),
-                'last_edited_date' => now()->toDateString(),
+                'last_edited_date' => now(),
             ]);
 
             return $model->update([

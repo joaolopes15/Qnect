@@ -19,12 +19,13 @@ class CommentRepository extends BaseRepository
     public function createForAnswer(string $body, int $answerId): Comment
     {
         return DB::transaction(function () use ($body, $answerId) {
+            $timestamp = now();
 
             $content = Content::create([
                 'content_body'     => $body,
                 'id_author'        => Auth::id(),
-                'creation_date'    => now(),
-                'last_edited_date' => now(),
+                'creation_date'    => $timestamp,
+                'last_edited_date' => $timestamp,
                 'id_last_editor'   => Auth::id(),
                 'is_deleted'       => false,
             ]);
@@ -41,12 +42,13 @@ class CommentRepository extends BaseRepository
     public function createForComment(string $body, int $parentCommentId): Comment
     {
         return DB::transaction(function () use ($body, $parentCommentId) {
+            $timestamp = now();
 
             $content = Content::create([
                 'content_body'     => $body,
                 'id_author'        => Auth::id(),
-                'creation_date'    => now(),
-                'last_edited_date' => now(),
+                'creation_date'    => $timestamp,
+                'last_edited_date' => $timestamp,
                 'id_last_editor'   => Auth::id(),
                 'is_deleted'       => false,
             ]);

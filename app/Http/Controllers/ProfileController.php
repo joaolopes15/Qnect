@@ -26,7 +26,14 @@ class ProfileController extends Controller
             return $this->sendResponse($user, 'Profile retrieved successfully.');
         }
 
-        return view('pages.profile', ['user' => $user]);
+        $questions = $this->userRepository->getAllUserQuestions($user);
+        $answers = $this->userRepository->getAllUserAnswers($user);
+
+        return view('pages.profile', [
+            'user' => $user,
+            'questions' => $questions,
+            'answers' => $answers
+        ]);
     }
 
     public function edit(): View
@@ -65,14 +72,19 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        $validated = $request->validate([
-            'current_password' => ['required', 'string', function ($attribute, $value, $fail) use ($user) {
+        $rules = [
+            'new_password' => 'required|string|min:8|confirmed',
+        ];
+
+        if ($user->password) {
+            $rules['current_password'] = ['required', 'string', function ($attribute, $value, $fail) use ($user) {
                 if (! Hash::check($value, $user->password)) {
                     $fail('The current password is incorrect.');
                 }
-            }],
-            'new_password' => 'required|string|min:8|confirmed',
-        ]);
+            }];
+        }
+
+        $validated = $request->validate($rules);
 
         try {
             $this->userRepository->update($user, ['password' => $validated['new_password']]);
@@ -118,6 +130,33 @@ class ProfileController extends Controller
                 return $this->sendError('Error updating profile picture.', [], 500);
             }
             return back()->withErrors('Error updating profile picture.');
+        }
+    }
+
+    public function destroy(Request $request)
+    {
+        $user = Auth::user();
+
+        $this->authorize('delete', $user);
+
+        try {
+            $this->userRepository->deleteAccount($user);
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse([], 'Account deleted successfully.');
+            }
+
+            return redirect()->route('home')
+                ->with('status', 'account-deleted');
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
+                return $this->sendError('Error deleting account.', [], 500);
+            }
+            return back()->withErrors('Error deleting account.');
         }
     }
 }

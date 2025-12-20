@@ -10,6 +10,7 @@ class AuthServiceProvider extends ServiceProvider
         \App\Models\Question::class => \App\Policies\QuestionPolicy::class,
         \App\Models\Answer::class => \App\Policies\AnswerPolicy::class,
         \App\Models\Comment::class => \App\Policies\CommentPolicy::class,
+        \App\Models\Notification::class => \App\Policies\NotificationPolicy::class,
     ];
 
     public function boot(): void

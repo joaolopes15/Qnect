@@ -45,31 +45,21 @@ class Content extends Model
         return $this->belongsTo(User::class, 'id_last_editor');
     }
 
-    /**
-     * Get the question associated with this content (if any).
-     */
     public function question(): HasOne
     {
         return $this->hasOne(Question::class, 'id', 'id');
     }
 
-    /**
-     * Get the answer associated with this content (if any).
-     */
     public function answer(): HasOne
     {
         return $this->hasOne(Answer::class, 'id', 'id');
     }
 
-    /**
-     * Get all the votes for this content.
-     */
     public function votes(): HasMany
     {
         return $this->hasMany(Vote::class, 'id_content');
     }
 
-    // content_tag relationship
     public function tags()
     {
         return $this->belongsToMany(

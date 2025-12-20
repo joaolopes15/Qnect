@@ -24,6 +24,11 @@ abstract class BaseRepository implements RepositoryInterface
         return $this->model->find($id);
     }
 
+    public function findBy(string $field, mixed $value): ?Model
+    {
+        return $this->model->where($field, $value)->first();
+    }
+
     public function create(array $data): Model
     {
         return $this->model->create($data);

@@ -1,9 +1,14 @@
 import './bootstrap';
 import './show';
 import './index';
+import './notifications'; 
+import './content-card';
+import './modal';
+import './search';
+
 
 // Contextual feedback
-window.showToast = function(message, type = 'success', timeout = 5000) {
+window.showToast = function (message, type = 'success', timeout = 5000) {
     const container = document.getElementById('toast-root');
     const toast = document.createElement('div');
 
@@ -11,8 +16,8 @@ window.showToast = function(message, type = 'success', timeout = 5000) {
         relative pointer-events-auto px-4 py-3 rounded border shadow-md
         transform translate-x-full opacity-0 transition-all duration-500
         max-w-xs
-        ${type === 'error' 
-            ? 'bg-red-100 border-red-400 text-red-700' 
+        ${type === 'error'
+            ? 'bg-red-100 border-red-400 text-red-700'
             : type === 'info'
                 ? 'bg-blue-100 border-blue-400 text-blue-700'
                 : 'bg-green-100 border-green-400 text-green-700'}
@@ -72,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Sidebar logic
-(function() {
+(function () {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
     const openBtn = document.getElementById('sidebarOpen');

@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Answer;
 use App\Models\Question;
+use App\Models\Notification;
 use App\Repositories\AnswerRepository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Exception;
 
 class AnswerController extends Controller
@@ -19,6 +21,8 @@ class AnswerController extends Controller
 
     public function store(Request $request, Question $question)
     {
+        $this->authorize('create', Answer::class);
+
         $request->validate([
             'content_body' => 'required|string',
         ]);
@@ -36,6 +40,12 @@ class AnswerController extends Controller
                     'id' => $answer->id,
                     'content_body' => $answer->content->content_body,
                     'author' => auth()->user()->username,
+                    'author_picture' => auth()->user()->getProfilePicture(),
+                    'author_profile_url' => url('/users/' . auth()->user()->username),
+                    'creation_date' => $answer->content->creation_date,
+                    'last_edited_date' => $answer->content->last_edited_date,
+                    'last_editor_username' => $answer->content->lastEditor->username ?? 'Unknown',
+                    'last_editor_url' => url('/users/' . ($answer->content->lastEditor->username ?? '')),
                     'can_update' => auth()->user()->can('update', $answer),
                     'can_delete' => auth()->user()->can('delete', $answer),
                     'update_url' => route('answers.update', $answer->id),
@@ -142,6 +152,54 @@ class AnswerController extends Controller
                 return $this->sendError('Error fetching answer.', [], 500);
             }
             abort(404);
+        }
+    }
+
+    public function accept(Request $request, Answer $answer)
+    {
+        $this->authorize('accept', $answer);
+
+        try {
+            $this->answerRepository->acceptAnswer($answer->id_question, $answer->id);
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse([
+                    'answer_id' => $answer->id,
+                    'question_id' => $answer->id_question,
+                    'is_accepted' => true,
+                ], 'Answer marked as accepted!');
+            }
+
+            return redirect()->back()->with('success', 'Answer marked as accepted!');
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
+                return $this->sendError('Error accepting answer.', [], 500);
+            }
+            return back()->withErrors('Error accepting answer.');
+        }
+    }
+
+    public function unaccept(Request $request, Answer $answer)
+    {
+        $this->authorize('accept', $answer);
+
+        try {
+            $this->answerRepository->unacceptAnswer($answer->id_question);
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse([
+                    'answer_id' => $answer->id,
+                    'question_id' => $answer->id_question,
+                    'is_accepted' => false,
+                ], 'Answer is no longer accepted.');
+            }
+
+            return redirect()->back()->with('success', 'Answer is no longer accepted.');
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
+                return $this->sendError('Error removing accepted status.', [], 500);
+            }
+            return back()->withErrors('Error removing accepted status.');
         }
     }
 }

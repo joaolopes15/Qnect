@@ -13,10 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable;
 
-    // Desativar timestamps padrão (created_at, updated_at)
     public $timestamps = false;
 
     /**
@@ -38,6 +36,7 @@ class User extends Authenticatable
         'profile_picture',
         'registration_date',
         'is_banned',
+        'id_oauth' 
     ];
 
     /**
@@ -61,7 +60,6 @@ class User extends Authenticatable
         return [
             'registration_date' => 'datetime',
             'is_banned' => 'boolean',
-            // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
         ];
     }
@@ -94,9 +92,19 @@ class User extends Authenticatable
         return $this->hasOne(Administrator::class, 'id_reader');
     }
 
+    public function moderator(): HasOne
+    {
+        return $this->hasOne(Moderator::class, 'id_reader');
+    }
+
     public function isAdmin(): bool
     {
         return $this->administrator()->exists();
+    }
+
+    public function isModerator(): bool
+    {
+        return $this->moderator()->exists() || $this->isAdmin();
     }
 
     public function getProfilePicture(): string
@@ -112,5 +120,41 @@ class User extends Authenticatable
     public function isFollowingQuestion($questionId): bool
     {
         return $this->followedQuestions()->where('question.id', $questionId)->exists();
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'id_reader');
+    }
+
+    public function unreadNotificationsCount(): int
+    {
+        $notifications = $this->notifications()
+            ->where('is_read', false)
+            ->with([
+                'answerNotification.answer.content.author',
+                'answerNotification.answer.question',
+                'voteNotification.vote.voter',
+                'voteNotification.vote.content.question',
+                'voteNotification.vote.content.answer',
+                'badgeNotification'
+            ])
+            ->get();
+        
+        return $notifications->filter(function ($notification) {
+            $notificationRepo = app(\App\Repositories\NotificationRepository::class);
+            $data = $notificationRepo->getNotificationDisplayData($notification);
+            return $data !== null;
+        })->count();
+    }
+    
+    public function isDeleted(): bool
+    {
+        return str_starts_with($this->username, 'deleted-');
+    }
+
+    public function isBanned(): bool
+    {
+        return $this->is_banned;
     }
 }
