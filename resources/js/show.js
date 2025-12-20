@@ -194,9 +194,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         
                         if (data.isFollowing) {
-                            followBtn.classList.add('text-blue-600', 'font-semibold');
+                            followBtn.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
+                            followBtn.classList.add('bg-gray-200', 'font-semibold');
                         } else {
-                            followBtn.classList.remove('text-blue-600', 'font-semibold');
+                            followBtn.classList.remove('bg-gray-200', 'font-semibold');
+                            followBtn.classList.add('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
                         }
                         
                         followBtn.dataset.isFollowing = data.isFollowing;

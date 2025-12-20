@@ -152,14 +152,14 @@
                             @endphp
                             
                             @if($isQuestionAuthor)
-                                <div class="px-2 py-1 rounded-md flex items-center gap-1 bg-brand-100 text-brand-700 text-xs font-semibold">
+                                <div class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-200 text-gray-700 text-xs font-semibold">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
                                     <span>Following</span>
                                 </div>
                             @else
                                 <button 
                                     id="follow-btn-{{ $question->id }}"
-                                    class="follow-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $isFollowingQuestion ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-gray-100 text-gray-700 hover:bg-brand-100 hover:text-brand-700' }} text-xs cursor-pointer transition-colors"
+                                    class="follow-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $isFollowingQuestion ? 'bg-gray-200 text-gray-700 font-semibold' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800' }} text-xs cursor-pointer transition-colors"
                                     data-question-id="{{ $question->id }}"
                                     data-is-following="{{ $isFollowingQuestion ? 'true' : 'false' }}"
                                 >

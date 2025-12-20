@@ -131,9 +131,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         followText.textContent = data.isFollowing ? 'Following' : 'Follow';
                         
                         if (data.isFollowing) {
-                            newBtn.classList.add('text-blue-600', 'font-semibold');
+                            newBtn.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
+                            newBtn.classList.add('bg-gray-200', 'font-semibold');
                         } else {
-                            newBtn.classList.remove('text-blue-600', 'font-semibold');
+                            newBtn.classList.remove('bg-gray-200', 'font-semibold');
+                            newBtn.classList.add('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
                         }
                         
                         newBtn.dataset.isFollowing = data.isFollowing;
