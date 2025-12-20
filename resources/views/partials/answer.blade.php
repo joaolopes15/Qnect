@@ -14,7 +14,7 @@
     }
 @endphp
 
-<div id="answer-{{ $answer->id }}" class="group" data-is-accepted="{{ $isAccepted ? 'true' : 'false' }}">
+<div id="answer-{{ $answer->id }}" class="group" data-is-accepted="{{ $isAccepted ? 'true' : 'false' }}" data-is-deleted="{{ $answer->content->is_deleted ? 'true' : 'false' }}">
     <div
         class="answer-card bg-white border {{ $isAccepted ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-200' }} rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden">
         <div class="bg-white p-4">
@@ -162,8 +162,8 @@
                             </button>
                         @endcan
 
-                        @can('accept', $answer)
-                            @if ($isAccepted)
+                        @if ($isAccepted)
+                            @can('unaccept', $answer)
                                 <button id="unaccept-answer-btn-{{ $answer->id }}"
                                     class="px-2 py-1 rounded-md flex items-center gap-1 bg-green-100 text-green-700 hover:bg-green-200 hover:text-green-800 cursor-pointer transition-colors unaccept-answer-btn"
                                     data-answer-id="{{ $answer->id }}"
@@ -175,7 +175,9 @@
                                     </svg>
                                     Unaccept
                                 </button>
-                            @else
+                            @endcan
+                        @else
+                            @can('accept', $answer)
                                 <button id="accept-answer-btn-{{ $answer->id }}"
                                     class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700 cursor-pointer transition-colors accept-answer-btn"
                                     data-answer-id="{{ $answer->id }}"
@@ -187,8 +189,8 @@
                                     </svg>
                                     Accept
                                 </button>
-                            @endif
-                        @endcan
+                            @endcan
+                        @endif
                     @endauth
                 </div>
         </div>

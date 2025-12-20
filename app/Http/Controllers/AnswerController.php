@@ -179,7 +179,7 @@ class AnswerController extends Controller
 
     public function unaccept(Request $request, Answer $answer)
     {
-        $this->authorize('accept', $answer);
+        $this->authorize('unaccept', $answer);
 
         try {
             $this->answerRepository->unacceptAnswer($answer->id_question);

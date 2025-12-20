@@ -577,19 +577,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const unacceptBtn = document.getElementById(`unaccept-answer-btn-${answerId}`);
         if (unacceptBtn) {
-            const acceptUrl = unacceptUrl || unacceptBtn.dataset.unacceptUrl;
-            unacceptBtn.id = `accept-answer-btn-${answerId}`;
-            unacceptBtn.className = 'px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700 cursor-pointer transition-colors accept-answer-btn';
-            unacceptBtn.classList.remove('unaccept-answer-btn');
-            unacceptBtn.classList.add('accept-answer-btn');
-            unacceptBtn.dataset.acceptUrl = acceptUrl;
-            delete unacceptBtn.dataset.unacceptUrl;
-            unacceptBtn.innerHTML = `
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                    <polyline points="20 6 9 17 4 12" />
-                </svg>
-                Accept
-            `;
+            const isDeleted = answerEl.dataset.isDeleted === 'true';
+            if (isDeleted) {
+                unacceptBtn.remove();
+            } else {
+                const acceptUrl = unacceptUrl || unacceptBtn.dataset.unacceptUrl;
+                unacceptBtn.id = `accept-answer-btn-${answerId}`;
+                unacceptBtn.className = 'px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700 cursor-pointer transition-colors accept-answer-btn';
+                unacceptBtn.classList.remove('unaccept-answer-btn');
+                unacceptBtn.classList.add('accept-answer-btn');
+                unacceptBtn.dataset.acceptUrl = acceptUrl;
+                delete unacceptBtn.dataset.unacceptUrl;
+                unacceptBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    Accept
+                `;
+            }
         }
     }
 
