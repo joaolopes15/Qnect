@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!card) {
             card = button.closest(`[id="question-card-${questionId}"]`);
         }
-
+        
         if (!card) {
             console.error('Card container not found');
             return;

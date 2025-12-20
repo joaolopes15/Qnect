@@ -8,25 +8,16 @@ use Illuminate\Auth\Access\Response;
 
 class QuestionPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(?User $user): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(?User $user, Question $question): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
         return !$user->is_banned;
@@ -37,37 +28,25 @@ class QuestionPolicy
         return !$user->is_banned && !$question->content->is_deleted;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Question $question)
     {
         return !$user->is_banned
             && !$question->content->is_deleted
-            && ($user->id == $question->content->id_author || $user->isModeratorOrAdmin());
+            && ($user->id == $question->content->id_author || $user->isModerator());
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Question $question)
     {
         return !$user->is_banned
             && !$question->content->is_deleted
-            && ($user->id == $question->content->id_author || $user->isModeratorOrAdmin());
+            && ($user->id == $question->content->id_author || $user->isModerator());
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, Question $question): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, Question $question): bool
     {
         return false;

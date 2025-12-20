@@ -4410,6 +4410,9 @@ INSERT INTO reader_tag_follow (id_reader, id_tag) VALUES
 INSERT INTO administrator (id_reader, admin_since) VALUES (
     (SELECT id FROM reader WHERE username = 'paul1'), CURRENT_DATE);
 
+INSERT INTO moderator (id_reader, moderator_since) VALUES (
+    (SELECT id FROM reader WHERE username = 'tom2'), CURRENT_DATE);
+
 INSERT INTO accepted_answer(question_id, answer_id) VALUES 
 (1,51),
 (3,59);

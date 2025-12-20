@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Http\Controllers\FileController;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -13,7 +14,6 @@ class User extends Authenticatable
 {
     use Notifiable;
 
-    // Desativar timestamps padrão (created_at, updated_at)
     public $timestamps = false;
 
     /**
@@ -35,7 +35,7 @@ class User extends Authenticatable
         'profile_picture',
         'registration_date',
         'is_banned',
-        'id_oauth'
+        'id_oauth' 
     ];
 
     /**
@@ -59,7 +59,6 @@ class User extends Authenticatable
         return [
             'registration_date' => 'datetime',
             'is_banned' => 'boolean',
-            // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
         ];
     }
@@ -104,12 +103,7 @@ class User extends Authenticatable
 
     public function isModerator(): bool
     {
-        return $this->moderator()->exists();
-    }
-
-    public function isModeratorOrAdmin(): bool
-    {
-        return $this->isModerator() || $this->isAdmin();
+        return $this->moderator()->exists() || $this->isAdmin();
     }
 
     public function getProfilePicture(): string
