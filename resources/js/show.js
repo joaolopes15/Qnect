@@ -453,6 +453,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     const noAnswersMsg = container.querySelector('.no-answers-msg');
                     if (noAnswersMsg) noAnswersMsg.remove();
 
+                    const answerCountElement = document.querySelector('h2.text-2xl.font-bold.text-gray-900');
+                    if (answerCountElement) {
+                        const currentCount = container.querySelectorAll(':scope > [id^="answer-"]').length;
+                        const pluralText = currentCount === 1 ? 'Answer' : 'Answers';
+                        const svg = answerCountElement.querySelector('svg');
+                        if (svg) {
+                            answerCountElement.innerHTML = '';
+                            answerCountElement.appendChild(svg);
+                            answerCountElement.insertAdjacentText('beforeend', ` ${currentCount} ${pluralText}`);
+                        }
+                    }
+
                     answerForm.reset();
                     window.showToast(json.message || 'Operation successful', 'success');
                 }

@@ -75,8 +75,8 @@
         </div>
 
         <div class="p-4 bg-white">
-            @if ($answer->content->content_body !== '[deleted]')
-                <div class="flex items-center gap-2 text-xs flex-wrap">
+            <div class="flex items-center gap-2 text-xs flex-wrap">
+                @can('vote', $answer)
                     <div class="vote-btn answer-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} cursor-pointer transition-colors"
                         data-answer-id="{{ $answer->id }}" data-vote-value="+1"
                         data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
@@ -102,10 +102,11 @@
                         </svg>
                         <span>Downvote</span>
                     </div>
+                @endcan
 
-                    <div class="flex-1"></div>
+                <div class="flex-1"></div>
 
-                    @auth
+                @auth
                         @can('reply', $answer)
                             <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
                                 class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 cursor-pointer transition-colors">
@@ -190,7 +191,6 @@
                         @endcan
                     @endauth
                 </div>
-            @endif
         </div>
     </div>
 
