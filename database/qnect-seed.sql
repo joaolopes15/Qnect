@@ -252,7 +252,7 @@ CREATE TABLE profile_view (
 -- R24: admin_create_moderator
 CREATE TABLE admin_create_moderator (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
-    id_moderator BIGINT NOT NULL REFERENCES moderator(id_reader),
+    id_moderator BIGINT NOT NULL REFERENCES moderator(id_reader) ON DELETE CASCADE,
     creation_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (creation_date <= NOW()),
     notes TEXT,
     PRIMARY KEY (id_admin, id_moderator)
@@ -261,7 +261,7 @@ CREATE TABLE admin_create_moderator (
 -- R25: admin_create_admin
 CREATE TABLE admin_create_admin (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
-    id_new_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
+    id_new_admin BIGINT NOT NULL REFERENCES administrator(id_reader) ON DELETE CASCADE,
     creation_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (creation_date <= NOW()),
     notes TEXT,
     PRIMARY KEY (id_admin, id_new_admin)
