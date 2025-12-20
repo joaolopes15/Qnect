@@ -109,16 +109,81 @@ document.addEventListener('DOMContentLoaded', () => {
                 createView.classList.remove('hidden');
                 feedView.classList.add('hidden');
                 toggleAskBtn.textContent = 'Cancel';
-                toggleAskBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                toggleAskBtn.classList.remove('bg-brand-600', 'hover:bg-brand-700');
                 toggleAskBtn.classList.add('bg-gray-500', 'hover:bg-gray-600');
             } else {
                 createView.classList.add('hidden');
                 feedView.classList.remove('hidden');
                 toggleAskBtn.textContent = 'Ask Question';
                 toggleAskBtn.classList.remove('bg-gray-500', 'hover:bg-gray-600');
-                toggleAskBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                toggleAskBtn.classList.add('bg-brand-600', 'hover:bg-brand-700');
             }
         });
+    }
+
+    // Tag selection for create form
+    const tagsSearchCreate = document.getElementById('tags-search-create');
+    const tagsDropdownCreate = document.getElementById('tags-dropdown-create');
+    const tagsInputCreate = document.getElementById('tags-input-create');
+    const selectedTagsCreate = document.getElementById('selected-tags-create');
+
+    if (tagsSearchCreate && tagsDropdownCreate && tagsInputCreate && selectedTagsCreate) {
+        tagsSearchCreate.addEventListener('focus', () => {
+            tagsDropdownCreate.classList.remove('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.relative')) {
+                tagsDropdownCreate.classList.add('hidden');
+            }
+        });
+
+        tagsSearchCreate.addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            const options = tagsDropdownCreate.querySelectorAll('.tag-option');
+            
+            options.forEach(option => {
+                const tagName = option.dataset.tagName;
+                if (tagName.includes(search)) {
+                    option.classList.remove('hidden');
+                } else {
+                    option.classList.add('hidden');
+                }
+            });
+        });
+
+        const checkboxes = tagsDropdownCreate.querySelectorAll('.tag-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                updateSelectedTagsCreate();
+            });
+        });
+
+        function updateSelectedTagsCreate() {
+            const checked = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+            
+            tagsInputCreate.value = checked.join(',');
+            
+            selectedTagsCreate.innerHTML = checked.map(tag => `
+                <span class="inline-flex items-center px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-sm">
+                    ${tag}
+                    <button type="button" class="ml-1 text-gray-500 hover:text-red-600"
+                        onclick="removeTagCreate('${tag}')">&times;</button>
+                </span>
+            `).join('');
+        }
+
+        window.removeTagCreate = function(tagName) {
+            const checkbox = Array.from(checkboxes).find(cb => cb.value === tagName);
+            if (checkbox) {
+                checkbox.checked = false;
+                updateSelectedTagsCreate();
+            }
+        };
+
+        updateSelectedTagsCreate();
     }
     
     const questionForm = document.querySelector('form[data-route]');
@@ -153,31 +218,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return false;
             }
 
-            const dataList = document.getElementById('valid-tags-list');
-            if (dataList) {
-                const validOptions = new Set(
-                    Array.from(dataList.options).map(opt => opt.value.toLowerCase())
-                );
-                
-                const userTags = tagsValue.split(/[\s,]+/).filter(t => t.length > 0);                
-                const hasValidTag = userTags.some(tag => {
-                    const cleanTag = tag.toLowerCase().replace(/[\[\]"']/g, '');
-                    return validOptions.has(cleanTag);
-                });
-
-                if (!hasValidTag) {
-                    e.preventDefault();
-                    window.showToast('None of your tags exist. Please select a valid tag from the list.', 'error', 5000);
-                    
-                    tagsInput.classList.add('border-red-500', 'ring-1', 'ring-red-500');
-                    tagsInput.focus();
-                    
-                    setTimeout(() => {
-                        tagsInput.classList.remove('border-red-500', 'ring-1', 'ring-red-500');
-                    }, 3000);
-                    
-                    return false;
-                }
+            const userTags = tagsValue.split(',').filter(t => t.trim().length > 0);
+            if (userTags.length === 0) {
+                e.preventDefault();
+                window.showToast('Please select at least one tag.', 'error', 5000);
+                return false;
             }
         });
     }

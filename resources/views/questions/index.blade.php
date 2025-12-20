@@ -45,36 +45,30 @@
                         placeholder="Write your question's details here..."></textarea>
 
                     <div>
-                        <input type="text" name="tags" class="w-full border rounded p-3 focus:outline-none focus:ring"
-                            placeholder="Tags (e.g., sql php)" list="valid-tags-list" autocomplete="off" required>
-                        <p class="text-xs text-gray-500 mt-1 ml-1">Separate tags with spaces. Only existing tags are allowed.
-                        </p>
-
-                        <datalist id="valid-tags-list">
-                            @if (isset($availableTags))
-                                @foreach ($availableTags as $tag)
-                                    <option value="{{ $tag->name }}">
-                                @endforeach
-                            @endif
-                        </datalist>
-
-                        <div class="mt-3 p-3 bg-gray-50 rounded border border-gray-100">
-                            <span
-                                class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-2">Available
-                                Tags:</span>
-                            <div class="flex flex-wrap gap-2">
-                                @if (isset($availableTags) && $availableTags->count() > 0)
-                                    @foreach ($availableTags as $tag)
-                                        <span
-                                            class="inline-block bg-brand-100 text-brand-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                                            {{ $tag->name }}
-                                        </span>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+                        <div class="relative">
+                            <input type="text" id="tags-search-create"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                                placeholder="Search tags..." autocomplete="off">
+                            
+                            <div id="tags-dropdown-create"
+                                class="hidden absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                                @if (isset($tags) && $tags->count() > 0)
+                                    @foreach ($tags as $tag)
+                                        <label class="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer tag-option"
+                                            data-tag-name="{{ strtolower($tag->name) }}">
+                                            <input type="checkbox" value="{{ $tag->name }}"
+                                                class="mr-2 rounded border-gray-300 text-brand-600 focus:ring-brand-500 tag-checkbox">
+                                            <span class="text-sm text-gray-700">{{ $tag->name }}</span>
+                                        </label>
                                     @endforeach
-                                @else
-                                    <span class="text-xs text-gray-400">No tags found.</span>
                                 @endif
                             </div>
                         </div>
+                        
+                        <input type="hidden" name="tags" id="tags-input-create" value="">
+                        <div id="selected-tags-create" class="flex flex-wrap gap-2 mt-2"></div>
+                        <p class="text-xs text-gray-500 mt-1">Select at least one tag. Click to search and select.</p>
                     </div>
                 </form>
             </div>
@@ -84,6 +78,7 @@
             $currentSort = request('sort', 'votes');
         @endphp
 
+        <div id="main-feed-view">
         {{-- Sort Navigation Bar --}}
         <div class="flex border-b border-gray-200 mb-6">
             <a href="{{ route('questions.list', ['sort' => 'votes']) }}"
@@ -113,6 +108,7 @@
                 {{ $questions->links() }}
             </div>
         @endif
+        </div>
     </div>
 @endsection
 

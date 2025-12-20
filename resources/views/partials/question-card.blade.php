@@ -33,7 +33,7 @@
     </section>
     <section class="flex flex-row space-x-2 relative z-10 w-fit">
         @foreach ($question->tags as $tag)
-            <a href="{{ route('questions.list', ['search' => '[' . $tag->name . ']']) }}"
+            <a href="{{ route('search.results', ['q' => '[' . $tag->name . ']', 'sort' => 'relevance']) }}"
                 class="px-1 bg-gray-100 text-gray-700 text-xs rounded-sm hover:bg-gray-200 transition-colors"
                 onclick="event.stopPropagation();">{{ $tag->name }}</a>
         @endforeach
