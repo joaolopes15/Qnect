@@ -37,4 +37,12 @@ class Answer extends Model
     {
         return $this->hasMany(Vote::class, 'id_content', 'id');
     }
+
+    public function isAccepted(): bool
+    {
+        return \DB::table('accepted_answer')
+            ->where('question_id', $this->id_question)
+            ->where('answer_id', $this->id)
+            ->exists();
+    }
 }

@@ -55,7 +55,8 @@ DROP TABLE IF EXISTS
     administrator,
     moderator,
     reader,
-    oauthapi
+    oauthapi,
+    password_resets
 CASCADE;
 
 DROP TYPE IF EXISTS VoteType CASCADE;
@@ -265,6 +266,14 @@ CREATE TABLE admin_create_admin (
     PRIMARY KEY (id_admin, id_new_admin)
 );
 
+CREATE TABLE password_resets (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email TEXT NOT NULL,
+    token TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP NOT NULL
+);
+
 -- ==========================================================
 -- INDEXES
 -- ==========================================================
@@ -280,6 +289,10 @@ CREATE INDEX idx_comment_parent_answer ON comment(parent_answer_id);
 
 --IDX03
 CREATE INDEX idx_content_tag_tag ON content_tag(id_tag);
+
+CREATE INDEX idx_password_resets_token ON password_resets(token);
+
+CREATE INDEX idx_password_resets_email ON password_resets(email);
 
 --IDX04
 ALTER TABLE question

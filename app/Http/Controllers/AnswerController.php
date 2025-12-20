@@ -21,6 +21,8 @@ class AnswerController extends Controller
 
     public function store(Request $request, Question $question)
     {
+        $this->authorize('create', Answer::class);
+
         $request->validate([
             'content_body' => 'required|string',
         ]);
@@ -150,6 +152,54 @@ class AnswerController extends Controller
                 return $this->sendError('Error fetching answer.', [], 500);
             }
             abort(404);
+        }
+    }
+
+    public function accept(Request $request, Answer $answer)
+    {
+        $this->authorize('accept', $answer);
+
+        try {
+            $this->answerRepository->acceptAnswer($answer->id_question, $answer->id);
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse([
+                    'answer_id' => $answer->id,
+                    'question_id' => $answer->id_question,
+                    'is_accepted' => true,
+                ], 'Answer marked as accepted!');
+            }
+
+            return redirect()->back()->with('success', 'Answer marked as accepted!');
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
+                return $this->sendError('Error accepting answer.', [], 500);
+            }
+            return back()->withErrors('Error accepting answer.');
+        }
+    }
+
+    public function unaccept(Request $request, Answer $answer)
+    {
+        $this->authorize('accept', $answer);
+
+        try {
+            $this->answerRepository->unacceptAnswer($answer->id_question);
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse([
+                    'answer_id' => $answer->id,
+                    'question_id' => $answer->id_question,
+                    'is_accepted' => false,
+                ], 'Answer is no longer accepted.');
+            }
+
+            return redirect()->back()->with('success', 'Answer is no longer accepted.');
+        } catch (Exception $e) {
+            if ($request->wantsJson()) {
+                return $this->sendError('Error removing accepted status.', [], 500);
+            }
+            return back()->withErrors('Error removing accepted status.');
         }
     }
 }

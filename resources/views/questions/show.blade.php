@@ -1,366 +1,222 @@
 @extends('layouts.app')
 
 @section('content')
-     {{-- Question + Edit Mode (same container) --}}
-    @php
-        $questionVoteCount = $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
-        $questionUserVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
-    @endphp
-    <div id="question-card-{{ $question->id }}" class="bg-white border rounded shadow p-6 mb-6">
+    <div class="max-w-6xl mx-auto px-3 py-2 gap-3">
+        @php
+            $questionVoteCount = $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
+            $questionUserVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
 
-        {{-- Author + Metadata Header --}}
-        <div class="mb-3 flex items-center justify-between">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-                <img 
-                    src="{{ $question->content->author->getProfilePicture() }}" 
-                    alt="{{ $question->content->author->username ?? 'Unknown' }}" 
-                    class="w-6 h-6 rounded-full object-cover"
-                >
-                <a href="{{ url('/users/' . ($question->content->author->username ?? '')) }}" class="text-sm text-gray-600 hover:text-blue-600 transition truncate">{{ $question->content->author->username ?? 'Unknown' }}</a>
-                <span class="text-sm text-gray-400"> on </span>
-                <span class="text-sm text-gray-600">{{ $question->tags->first()->name ?? 'general' }}</span>
-            </div>
-            {{-- Metadata Right --}}
-            <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
-                <span>Asked {{ \Carbon\Carbon::parse($question->content->creation_date)->diffForHumans() }}</span>
-                @if($question->content->last_edited_date && (string)$question->content->last_edited_date !== (string)$question->content->creation_date)
-                    <span class="ml-2">/&nbsp;&nbsp;Edited {{ \Carbon\Carbon::parse($question->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($question->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $question->content->lastEditor->username ?? 'Unknown' }}</a></span>
-                @endif
-            </div>
-        </div>
-        {{-- DISPLAY CONTAINER --}}
-        <div id="display-container-{{ $question->id }}">
-            <h1 class="text-3xl font-bold mb-3" id="title-display-{{ $question->id }}">
-                {{ $question->title }}
-            </h1>
+            $qVoteStyle = '';
+            if ($questionVoteCount > 0) {
+                $qVoteStyle = 'bg-brand-50 text-brand-600';
+            } elseif ($questionVoteCount < 0) {
+                $qVoteStyle = 'bg-red-50 text-red-600';
+            } else {
+                $qVoteStyle = 'bg-gray-100 text-gray-700';
+            }
+        @endphp
 
-            <p class="mb-4 text-gray-700 leading-relaxed" id="body-display-{{ $question->id }}">
-                {!! nl2br(e($question->content->content_body)) !!}
-            </p>
-            <div class="tags flex flex-wrap gap-2 mb-4">
-                @foreach ($question->tags as $tag)
-                    <a href="{{ route('questions.list', ['search' => '[' . $tag->name . ']']) }}" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium hover:bg-blue-200 transition">{{ $tag->name }}</a>
-                @endforeach
-            </div>
-        </div>
-
-        {{-- EDIT CONTAINER --}}
-        <div id="edit-container-{{ $question->id }}" class="hidden">
-            <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-4">
-                @csrf
-                @method('PATCH')
-                <input
-                    id="title-input-{{ $question->id }}"
-                    type="text"
-                    name="title"
-                    value="{{ old('title', $question->title) }}"
-                    class="w-full border rounded p-3 text-xl font-semibold"
-                >
-
-                <textarea
-                    id="body-input-{{ $question->id }}"
-                    name="content_body"
-                    rows="5"
-                    class="w-full border rounded p-3 leading-relaxed"
-                >{{ old('content_body', $question->content->content_body) }}</textarea>
-            
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Tags</label>
-                    <input 
-                        id="tags-input-{{ $question->id }}"
-                        type="text" 
-                        name="tags" 
-                        value="{{ old('tags', $question->tags->pluck('name')->implode(' ')) }}" 
-                        class="w-full border rounded p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="Tags (e.g., linux python)" 
-                        list="valid-tags-list-edit-{{ $question->id }}" 
-                        autocomplete="off"
-                    >
-                    <p class="text-xs text-gray-500 mt-1">Separate tags with spaces. Only existing tags are allowed.</p>
-                    
-                    <datalist id="valid-tags-list-edit-{{ $question->id }}">
-                        @if(isset($availableTags) && $availableTags->count() > 0)
-                            @foreach($availableTags as $tag)
-                                <option value="{{ $tag->name }}"></option>
-                            @endforeach
-                        @else
-                            {{-- Debugging option: If you see this in dev tools, your Controller is broken --}}
-                            <option value="ERROR_NO_TAGS_LOADED"></option>
-                        @endif
-                    </datalist>
-                </div>   
-            </form>
-        </div>
-        {{-- ACTION ROW --}}
-        <div class="flex items-center gap-6 text-sm text-gray-600 pt-4 border-t border-gray-100">
-
-            {{-- Voting --}}
-            @auth
-                @can('vote', $question)
-                    <button 
-                        class="vote-btn question-upvote-btn {{ $questionUserVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
-                        data-question-id="{{ $question->id }}"
-                        data-vote-value="+1"
-                    >
-                        Upvote
-                    </button>
-                    <button 
-                        class="vote-btn question-downvote-btn {{ $questionUserVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
-                        data-question-id="{{ $question->id }}"
-                        data-vote-value="-1"
-                    >
-                        Downvote
-                    </button>
-                @endcan
-            @else
-                <span class="text-gray-400">Upvote</span>
-                <span class="text-gray-400">Downvote</span>
-            @endauth
-
-            {{-- EDIT / SAVE / CANCEL --}}
-            @auth
-                @can('update', $question)
-                    <button 
-                        id="edit-btn-{{ $question->id }}" 
-                        class="hover:text-yellow-500 transition"
-                    >
-                        Edit
-                    </button>
-                    <button 
-                        id="save-edit-btn-{{ $question->id }}"
-                        class="hidden hover:text-blue-600 transition"
-                    >
-                        Save
-                    </button>
-
-                    <button 
-                        id="cancel-edit-btn-{{ $question->id }}" 
-                        class="hidden hover:text-yellow-500 transition"
-                    >
-                        Cancel
-                    </button>
-                @endcan
-
-                @can('delete', $question)
-                    <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
-                        onsubmit="return confirm('Are you sure you want to delete this question? This cannot be undone.');"
-                        class="inline-block">
-                        @csrf
-                        @method('DELETE')
-                        <button id="delete-btn-{{ $question->id }}" class="text-red-600 hover:text-red-800 transition">
-                            Delete
-                        </button>
-                    </form>
-                @endcan
-            @endauth
-
-            {{-- Vote count --}}
-            <span class="ml-auto">
-                <span id="vote-count-question-{{ $question->id }}" class="font-semibold">
-                    {{ $questionVoteCount }}
-                </span>
-                votes
-            </span>
-        </div>
-    </div> 
-
-    {{-- Create Answer --}}
-    @auth
-        @if (!$question->content->is_deleted)
-            <div class="my-8">
-                <form id="answer-form" action="{{ route('answers.store', $question->id) }}" method="POST" class="space-y-4">
-                    <div class="flex flex-row justify-between items-center">
-                        <h3 class="text-xl font-semibold mb-3">Your Answer</h3>
-                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-                            Submit Answer
-                        </button>
-                    </div>
-                    @csrf
-
-                    <textarea name="content_body" rows="5" class="w-full border rounded p-3 focus:outline-none focus:ring"
-                        placeholder="Write your answer here..."></textarea>
-                </form>
-            </div>
-        @endif
-    @endauth
-
-    @guest
-        <p class="mt-6 text-gray-600">
-            <a href="{{ route('login') }}" class="text-blue-600 underline">Log in</a> to post an answer.
-        </p>
-    @endguest
-
-    {{-- Answers --}}
-    <h2 class="text-2xl font-semibold mb-4">Answers</h2>
-    <div id="answers-container" class="space-y-4">
-        @forelse($question->answers as $answer)
-            @php
-                $voteCount = $answer->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
-                $userVote = auth()->check() ? $answer->votes->firstWhere('id_voter', auth()->id())?->value : null;
-            @endphp
-            <div id="answer-{{ $answer->id }}">
-                <div class="answer-card bg-white border rounded shadow p-6 hover:shadow-lg transition">
-                    <div class="mb-3 flex items-center justify-between">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <img 
-                                src="{{ $answer->content->author->getProfilePicture() }}" 
-                                alt="{{ $answer->content->author->username ?? 'Unknown' }}" 
-                                class="w-6 h-6 rounded-full object-cover"
-                            >
-                            <a href="{{ url('/users/' . ($answer->content->author->username ?? '')) }}" class="text-sm text-gray-600 hover:text-blue-600 transition truncate">{{ $answer->content->author->username ?? 'Unknown' }}</a>
-                        </div>
-                        {{-- Metadata Right --}}
-                        <div class="text-xs text-gray-500 text-right flex whitespace-nowrap overflow-hidden text-ellipsis flex-shrink-0">
-                            <span>Answered {{ \Carbon\Carbon::parse($answer->content->creation_date)->diffForHumans() }}</span>
-                            @if($answer->content->last_edited_date && (string)$answer->content->last_edited_date !== (string)$answer->content->creation_date)
-                                <span class="ml-2">/&nbsp;&nbsp;Edited {{ \Carbon\Carbon::parse($answer->content->last_edited_date)->diffForHumans() }} by <a href="{{ url('/users/' . ($answer->content->lastEditor->username ?? '')) }}" class="text-blue-500 hover:text-blue-700">{{ $answer->content->lastEditor->username ?? 'Unknown' }}</a></span>
+        <div id="question-card-{{ $question->id }}"
+            class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow border border-gray-200 mb-8">
+            <div class="p-4">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <img src="{{ $question->content->author->getProfilePicture() }}"
+                            alt="{{ $question->content->author->username ?? 'Unknown' }}"
+                            class="w-10 h-10 rounded-full object-cover">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <a href="{{ url('/users/' . ($question->content->author->username ?? '')) }}"
+                                    class="font-semibold text-gray-900 hover:text-brand-600 transition-colors">
+                                    {{ $question->content->author->username ?? 'Unknown' }}
+                                </a>
+                                <span class="text-xs text-gray-500">•
+                                    {{ \Carbon\Carbon::parse($question->content->creation_date)->diffForHumans() }}</span>
+                            </div>
+                            @if (
+                                $question->content->last_edited_date &&
+                                    (string) $question->content->last_edited_date !== (string) $question->content->creation_date)
+                                <div class="text-xs text-gray-400">
+                                    edited
+                                    {{ \Carbon\Carbon::parse($question->content->last_edited_date)->diffForHumans() }}
+                                </div>
                             @endif
                         </div>
                     </div>
-                    {{-- Display --}}
-                    <p id="display-answer-{{ $answer->id }}" class="text-gray-700 mb-4 leading-relaxed">
-                        {!! nl2br(e($answer->content->content_body)) !!}
-                    </p>
-                    {{-- Inline Edit Box --}}
-                    <div id="edit-answer-container-{{ $answer->id }}" class="hidden mb-4">
-                        <form action="{{ route('answers.update', $answer->id) }}" method="POST">
-                            @csrf
-                            @method('PATCH')
+                </div>
 
-                            <textarea
-                                id="answer-input-{{ $answer->id }}"
-                                name="content_body"
-                                rows="3"
-                                class="w-full border rounded p-2"
-                            >{{ $answer->content->content_body }}</textarea>
-                        </form>
+                <div id="display-container-{{ $question->id }}">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-4 leading-tight max-w-4xl"
+                        id="title-display-{{ $question->id }}">
+                        {{ $question->title }}
+                    </h1>
+
+                    <div class="prose max-w-none text-gray-800 mb-4 leading-relaxed" id="body-display-{{ $question->id }}">
+                        {!! nl2br(e($question->content->content_body)) !!}
                     </div>
 
-                    {{-- Unified action row --}}
-                    <div class="flex items-center gap-6 text-sm text-gray-600 pt-3 border-t border-gray-100">
-                        {{-- Voting --}}
+                    <div class="flex flex-wrap gap-2 mb-4 tags">
+                        @foreach ($question->tags as $tag)
+                            <a href="{{ route('questions.list', ['search' => '[' . $tag->name . ']']) }}"
+                                class="px-1 bg-gray-100 text-gray-700 text-xs rounded-sm hover:bg-gray-200 transition-colors">
+                                {{ $tag->name }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div id="edit-container-{{ $question->id }}" class="hidden mb-6">
+                    <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-4">
+                        @csrf
+                        @method('PATCH')
+                        <div>
+                            <label for="title-input-{{ $question->id }}"
+                                class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                            <input id="title-input-{{ $question->id }}" type="text" name="title"
+                                value="{{ old('title', $question->title) }}"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                        </div>
+
+                        <div>
+                            <label for="body-input-{{ $question->id }}"
+                                class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                            <textarea id="body-input-{{ $question->id }}" name="content_body" rows="8"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('content_body', $question->content->content_body) }}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+                            <div class="relative">
+                                <input type="text" id="tags-search-{{ $question->id }}"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                                    placeholder="Search tags..." autocomplete="off">
+                                <div id="tags-dropdown-{{ $question->id }}"
+                                    class="hidden absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                                    @if (isset($availableTags) && $availableTags->count() > 0)
+                                        @foreach ($availableTags as $tag)
+                                            <label
+                                                class="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer tag-option"
+                                                data-tag-name="{{ strtolower($tag->name) }}">
+                                                <input type="checkbox" name="tags[]" value="{{ $tag->name }}"
+                                                    class="mr-2 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                                                    {{ in_array($tag->name, $question->tags->pluck('name')->toArray()) ? 'checked' : '' }}>
+                                                <span class="text-sm text-gray-700">{{ $tag->name }}</span>
+                                            </label>
+                                        @endforeach
+                                    @endif
+                                </div>
+                            </div>
+                            <input type="hidden" name="tags" id="tags-input-{{ $question->id }}">
+                            <div id="selected-tags-{{ $question->id }}" class="flex flex-wrap gap-2 mt-2">
+                                @foreach ($question->tags as $tag)
+                                    <span
+                                        class="inline-flex items-center px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-sm selected-tag"
+                                        data-tag="{{ $tag->name }}">
+                                        {{ $tag->name }}
+                                        <button type="button" class="ml-1 text-gray-500 hover:text-red-600"
+                                            onclick="removeTag('{{ $question->id }}', '{{ $tag->name }}')">&times;</button>
+                                    </span>
+                                @endforeach
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Select at least one tag. Click to search and select.</p>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="flex lg:flex-row flex-col justify-between">
+                    <div id="voting-actions-{{ $question->id }}"
+                        class="flex items-center gap-2 pt-4 border-t border-gray-50">
+                        <div class="vote-btn question-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $questionUserVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} text-xs cursor-pointer transition-colors"
+                            data-question-id="{{ $question->id }}" data-vote-value="+1"
+                            data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                                <path
+                                    d="M9 13a1 1 0 0 0-1-1H5.061a1 1 0 0 1-.75-1.811l6.836-6.835a1.207 1.207 0 0 1 1.707 0l6.835 6.835a1 1 0 0 1-.75 1.811H16a1 1 0 0 0-1 1v6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z" />
+                            </svg>
+                            <span>Upvote</span>
+                        </div>
+                        <div class="px-2 py-1 rounded-md text-xs select-none {{ $qVoteStyle }}">
+                            <span id="vote-count-question-{{ $question->id }}">{{ $questionVoteCount }}</span>
+                        </div>
+                        <div class="vote-btn question-downvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $questionUserVote === '-1' ? 'bg-red-100 text-red-700 font-semibold' : 'bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700' }} text-xs cursor-pointer transition-colors"
+                            data-question-id="{{ $question->id }}" data-vote-value="-1"
+                            data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                                <path
+                                    d="M15 11a1 1 0 0 0 1 1h2.939a1 1 0 0 1 .75 1.811l-6.835 6.836a1.207 1.207 0 0 1-1.707 0L4.31 13.81a1 1 0 0 1 .75-1.811H8a1 1 0 0 0 1-1V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1z" />
+                            </svg>
+                            <span>Downvote</span>
+                        </div>
+                        <div class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors"
+                            onclick="navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}'); window.showToast('Link copied to clipboard', 'info');">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="w-4 h-4">
+                                <circle cx="18" cy="5" r="3" />
+                                <circle cx="6" cy="12" r="3" />
+                                <circle cx="18" cy="19" r="3" />
+                                <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+                                <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+                            </svg>
+                            <span>Share</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-4">
                         @auth
-                            @can('vote', $answer)
-                                <button 
-                                    class="vote-btn upvote-btn {{ $userVote === '+1' ? 'text-green-600 font-semibold' : 'hover:text-green-600' }} transition"
-                                    data-answer-id="{{ $answer->id }}"
-                                    data-vote-value="+1">
-                                    Upvote
-                                </button>
-                                <button 
-                                    class="vote-btn downvote-btn {{ $userVote === '-1' ? 'text-red-600 font-semibold' : 'hover:text-red-600' }} transition"
-                                    data-answer-id="{{ $answer->id }}"
-                                    data-vote-value="-1">
-                                    Downvote
-                                </button>
-                            @else
-                                <span class="text-gray-400">Upvote</span>
-                                <span class="text-gray-400">Downvote</span>
+                            @can('update', $question)
+                                <button id="edit-btn-{{ $question->id }}"
+                                    class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors">Edit</button>
+                                <button id="save-edit-btn-{{ $question->id }}"
+                                    class="hidden px-2 py-1 rounded-md items-center gap-1 bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700 text-xs font-medium cursor-pointer transition-colors">Save</button>
+                                <button id="cancel-edit-btn-{{ $question->id }}"
+                                    class="hidden px-2 py-1 rounded-md items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors">Cancel</button>
                             @endcan
-                        @else
-                            <span class="text-gray-400">Upvote</span>
-                            <span class="text-gray-400">Downvote</span>
-                        @endauth
-                        {{-- Reply --}}
-                        @can('reply', $answer)
-                        <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')" class="hover:text-blue-600 transition">
-                            Reply
-                        </button>
-                        @endcan
-
-                        {{-- Edit --}}
-                        @can('update', $answer)
-                            <button id="edit-answer-btn-{{ $answer->id }}" class="hover:text-yellow-500 transition">
-                                Edit
-                            </button>
-
-                            <button id="save-answer-btn-{{ $answer->id }}" class="hidden hover:text-blue-600 transition">
-                                Save
-                            </button>
-
-                            <button id="cancel-answer-btn-{{ $answer->id }}" class="hidden hover:text-yellow-500 transition">
-                                Cancel
-                            </button>
-                        @endcan
-
-                        {{-- Delete --}}
-                        @can('delete', $answer)
-                            <form
-                                action="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}"
-                                method="POST" class="inline-block"
-                            >
-                                @csrf
-                                @method('DELETE')
-                                <button id="delete-answer-btn-{{ $answer->id }}" class="text-red-600 hover:text-red-800 transition">
+                            @can('delete', $question)
+                                <button id="delete-btn-{{ $question->id }}"
+                                    class="px-2 py-1 rounded-md flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 text-xs cursor-pointer transition-colors delete-question-btn"
+                                    data-question-id="{{ $question->id }}" data-question-title="{{ $question->title }}"
+                                    data-delete-url="{{ route('questions.destroy', $question->id) }}">
                                     Delete
                                 </button>
-                            </form>
-                        @endcan
-
-                        {{-- Vote Count --}}
-                        <span class="ml-auto">
-                            <span id="vote-count-{{ $answer->id }}" class="font-semibold">{{ $voteCount }}</span>
-                            votes
-                        </span>
+                            @endcan
+                        @endauth
                     </div>
                 </div>
             </div>
+        </div>
 
-            {{-- Reply Form for Answer --}}
-            @auth
-                <div id="reply-answer-form-{{ $answer->id }}" class="mt-4 ml-4 hidden">
-                    <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
-                        {{-- Author info (current user) --}}
-                        <div class="mb-2">
-                            <span class="text-xs text-gray-600">
-                                {{ auth()->user()->username ?? 'You' }}
-                            </span>
-                        </div>
+        @include('partials.answer-form', ['question' => $question])
 
-                        {{-- Reply textarea --}}
-                        <form action="{{ route('answers.comments.store', $answer->id) }}"
-                            method="POST"
-                            class="reply-form">
-                            @csrf
-                            <textarea name="content_body"
-                                    rows="3"
-                                    class="w-full border rounded p-2 text-sm"
-                                    placeholder="Write a reply..."></textarea>
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-brand-600">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                {{ $question->answers->count() }} {{ Str::plural('Answer', $question->answers->count()) }}
+            </h2>
+        </div>
 
-                            {{-- Unified action row --}}
-                            <div class="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-gray-100 mt-2">
-                                {{-- Post --}}
-                                <button type="submit"
-                                        class="px-3 py-1 rounded hover:text-blue-600 transition">
-                                    Post
-                                </button>
-                                
-                                {{-- Cancel --}}
-                                <button type="button"
-                                        onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
-                                        class="hover:text-yellow-500 transition">
-                                    Cancel
-                                </button>
-
-                            </div>
-                        </form>
+        <div id="answers-container" class="space-y-6">
+            @forelse($question->answers as $answer)
+                @include('partials.answer', ['answer' => $answer, 'question' => $question])
+            @empty
+                <div
+                    class="text-center py-16 bg-linear-to-br from-gray-50 to-gray-100 rounded-lg border-2 border-dashed border-gray-300">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-white rounded-full mb-4 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="w-8 h-8 text-gray-400">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
                     </div>
+                    <p class="text-gray-600 font-medium mb-1">No answers yet</p>
+                    <p class="text-sm text-gray-500">Be the first to share your knowledge and help the community!</p>
                 </div>
-            @endauth
-
-            {{-- Comments --}}
-            @if($answer->comments && $answer->comments->count() > 0)
-                <div class="ml-8 mt-2 space-y-2 pl-4 border-l-2 border-gray-200">
-                    @foreach($answer->comments as $comment)
-                        @include('partials.comment', ['comment' => $comment])
-                    @endforeach
-                </div>
-            @endif
-            {{-- End Comments --}}
-    
-        @empty
-            <p class="text-gray-600 no-answers-msg">No answers yet.</p>
-        @endforelse
+            @endforelse
+        </div>
     </div>
-
 @endsection

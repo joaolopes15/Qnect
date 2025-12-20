@@ -16,8 +16,8 @@
         ],
         [
             'name' => 'Search',
-            'route' => null,
-            'active' => null,
+            'route' => route('search'),
+            'active' => request()->routeIs('search'),
             'icon' =>
                 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-icon lucide-search w-5 h-5"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>',
         ],
@@ -51,7 +51,9 @@
                     {{ config('app.name', 'Qnect') }}
                 </a>
             </h1>
-            <button id="sidebarClose" class="p-2 rounded-lg hover:bg-brand-50 text-brand-600 hover:text-brand-700 md:hidden transition-colors cursor-pointer" aria-label="Close sidebar">
+            <button id="sidebarClose"
+                class="p-2 rounded-lg hover:bg-brand-50 text-brand-600 hover:text-brand-700 md:hidden transition-colors cursor-pointer"
+                aria-label="Close sidebar">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                     class="lucide lucide-x-icon lucide-x w-4 h-4">
@@ -94,10 +96,10 @@
             <div class="flex items-center justify-between gap-2">
                 @auth
                     <a href="{{ route('profile.show') }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 {{ request()->routeIs('profile.*') ? 'bg-brand-50 font-medium' : '' }}">
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 text-brand-600 hover:text-brand-700 {{ request()->routeIs('profile.*') ? 'bg-brand-50 font-medium' : '' }}">
                         <img src="{{ Auth::user()->getProfilePicture() ?? asset('images/default-profile.png') }}"
-                            alt="Profile Picture" class="w-8 h-8 rounded-full object-cover">
-                        <span>{{ Auth::user()->username }}</span>
+                            alt="Profile Picture" class="w-8 h-8 rounded-full object-cover border border-brand-600 hover:border-brand-700">
+                        <span class="truncate max-w-32 block">{{ Auth::user()->username }}</span>
                     </a>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
@@ -115,7 +117,7 @@
                     </form>
                 @else
                     <a href="{{ route('login') }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg w-full hover:bg-brand-50">
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg w-full hover:bg-brand-50 transition-colors {{ request()->routeIs('login') || request()->routeIs('register') ? 'bg-brand-50 font-medium' : '' }}">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                             class="lucide lucide-log-in-icon lucide-log-in w-4 h-4">
@@ -123,7 +125,7 @@
                             <path d="M15 12H3" />
                             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
                         </svg>
-                        <span>Login</span>
+                        <span>Login / Register</span>
                     </a>
                 @endauth
             </div>

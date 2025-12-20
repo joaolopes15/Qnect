@@ -29,17 +29,30 @@ class AnswerPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return !$user->is_banned;
     }
 
     public function vote(User $user, Answer $answer): bool
     {
-        return !$answer->content->is_deleted;
+        return !$user->is_banned && !$answer->content->is_deleted;
     }
 
         public function reply(User $user, Answer $answer): bool
     {
-        return !$answer->content->is_deleted;
+        return !$user->is_banned && !$answer->content->is_deleted;
+    }
+
+    public function accept(User $user, Answer $answer): bool
+    {
+        if ($user->is_banned) {
+            return false;
+        }
+
+        if ($answer->content->is_deleted) {
+            return false;
+        }
+
+        return $user->id === $answer->question->content->id_author;
     }
 
     /**
@@ -47,8 +60,9 @@ class AnswerPolicy
      */
     public function update(User $user, Answer $answer)
     {
-        return !$answer->content->is_deleted
-            && ($user->id == $answer->content->id_author);
+        return !$user->is_banned
+            && !$answer->content->is_deleted
+            && ($user->id == $answer->content->id_author || $user->isModeratorOrAdmin());
     }
 
     /**
@@ -56,8 +70,9 @@ class AnswerPolicy
      */
     public function delete(User $user, Answer $answer): bool
     {
-        return !$answer->content->is_deleted
-            && ($user->id == $answer->content->id_author);
+        return !$user->is_banned
+            && !$answer->content->is_deleted
+            && ($user->id == $answer->content->id_author || $user->isModeratorOrAdmin());
     }
 
 

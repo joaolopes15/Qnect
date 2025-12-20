@@ -73,8 +73,11 @@ class QuestionRepository extends BaseRepository
 
         if ($isPhraseSearch) {
             $phrase = trim($term, '"');
-            $query->selectRaw("ts_rank_cd(question.document_tsv, phraseto_tsquery('english', ?), 32) as rank", [$phrase])
-                  ->whereRaw("question.document_tsv @@ phraseto_tsquery('english', ?)", [$phrase]);
+            $query->where(function($q) use ($phrase) {
+                $q->where('question.title', 'ILIKE', '%' . $phrase . '%')
+                  ->orWhere('content.content_body', 'ILIKE', '%' . $phrase . '%');
+            });
+            $query->selectRaw('1 as rank');
             
         } else {
             $query->selectRaw("ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank", [$term])
@@ -157,13 +160,18 @@ class QuestionRepository extends BaseRepository
             'tags',
             'answers.content.author',
             'answers.votes',
+            'answers.comments.content.author',
+            'answers.comments.votes'
         ])->find($id);
 
         if ($question) {
-            // Sort answers by votes
+            $acceptedAnswerId = $question->getAcceptedAnswerId();
+            
             $sortedAnswers = $question->answers
-                ->sortByDesc(function ($answer) {
-                    return $answer->votes->sum(fn ($v) => $v->value === '+1' ? 1 : -1);
+                ->sortByDesc(function ($answer) use ($acceptedAnswerId) {
+                    $voteScore = $answer->votes->sum(fn ($v) => $v->value === '+1' ? 1 : -1);
+                    $isAccepted = $answer->id === $acceptedAnswerId;
+                    return $isAccepted ? PHP_INT_MAX : $voteScore;
                 });
 
             $question->setRelation('answers', $sortedAnswers->values());

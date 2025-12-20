@@ -77,22 +77,6 @@ class NotificationRepository extends BaseRepository
         }
     }
 
-    public function filterValidNotifications($notifications)
-    {
-        return $notifications->filter(function ($notification) {
-            $type = $notification->getType();
-            
-            if ($type === 'answer') {
-                return $notification->answerNotification?->answer?->content !== null;
-            }
-            
-            if ($type === 'vote') {
-                return $notification->voteNotification?->vote?->content !== null;
-            }
-            return false;
-        });
-    }
-
     public function markAllAsRead(User $user): int
     {
         return Notification::where('id_reader', $user->id)

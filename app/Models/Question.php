@@ -37,4 +37,30 @@ class Question extends Model
     {
         return $this->hasMany(Vote::class, 'id_content', 'id');
     }
+
+    public function acceptedAnswer(): ?Answer
+    {
+        return Answer::whereHas('question', function ($q) {
+            $q->where('id', $this->id);
+        })->whereExists(function ($query) {
+            $query->selectRaw(1)
+                ->from('accepted_answer')
+                ->whereColumn('accepted_answer.answer_id', 'answer.id')
+                ->where('accepted_answer.question_id', $this->id);
+        })->first();
+    }
+
+    public function hasAcceptedAnswer(): bool
+    {
+        return \DB::table('accepted_answer')
+            ->where('question_id', $this->id)
+            ->exists();
+    }
+
+    public function getAcceptedAnswerId(): ?int
+    {
+        return \DB::table('accepted_answer')
+            ->where('question_id', $this->id)
+            ->value('answer_id');
+    }
 }

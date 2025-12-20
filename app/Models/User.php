@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Http\Controllers\FileController;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -12,8 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable;
 
     // Desativar timestamps padrão (created_at, updated_at)
     public $timestamps = false;
@@ -94,9 +92,24 @@ class User extends Authenticatable
         return $this->hasOne(Administrator::class, 'id_reader');
     }
 
+    public function moderator(): HasOne
+    {
+        return $this->hasOne(Moderator::class, 'id_reader');
+    }
+
     public function isAdmin(): bool
     {
         return $this->administrator()->exists();
+    }
+
+    public function isModerator(): bool
+    {
+        return $this->moderator()->exists();
+    }
+
+    public function isModeratorOrAdmin(): bool
+    {
+        return $this->isModerator() || $this->isAdmin();
     }
 
     public function getProfilePicture(): string
@@ -118,5 +131,15 @@ class User extends Authenticatable
                   ->orWhereHas('voteNotification.vote.content');
         })
         ->count();
+    }
+    
+    public function isDeleted(): bool
+    {
+        return str_starts_with($this->username, 'deleted-');
+    }
+
+    public function isBanned(): bool
+    {
+        return $this->is_banned;
     }
 }
