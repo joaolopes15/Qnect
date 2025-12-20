@@ -30,19 +30,19 @@
     <div class="bg-white border rounded shadow p-6 mb-6">
         <h2 class="text-2xl font-semibold mb-4 text-blue-600">Key Features</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="border border-gray-300 rounded p-4 hover:bg-gray-50 transition">
+            <div class="border border-gray-300 rounded p-4">
                 <h3 class="font-semibold text-lg mb-2">Ask Questions</h3>
                 <p class="text-gray-600 text-sm">Post your questions and get answers from knowledgeable community members.</p>
             </div>
-            <div class="border border-gray-300 rounded p-4 hover:bg-gray-50 transition">
+            <div class="border border-gray-300 rounded p-4">
                 <h3 class="font-semibold text-lg mb-2">Share Knowledge</h3>
                 <p class="text-gray-600 text-sm">Contribute by answering questions and helping others learn.</p>
             </div>
-            <div class="border border-gray-300 rounded p-4 hover:bg-gray-50 transition">
+            <div class="border border-gray-300 rounded p-4">
                 <h3 class="font-semibold text-lg mb-2">Vote & Engage</h3>
                 <p class="text-gray-600 text-sm">Upvote helpful answers and engage with the community through comments.</p>
             </div>
-            <div class="border border-gray-300 rounded p-4 hover:bg-gray-50 transition">
+            <div class="border border-gray-300 rounded p-4">
                 <h3 class="font-semibold text-lg mb-2">Organize with Tags</h3>
                 <p class="text-gray-600 text-sm">Use tags to categorize questions and find relevant topics easily.</p>
             </div>
