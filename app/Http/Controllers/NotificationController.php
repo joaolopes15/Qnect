@@ -6,6 +6,7 @@ use App\Models\Notification;
 use App\Repositories\NotificationRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class NotificationController extends Controller
 {
@@ -19,21 +20,57 @@ class NotificationController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $notifications = $this->notificationRepository->getUserNotifications($user, 20);
-        $filtered = $notifications->getCollection()
-           ->map(function ($notification) {
-               $notification->type = $notification->getType();
-                $notification->data = $this->notificationRepository->getNotificationDisplayData($notification);
-               return $notification->data ? $notification : null;
-           })
-           ->filter() 
-           ->values(); 
+        $perPage = 20;
+        $currentPage = $request->get('page', 1);
         
-       $notifications->setCollection($filtered);
-       $unreadCount = $this->notificationRepository->getUnreadCount($user);
-       if ($request->wantsJson()) {
-           return $this->sendResponse($notifications, 'Notifications retrieved successfully.');
-       }
+        // Get all valid notifications (already filtered by repository)
+        $allNotifications = Notification::where('id_reader', $user->id)
+            ->where(function ($query) {
+                $query->whereHas('answerNotification.answer.content', function ($q) {
+                    $q->where('is_deleted', false);
+                })
+                ->orWhereHas('voteNotification.vote.content', function ($q) {
+                    $q->where('is_deleted', false);
+                })
+                ->orWhereHas('badgeNotification');
+            })
+            ->with([
+                'answerNotification.answer.content.author',
+                'answerNotification.answer.question.content',
+                'voteNotification.vote.voter',
+                'voteNotification.vote.content.question',
+                'voteNotification.vote.content.answer',
+                'badgeNotification' 
+            ])
+            ->orderBy('date', 'desc')
+            ->get();
+        
+        $validNotifications = $allNotifications
+            ->map(function ($notification) {
+                $notification->type = $notification->getType();
+                $notification->data = $this->notificationRepository->getNotificationDisplayData($notification);
+                return $notification->data ? $notification : null;
+            })
+            ->filter()
+            ->values();
+        
+        $total = $validNotifications->count();
+        $items = $validNotifications->slice(($currentPage - 1) * $perPage, $perPage)->values();
+        
+        $notifications = new LengthAwarePaginator(
+            $items,
+            $total,
+            $perPage,
+            $currentPage,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+        
+        $unreadCount = $this->notificationRepository->getUnreadCount($user);
+        
+        if ($request->wantsJson()) {
+            return $this->sendResponse($notifications, 'Notifications retrieved successfully.');
+        }
+        
         return view('pages.notifications', compact('notifications', 'unreadCount'));
     }
 

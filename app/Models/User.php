@@ -124,13 +124,23 @@ class User extends Authenticatable
 
     public function unreadNotificationsCount(): int
     {
-    return $this->notifications()
-        ->where('is_read', false)
-        ->where(function ($query) {
-            $query->whereHas('answerNotification.answer.content')
-                  ->orWhereHas('voteNotification.vote.content');
-        })
-        ->count();
+        $notifications = $this->notifications()
+            ->where('is_read', false)
+            ->with([
+                'answerNotification.answer.content.author',
+                'answerNotification.answer.question',
+                'voteNotification.vote.voter',
+                'voteNotification.vote.content.question',
+                'voteNotification.vote.content.answer',
+                'badgeNotification'
+            ])
+            ->get();
+        
+        return $notifications->filter(function ($notification) {
+            $notificationRepo = app(\App\Repositories\NotificationRepository::class);
+            $data = $notificationRepo->getNotificationDisplayData($notification);
+            return $data !== null;
+        })->count();
     }
     
     public function isDeleted(): bool
