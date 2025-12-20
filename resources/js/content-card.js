@@ -42,7 +42,11 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const voteValue = button.dataset.voteValue;
         
-        const card = button.closest('article');
+        let card = button.closest('article');
+        if (!card) {
+            card = button.closest(`[id="question-card-${questionId}"]`);
+        }
+        
         if (!card) {
             console.error('Card container not found');
             return;

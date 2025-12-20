@@ -8,6 +8,7 @@ use App\Repositories\QuestionRepository;
 use App\Repositories\TagRepository;
 use App\Services\SearchService;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use Exception;
 
 class QuestionController extends Controller
@@ -34,12 +35,10 @@ class QuestionController extends Controller
             
             $rawQuery = $request->query('q') ?? $request->query('search', '');
             $searchData = $this->searchService->parse($rawQuery);
+            
             $questions = $this->questionRepository->getFeed($perPage, $sort, $searchData);
+            
             $tags = $this->tagRepository->getAllOrdered();
-
-            if ($request->ajax()) {
-                return view('partials.questions_list', compact('questions'))->render();
-            }
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
@@ -48,9 +47,9 @@ class QuestionController extends Controller
             return view('questions.index', [
                 'questions' => $questions,
                 'sort' => $sort,
-                'search' => $rawQuery, 
-                'availableTags' => $tags,
-                'parsedData' => $searchData 
+                'tag' => $searchData['tags'][0] ?? null, 
+                'search' => $searchData['term'],
+                'tags' => $tags 
             ]);
 
         } catch (Exception $e) {
@@ -61,8 +60,8 @@ class QuestionController extends Controller
             return view('questions.index', [
                 'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
                 'sort' => $sort,
-                'search' => $request->query('search'),
-                'parsedData' => []
+                'tag' => null,
+                'search' => null
             ])->withErrors('Unable to load questions at this time.');
         }
     }
@@ -87,8 +86,8 @@ class QuestionController extends Controller
 
             return view('questions.show', [
                 'question' => $question,
-                'answers'  => $question->answers,
-                'availableTags' => $tags
+                'answers'  => $question->answers, 
+                'availableTags' => $tags 
             ]);
 
         } catch (Exception $e) {
@@ -107,7 +106,6 @@ class QuestionController extends Controller
         $request->validate([
             'title'        => 'required|string|max:255',
             'content_body' => 'required|string',
-            'tags'         => 'required|string',
         ]);
 
         try {
@@ -144,7 +142,7 @@ class QuestionController extends Controller
 
             if ($request->wantsJson()) {
                 return $this->sendResponse([
-                    'title' => $question->title,
+                    'title' => $question->title, 
                     'body' => $question->content->content_body,
                     'tags' => $question->tags->pluck('name')->toArray(),
                 ], 'Question successfully updated!');
@@ -152,7 +150,7 @@ class QuestionController extends Controller
 
             return redirect()
                 ->route('questions.show', $question->id)
-                ->with('success', 'Question successfully updated!');
+                ->with('success', 'Question updated successfully!'); 
         } catch (Exception $e) {
             Log::error("Error updating question {$question->id}: " . $e->getMessage());
             if ($request->wantsJson()) {
@@ -174,7 +172,7 @@ class QuestionController extends Controller
                 abort(404);
             }
 
-            $this->authorize('delete', $question);
+            $this->authorize('delete', $question); 
 
             $this->questionRepository->delete($question);
 
