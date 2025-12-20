@@ -89,7 +89,6 @@
             performSearch('');
         });
 
-        // Handle pagination clicks
         document.addEventListener('click', function(e) {
             const paginationLink = e.target.closest('#tags-pagination-container a');
             if (paginationLink) {

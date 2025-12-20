@@ -5,16 +5,16 @@
         {{-- Header with Ask Question button --}}
         <div class="flex items-center justify-between mb-6">
             <h1 class="text-2xl font-bold text-gray-900">Questions</h1>
-            @auth
+            @can('create', App\Models\Question::class)
                 <button type="button" id="toggle-ask-btn"
                     class="px-6 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition whitespace-nowrap">
                     Ask Question
                 </button>
-            @endauth
+            @endcan
         </div>
 
         {{-- Create Question Form --}}
-        @auth
+        @can('create', App\Models\Question::class)
             <div id="create-question-view" class="hidden mb-8 transition-opacity duration-300">
                 <form action="{{ route('questions.store') }}" method="POST" data-route="{{ route('questions.store') }}"
                     class="space-y-4 bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
@@ -72,7 +72,7 @@
                     </div>
                 </form>
             </div>
-        @endauth
+        @endcan
 
         @php
             $currentSort = request('sort', 'votes');
