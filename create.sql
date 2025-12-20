@@ -130,7 +130,7 @@ CREATE TABLE reader_badge (
 -- R11: notification
 CREATE TABLE notification (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    date DATE NOT NULL CHECK (date <= CURRENT_DATE),
+    date TIMESTAMP NOT NULL CHECK (date <= NOW()),
     is_read BOOLEAN NOT NULL,
     id_reader BIGINT NOT NULL REFERENCES reader(id)
 );
@@ -354,7 +354,7 @@ BEGIN
 
     IF v_question_author_id IS NOT NULL AND v_question_author_id <> v_answer_author_id THEN
         INSERT INTO notification(date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_question_author_id)
+        VALUES (NOW(), FALSE, v_question_author_id)
         RETURNING id INTO v_notification_id;
 
         INSERT INTO new_answer_notification(id, id_answer)
@@ -367,7 +367,7 @@ BEGIN
           AND id_reader <> v_answer_author_id
     LOOP
         INSERT INTO notification(date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_follower.id_reader)
+        VALUES (NOW(), FALSE, v_follower.id_reader)
         RETURNING id INTO v_notification_id;
 
         INSERT INTO new_answer_notification(id, id_answer)
@@ -397,7 +397,7 @@ BEGIN
 
     IF v_content_author_id IS NOT NULL AND v_content_author_id <> NEW.id_voter THEN
         INSERT INTO notification (date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_content_author_id)
+        VALUES (NOW(), FALSE, v_content_author_id)
         RETURNING id INTO v_notification_id;
 
         INSERT INTO new_vote_notification (id, id_vote)

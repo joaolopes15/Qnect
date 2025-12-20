@@ -395,7 +395,7 @@ BEGIN
 
     IF v_question_author_id IS NOT NULL AND v_question_author_id <> v_answer_author_id THEN
         INSERT INTO notification(date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_question_author_id)
+        VALUES (NOW(), FALSE, v_question_author_id)
         RETURNING id INTO v_notification_id;
 
         INSERT INTO new_answer_notification(id, id_answer)
@@ -408,7 +408,7 @@ BEGIN
           AND id_reader <> v_answer_author_id
     LOOP
         INSERT INTO notification(date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_follower.id_reader)
+        VALUES (NOW(), FALSE, v_follower.id_reader)
         RETURNING id INTO v_notification_id;
 
         INSERT INTO new_answer_notification(id, id_answer)
@@ -438,7 +438,7 @@ BEGIN
 
     IF v_content_author_id IS NOT NULL AND v_content_author_id <> NEW.id_voter THEN
         INSERT INTO notification (date, is_read, id_reader)
-        VALUES (CURRENT_DATE, FALSE, v_content_author_id)
+        VALUES (NOW(), FALSE, v_content_author_id)
         RETURNING id INTO v_notification_id;
 
         INSERT INTO new_vote_notification (id, id_vote)
@@ -462,7 +462,7 @@ DECLARE
     v_notification_id BIGINT;
 BEGIN
     INSERT INTO notification (date, is_read, id_reader)
-    VALUES (CURRENT_DATE, FALSE, NEW.id_reader)
+    VALUES (NOW(), FALSE, NEW.id_reader)
     RETURNING id INTO v_notification_id;
     INSERT INTO new_badge_notification (id, id_badge)
     VALUES (v_notification_id, NEW.id_badge);

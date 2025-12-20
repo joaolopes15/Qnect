@@ -111,6 +111,32 @@ class User extends Authenticatable
         return FileController::get('profiles', $this->id);
     }
 
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'id_reader');
+    }
+
+    public function unreadNotificationsCount(): int
+    {
+        $notifications = $this->notifications()
+            ->where('is_read', false)
+            ->with([
+                'answerNotification.answer.content.author',
+                'answerNotification.answer.question',
+                'voteNotification.vote.voter',
+                'voteNotification.vote.content.question',
+                'voteNotification.vote.content.answer',
+                'badgeNotification'
+            ])
+            ->get();
+        
+        return $notifications->filter(function ($notification) {
+            $notificationRepo = app(\App\Repositories\NotificationRepository::class);
+            $data = $notificationRepo->getNotificationDisplayData($notification);
+            return $data !== null;
+        })->count();
+    }
+    
     public function isDeleted(): bool
     {
         return str_starts_with($this->username, 'deleted-');

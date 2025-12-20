@@ -67,6 +67,55 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         
+        const previousVoteCount = parseInt(voteCountElement.textContent) || 0;
+        const previousUpvoteClasses = upvoteBtn.className;
+        const previousDownvoteClasses = downvoteBtn.className;
+        const previousCountClasses = voteCountElement.parentElement.className;
+        
+        const isUpvote = voteValue === '+1';
+        const isDownvote = voteValue === '-1';
+        const wasUpvoted = upvoteBtn.classList.contains('bg-brand-100');
+        const wasDownvoted = downvoteBtn.classList.contains('bg-red-100');
+        
+        let newVoteCount = previousVoteCount;
+        
+        if (isUpvote) {
+            if (wasUpvoted) {
+                newVoteCount -= 1; 
+            } else {
+                newVoteCount += wasDownvoted ? 2 : 1; 
+            }
+        } else if (isDownvote) {
+            if (wasDownvoted) {
+                newVoteCount += 1;
+            } else {
+                newVoteCount -= wasUpvoted ? 2 : 1; 
+            }
+        }
+        
+        voteCountElement.textContent = newVoteCount;
+        
+        const voteCountContainer = voteCountElement.parentElement;
+        voteCountContainer.classList.remove('bg-brand-50', 'text-brand-600', 'bg-red-50', 'text-red-600');
+        if (newVoteCount > 0) {
+            voteCountContainer.classList.add('bg-brand-50', 'text-brand-600');
+        } else {
+            voteCountContainer.classList.add('bg-red-50', 'text-red-600');
+        }
+        
+        upvoteBtn.classList.remove('bg-brand-100', 'text-brand-700', 'font-semibold');
+        upvoteBtn.classList.add('bg-brand-50', 'text-brand-600');
+        downvoteBtn.classList.remove('bg-red-100', 'text-red-700', 'font-semibold');
+        downvoteBtn.classList.add('bg-red-50', 'text-red-600');
+        
+        if (isUpvote && !wasUpvoted) {
+            upvoteBtn.classList.remove('bg-brand-50', 'text-brand-600');
+            upvoteBtn.classList.add('bg-brand-100', 'text-brand-700', 'font-semibold');
+        } else if (isDownvote && !wasDownvoted) {
+            downvoteBtn.classList.remove('bg-red-50', 'text-red-600');
+            downvoteBtn.classList.add('bg-red-100', 'text-red-700', 'font-semibold');
+        }
+        
         button.disabled = true;
         button.dataset.processing = 'true';
         upvoteBtn.disabled = true;
@@ -89,38 +138,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(result.message || 'Vote failed');
             }
             
-            if (result.success) {
-                const newVoteCount = result.data.vote_count;
-                voteCountElement.textContent = newVoteCount;
-                
-                const voteCountContainer = voteCountElement.parentElement;
-                voteCountContainer.classList.remove('bg-brand-50', 'text-brand-600', 'bg-red-50', 'text-red-600');
-                if (newVoteCount > 0) {
-                    voteCountContainer.classList.add('bg-brand-50', 'text-brand-600');
-                } else {
-                    voteCountContainer.classList.add('bg-red-50', 'text-red-600');
-                }
-                
-                const currentVote = result.data.user_vote;
-                
-                // Reset both buttons to default state
-                upvoteBtn.classList.remove('bg-brand-100', 'text-brand-700', 'font-semibold');
-                upvoteBtn.classList.add('bg-brand-50', 'text-brand-600');
-                
-                downvoteBtn.classList.remove('bg-red-100', 'text-red-700', 'font-semibold');
-                downvoteBtn.classList.add('bg-red-50', 'text-red-600');
-                
-                // Apply active state if user has voted
-                if (currentVote === '+1') {
-                    upvoteBtn.classList.remove('bg-brand-50', 'text-brand-600');
-                    upvoteBtn.classList.add('bg-brand-100', 'text-brand-700', 'font-semibold');
-                } else if (currentVote === '-1') {
-                    downvoteBtn.classList.remove('bg-red-50', 'text-red-600');
-                    downvoteBtn.classList.add('bg-red-100', 'text-red-700', 'font-semibold');
-                }
+            if (result.success && result.data.vote_count !== newVoteCount) {
+                voteCountElement.textContent = result.data.vote_count;
             }
         } catch (error) {
             console.error('Vote error:', error);
+            
+            voteCountElement.textContent = previousVoteCount;
+            upvoteBtn.className = previousUpvoteClasses;
+            downvoteBtn.className = previousDownvoteClasses;
+            voteCountElement.parentElement.className = previousCountClasses;
+            
             alert(error.message || 'Failed to register vote. Please try again.');
         } finally {
             button.dataset.processing = 'false';
@@ -149,6 +177,57 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         
+        const previousVoteCount = parseInt(voteCountElement.textContent) || 0;
+        const previousUpvoteClasses = upvoteBtn.className;
+        const previousDownvoteClasses = downvoteBtn.className;
+        const previousCountClasses = voteCountElement.parentElement.className;
+        
+        const isUpvote = voteValue === '+1';
+        const isDownvote = voteValue === '-1';
+        const wasUpvoted = upvoteBtn.classList.contains('bg-brand-100');
+        const wasDownvoted = downvoteBtn.classList.contains('bg-red-100');
+        
+        let newVoteCount = previousVoteCount;
+        
+        if (isUpvote) {
+            if (wasUpvoted) {
+                newVoteCount -= 1;
+            } else {
+                newVoteCount += wasDownvoted ? 2 : 1; 
+            }
+        } else if (isDownvote) {
+            if (wasDownvoted) {
+                newVoteCount += 1;
+            } else {
+                newVoteCount -= wasUpvoted ? 2 : 1;
+            }
+        }
+        
+        voteCountElement.textContent = newVoteCount;
+        
+        const voteCountContainer = voteCountElement.parentElement;
+        voteCountContainer.classList.remove('bg-brand-50', 'text-brand-600', 'bg-red-50', 'text-red-600', 'bg-gray-100', 'text-gray-700');
+        if (newVoteCount > 0) {
+            voteCountContainer.classList.add('bg-brand-50', 'text-brand-600');
+        } else if (newVoteCount < 0) {
+            voteCountContainer.classList.add('bg-red-50', 'text-red-600');
+        } else {
+            voteCountContainer.classList.add('bg-gray-100', 'text-gray-700');
+        }
+        
+        upvoteBtn.classList.remove('bg-brand-100', 'text-brand-700', 'font-semibold');
+        upvoteBtn.classList.add('bg-brand-50', 'text-brand-600');
+        downvoteBtn.classList.remove('bg-red-100', 'text-red-700', 'font-semibold');
+        downvoteBtn.classList.add('bg-red-50', 'text-red-600');
+        
+        if (isUpvote && !wasUpvoted) {
+            upvoteBtn.classList.remove('bg-brand-50', 'text-brand-600');
+            upvoteBtn.classList.add('bg-brand-100', 'text-brand-700', 'font-semibold');
+        } else if (isDownvote && !wasDownvoted) {
+            downvoteBtn.classList.remove('bg-red-50', 'text-red-600');
+            downvoteBtn.classList.add('bg-red-100', 'text-red-700', 'font-semibold');
+        }
+        
         button.disabled = true;
         button.dataset.processing = 'true';
         upvoteBtn.disabled = true;
@@ -171,38 +250,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(result.message || 'Vote failed');
             }
             
-            if (result.success) {
-                const newVoteCount = result.data.vote_count;
-                voteCountElement.textContent = newVoteCount;
-                
-                const voteCountContainer = voteCountElement.parentElement;
-                voteCountContainer.classList.remove('bg-brand-50', 'text-brand-600', 'bg-red-50', 'text-red-600', 'bg-gray-100', 'text-gray-700');
-                if (newVoteCount > 0) {
-                    voteCountContainer.classList.add('bg-brand-50', 'text-brand-600');
-                } else if (newVoteCount < 0) {
-                    voteCountContainer.classList.add('bg-red-50', 'text-red-600');
-                } else {
-                    voteCountContainer.classList.add('bg-gray-100', 'text-gray-700');
-                }
-                
-                const currentVote = result.data.user_vote;
-                
-                upvoteBtn.classList.remove('bg-brand-100', 'text-brand-700', 'font-semibold');
-                upvoteBtn.classList.add('bg-brand-50', 'text-brand-600');
-                
-                downvoteBtn.classList.remove('bg-red-100', 'text-red-700', 'font-semibold');
-                downvoteBtn.classList.add('bg-red-50', 'text-red-600');
-                
-                if (currentVote === '+1') {
-                    upvoteBtn.classList.remove('bg-brand-50', 'text-brand-600');
-                    upvoteBtn.classList.add('bg-brand-100', 'text-brand-700', 'font-semibold');
-                } else if (currentVote === '-1') {
-                    downvoteBtn.classList.remove('bg-red-50', 'text-red-600');
-                    downvoteBtn.classList.add('bg-red-100', 'text-red-700', 'font-semibold');
-                }
+            if (result.success && result.data.vote_count !== newVoteCount) {
+                voteCountElement.textContent = result.data.vote_count;
             }
         } catch (error) {
             console.error('Vote error:', error);
+            
+            voteCountElement.textContent = previousVoteCount;
+            upvoteBtn.className = previousUpvoteClasses;
+            downvoteBtn.className = previousDownvoteClasses;
+            voteCountElement.parentElement.className = previousCountClasses;
+            
             alert(error.message || 'Failed to register vote. Please try again.');
         } finally {
             button.dataset.processing = 'false';
