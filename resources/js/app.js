@@ -100,3 +100,34 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') closeSidebar();
     });
 })();
+
+// Handle deleted user profile links
+document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href*="/users/"]');
+    if (!link) return;
+
+    e.preventDefault();
+    const url = link.getAttribute('href');
+
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content
+        }
+    })
+    .then(response => {
+        if (response.ok) {
+            window.location.href = url;
+        } else {
+            return response.json().then(data => {
+                window.showToast(data.message || 'The requested user profile does not exist.', 'error', 5000);
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        window.location.href = url;
+    });
+});
