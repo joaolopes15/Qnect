@@ -68,10 +68,6 @@ Route::controller(QuestionController::class)->group(function () {
 // Answer related endpoints
 
 Route::controller(AnswerController::class)->group(function () {
-    Route::get('/answers/{id}', 'show')->name('answers.show');
-});
-
-Route::controller(AnswerController::class)->group(function () {
     Route::post('/questions/{question}/answers', 'store')->name('answers.store');
     Route::patch('/answers/{answer}', 'update')->name('answers.update');
     Route::delete('/questions/{question}/answers/{answer}', 'destroy')->name('answers.destroy');

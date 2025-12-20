@@ -130,32 +130,6 @@ class AnswerController extends Controller
         }
     }
 
-    public function show(Request $request, $id)
-    {
-        try {
-            $answer = $this->answerRepository->findByIdWithDetails((int)$id);
-
-            if (!$answer) {
-                if ($request->wantsJson()) {
-                    return $this->sendError('Answer not found.', [], 404);
-                }
-                abort(404);
-            }
-
-            if ($request->wantsJson()) {
-                return $this->sendResponse($answer, 'Answer retrieved successfully.');
-            }
-
-            return view('answers.show', compact('answer'));
-
-        } catch (Exception $e) {
-            if ($request->wantsJson()) {
-                return $this->sendError('Error fetching answer.', [], 500);
-            }
-            abort(404);
-        }
-    }
-
     public function accept(Request $request, Answer $answer)
     {
         $this->authorize('accept', $answer);
