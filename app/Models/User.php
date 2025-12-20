@@ -12,8 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable;
 
     public $timestamps = false;
 
@@ -105,11 +104,6 @@ class User extends Authenticatable
     public function isModerator(): bool
     {
         return $this->moderator()->exists() || $this->isAdmin();
-    }
-
-    public function isModeratorOrAdmin(): bool
-    {
-        return $this->isModerator(); 
     }
 
     public function getProfilePicture(): string

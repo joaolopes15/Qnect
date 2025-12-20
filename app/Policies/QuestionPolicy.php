@@ -32,13 +32,6 @@ class QuestionPolicy
     {
         return !$user->is_banned
             && !$question->content->is_deleted
-            && ($user->id == $question->content->id_author);
-    }
-
-    public function editTags(User $user, Question $question): bool
-    {
-        return !$user->is_banned 
-            && !$question->content->is_deleted 
             && ($user->id == $question->content->id_author || $user->isModerator());
     }
 

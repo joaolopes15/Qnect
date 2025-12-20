@@ -6,11 +6,6 @@
             $questionVoteCount = $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
             $questionUserVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;
 
-            $canFullEdit = Auth::check() && Auth::user()->can('update', $question); 
-            $canEditTags = Auth::check() && Auth::user()->can('editTags', $question); 
-            $showEditButton = $canFullEdit || $canEditTags;
-            $readonlyClass = 'bg-gray-100 text-gray-500 cursor-not-allowed';
-
             $qVoteStyle = '';
             if ($questionVoteCount > 0) {
                 $qVoteStyle = 'bg-brand-50 text-brand-600';
@@ -24,7 +19,6 @@
         <div id="question-card-{{ $question->id }}"
             class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow border border-gray-200 mb-8">
             <div class="p-4">
-                {{-- Header: Author Info (Design dos Colegas) --}}
                 <div class="flex items-start justify-between mb-4">
                     <div class="flex items-center gap-3">
                         <img src="{{ $question->content->author->getProfilePicture() }}"
@@ -49,7 +43,6 @@
                     </div>
                 </div>
 
-                {{-- Display Container --}}
                 <div id="display-container-{{ $question->id }}">
                     <h1 class="text-3xl font-bold text-gray-900 mb-4 leading-tight max-w-4xl"
                         id="title-display-{{ $question->id }}">
@@ -70,36 +63,24 @@
                     </div>
                 </div>
 
-                {{-- Edit Container (A TUA LÓGICA INTEGRADA NO DESIGN DELES) --}}
                 <div id="edit-container-{{ $question->id }}" class="hidden mb-6">
                     <form action="{{ route('questions.update', $question->id) }}" method="POST" class="space-y-4">
                         @csrf
                         @method('PATCH')
                         
-                        {{-- Title Input --}}
                         <div>
                             <label for="title-input-{{ $question->id }}" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
                             <input id="title-input-{{ $question->id }}" type="text" name="title"
                                 value="{{ old('title', $question->title) }}"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500 {{ !$canFullEdit ? $readonlyClass : '' }}"
-                                {{ !$canFullEdit ? 'readonly' : '' }}>
-                            @if(!$canFullEdit)
-                                <p class="text-xs text-gray-500 mt-1 italic">Only the author can edit the title.</p>
-                            @endif
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500">
                         </div>
 
-                        {{-- Body Input --}}
                         <div>
                             <label for="body-input-{{ $question->id }}" class="block text-sm font-medium text-gray-700 mb-1">Content</label>
                             <textarea id="body-input-{{ $question->id }}" name="content_body" rows="8"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500 {{ !$canFullEdit ? $readonlyClass : '' }}"
-                                {{ !$canFullEdit ? 'readonly' : '' }}>{{ old('content_body', $question->content->content_body) }}</textarea>
-                            @if(!$canFullEdit)
-                                <p class="text-xs text-gray-500 mt-1 italic">Only the author can edit the content.</p>
-                            @endif
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('content_body', $question->content->content_body) }}</textarea>
                         </div>
 
-                        {{-- Tags Input (Sempre editável) --}}
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
                             <div class="relative">
@@ -107,7 +88,6 @@
                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500"
                                     placeholder="Search tags..." autocomplete="off">
                                 
-                                {{-- Dropdown de Tags (Lógica dos Colegas) --}}
                                 <div id="tags-dropdown-{{ $question->id }}"
                                     class="hidden absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                                     @if (isset($availableTags) && $availableTags->count() > 0)
@@ -124,7 +104,6 @@
                                 </div>
                             </div>
                             
-                            {{-- Tags selecionadas e Input escondido --}}
                             <input type="hidden" name="tags" id="tags-input-{{ $question->id }}" value="{{ $question->tags->pluck('name')->implode(',') }}">
                             <div id="selected-tags-{{ $question->id }}" class="flex flex-wrap gap-2 mt-2">
                                 @foreach ($question->tags as $tag)
@@ -138,19 +117,12 @@
                             </div>
                             <p class="text-xs text-gray-500 mt-1">Select at least one tag. Click to search and select.</p>
                         </div>
-                        
-                        <div class="flex gap-2">
-                             <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Save</button>
-                             <button type="button" id="cancel-edit-btn-{{ $question->id }}" class="cancel-btn bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Cancel</button>
-                        </div>
                     </form>
                 </div>
 
-                {{-- Action Row (Votos, Reply, Edit, Delete) --}}
                 <div class="flex lg:flex-row flex-col justify-between">
                     <div id="voting-actions-{{ $question->id }}" class="flex items-center gap-2 pt-4 border-t border-gray-50">
                         
-                        {{-- Voting Logic (Mantida) --}}
                         <div class="vote-btn question-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $questionUserVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} text-xs cursor-pointer transition-colors"
                             data-question-id="{{ $question->id }}" data-vote-value="+1"
                             data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
@@ -167,7 +139,6 @@
                             <span>Downvote</span>
                         </div>
 
-                        {{-- Share Button --}}
                         <div class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors"
                             onclick="navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}'); window.showToast('Link copied to clipboard', 'info');">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>
@@ -175,18 +146,23 @@
                         </div>
                     </div>
 
-                    {{-- Admin Actions (Edit/Delete) --}}
-                    <div class="flex items-center gap-2 pt-4">
+                    <div class="flex items-center gap-2 pt-4 ml-auto">
                         @auth
-                            {{-- EDIT BUTTON (Condicional) --}}
-                            @if($showEditButton)
+                            @can('update', $question)
                                 <button id="edit-btn-{{ $question->id }}"
                                     class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors">
-                                    {{ $canFullEdit ? 'Edit' : 'Edit Tags' }}
+                                    Edit
                                 </button>
-                            @endif
+                                <button id="save-edit-btn-{{ $question->id }}" 
+                                    class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700 text-xs font-medium cursor-pointer transition-colors">
+                                    Save
+                                </button>
+                                <button id="cancel-edit-btn-{{ $question->id }}" 
+                                    class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors">
+                                    Cancel
+                                </button>
+                            @endcan
 
-                            {{-- DELETE BUTTON (Condicional) --}}
                             @can('delete', $question)
                                 <button id="delete-btn-{{ $question->id }}"
                                     class="px-2 py-1 rounded-md flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 text-xs cursor-pointer transition-colors delete-question-btn"
@@ -201,7 +177,6 @@
             </div>
         </div>
 
-        {{-- Partials dos Colegas --}}
         @include('partials.answer-form', ['question' => $question])
 
         <div class="flex items-center justify-between mb-6">

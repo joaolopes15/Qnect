@@ -129,32 +129,22 @@ class QuestionController extends Controller
 
     public function update(Request $request, Question $question)
     {
-        $canUpdateAll = $request->user()->can('update', $question); 
-        $canEditTags = $request->user()->can('editTags', $question); 
+        $this->authorize('update', $question);
 
-        if (!$canUpdateAll && !$canEditTags) {
-            abort(403);
-        }
-
-        $data = [];
-
-        if ($canUpdateAll) {
-            $request->validate([
-                'title'        => 'sometimes|required|string|max:255',
-                'content_body' => 'sometimes|required|string',
-            ]);
-            $data = $request->only('title', 'content_body', 'tags');
-        } elseif ($canEditTags) {
-            $data = $request->only('tags');
-        }
+        $request->validate([
+            'title'        => 'sometimes|required|string|max:255',
+            'content_body' => 'sometimes|required|string',
+            'tags'         => 'sometimes|required|string', 
+        ]);
 
         try {
-            $this->questionRepository->update($question, $data);
+            $this->questionRepository->update($question, $request->only('title', 'content_body', 'tags'));
 
             if ($request->wantsJson()) {
                 return $this->sendResponse([
                     'title' => $question->title, 
                     'body' => $question->content->content_body,
+                    'tags' => $question->tags->pluck('name')->toArray(),
                 ], 'Question successfully updated!');
             }
 
