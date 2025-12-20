@@ -1025,18 +1025,21 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.success) {
                 if (data.html) {
                     const parentWrapper = formContainer.parentNode;
-
-                    // Replies exist
+                    const isAnswerReply = formContainer.id.startsWith('reply-answer-form-');
                     let nestedList = Array.from(parentWrapper.children).find(el =>
                         el.tagName === 'DIV' &&
-                        el.classList.contains('ml-8') &&
+                        el.classList.contains('pl-4') &&
                         el.classList.contains('border-l-2')
                     );
 
                     // First reply
                     if (!nestedList) {
                         nestedList = document.createElement('div');
-                        nestedList.className = 'ml-8 mt-2 space-y-2 pl-4 border-l-2 border-gray-200';
+                        if (isAnswerReply) {
+                            nestedList.className = 'ml-12 mt-4 space-y-3 pl-4 border-l-2 border-gray-100';
+                        } else {
+                            nestedList.className = 'ml-8 mt-3 space-y-3 pl-4 border-l-2 border-gray-100';
+                        }
                         formContainer.insertAdjacentElement('afterend', nestedList);
                     }
 
