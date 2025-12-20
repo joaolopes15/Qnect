@@ -54,7 +54,7 @@ class AdminController extends Controller
                 'user_filter' => $userFilter,
             ]);
 
-            $tagsQuery = \App\Models\Tag::withCount('content');
+            $tagsQuery = \App\Models\Tag::where('is_deleted', false)->withCount('content');
 
             if ($tagSearch) {
                 $tagsQuery->where('name', 'ILIKE', '%'.$tagSearch.'%');

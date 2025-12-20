@@ -129,7 +129,8 @@ CREATE TABLE comment (
 -- R07: tag
 CREATE TABLE tag (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE
+    name TEXT NOT NULL UNIQUE,
+    is_deleted BOOLEAN DEFAULT FALSE NOT NULL
 );
 
 -- R08: vote
@@ -534,8 +535,6 @@ CREATE TRIGGER trg_cleanup_tag_follows
 AFTER DELETE ON tag
 FOR EACH ROW
 EXECUTE FUNCTION fn_cleanup_follows();
-
-
 
 BEGIN;
 
@@ -4421,5 +4420,6 @@ INSERT INTO accepted_answer(question_id, answer_id) VALUES
 
 ALTER SEQUENCE reader_id_seq RESTART WITH 502;
 ALTER SEQUENCE content_id_seq RESTART WITH 312;
+ALTER SEQUENCE tag_id_seq RESTART WITH 11;
 
 COMMIT;
