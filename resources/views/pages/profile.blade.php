@@ -10,8 +10,19 @@
                     <img src="{{ $user->getProfilePicture() }}" alt="{{ $user->username }}" class="h-full w-full object-cover">
                 </div>
                 <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ $user->username }}</h1>
-                <p class="px-2 py-1 rounded-md text-sm bg-gray-100 text-gray-700 border border-gray-200">Member since:
-                    {{ \Carbon\Carbon::parse($user->registration_date)->format('d/m/Y') }}</p>
+                <div class="flex items-center gap-2 flex-wrap justify-center">
+                    <p class="px-2 py-1 rounded-md text-sm bg-gray-100 text-gray-700 border border-gray-200">Member since:
+                        {{ \Carbon\Carbon::parse($user->registration_date)->format('d/m/Y') }}</p>
+                    @if ($user->isAdmin())
+                        <span class="inline-flex items-center px-2 py-1 rounded text-sm font-medium bg-purple-100 text-purple-800">
+                            Admin
+                        </span>
+                    @elseif ($user->isModerator())
+                        <span class="inline-flex items-center px-2 py-1 rounded text-sm font-medium bg-blue-100 text-blue-800">
+                            Moderator
+                        </span>
+                    @endif
+                </div>
                 @auth
                     @if (Auth::id() === $user->id)
                         <div class="px-3 py-2 w-full rounded-md bg-gray-100 text-gray-700 text-left border border-gray-200">
