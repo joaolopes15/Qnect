@@ -3,9 +3,10 @@
 namespace App\Repositories;
 
 use App\Models\Notification;
-use App\Models\Vote;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+ use App\Models\NewVoteNotification;
+ use App\Models\Vote;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Auth;
 
 class VoteRepository extends BaseRepository
 {
@@ -31,15 +32,10 @@ class VoteRepository extends BaseRepository
 
             if ($existingVote) {
                 if ($existingVote->value === $voteValue) {
-                    $voteNotification = DB::table('new_vote_notification')
-                        ->where('id_vote', $existingVote->id)
-                        ->first();
+                    $voteNotification = NewVoteNotification::where('id_vote', $existingVote->id)->first();
                     
                     if ($voteNotification) {
-                        DB::table('new_vote_notification')
-                            ->where('id_vote', $existingVote->id)
-                            ->delete();
-                        
+                        $voteNotification->delete();                        
                         Notification::where('id', $voteNotification->id)->delete();
                     }
                     
@@ -83,15 +79,12 @@ class VoteRepository extends BaseRepository
 
     private function updateVoteNotificationTimestamp(int $voteId): void
     {
-        $voteNotification = DB::table('new_vote_notification')
-            ->where('id_vote', $voteId)
-            ->first();
+        $voteNotification = NewVoteNotification::where('id_vote', $voteId)->first();
         
         if ($voteNotification) {
-            DB::table('notification')
-                ->where('id', $voteNotification->id)
+            Notification::where('id', $voteNotification->id)
                 ->update([
-                    'date' => DB::raw('NOW()'),
+                    'date' => now(),
                     'is_read' => false
                 ]);
         }

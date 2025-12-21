@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Events\NewAnswerNotification as NewAnswerEvent;
+use App\Models\AcceptedAnswer;
 use App\Models\Answer;
 use App\Models\Content;
 use App\Models\Notification;
@@ -74,8 +75,7 @@ class AnswerRepository extends BaseRepository
     {
         return DB::transaction(function () use ($model, $data) {
             $contentData = [
-                'last_edited_date' => now(),
-                'id_last_editor'   => Auth::id(),
+                'id_last_editor' => Auth::id(),
             ];
             if (isset($data['content_body'])) {
                 $contentData['content_body'] = $data['content_body'];
@@ -113,20 +113,14 @@ class AnswerRepository extends BaseRepository
 
     public function acceptAnswer(int $questionId, int $answerId): bool
     {
-        return DB::table('accepted_answer')->upsert(
-            [
-                'question_id' => $questionId,
-                'answer_id' => $answerId,
-            ],
-            ['question_id'],
-            ['answer_id']
-        ) > 0;
+        return AcceptedAnswer::updateOrCreate(
+            ['question_id' => $questionId],
+            ['answer_id' => $answerId]
+        ) !== null;
     }
 
     public function unacceptAnswer(int $questionId): bool
     {
-        return DB::table('accepted_answer')
-            ->where('question_id', $questionId)
-            ->delete() > 0;
+        return AcceptedAnswer::where('question_id', $questionId)->delete() > 0;
     }
 }

@@ -126,7 +126,7 @@ class TagController extends Controller
         }
 
         $tag->content()->detach();
-        DB::table('reader_tag_follow')->where('id_tag', $tag->id)->delete();
+        $tag->followers()->detach();
         $tag->update(['is_deleted' => true]);
 
         if (request()->ajax() || request()->wantsJson()) {

@@ -40,8 +40,7 @@ class Answer extends Model
 
     public function isAccepted(): bool
     {
-        return \DB::table('accepted_answer')
-            ->where('question_id', $this->id_question)
+        return AcceptedAnswer::where('question_id', $this->id_question)
             ->where('answer_id', $this->id)
             ->exists();
     }

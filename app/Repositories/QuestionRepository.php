@@ -74,15 +74,9 @@ class QuestionRepository extends BaseRepository
      */
     public function getPersonalizedFeed(int $perPage, array $searchData)
     {
-        $userId = Auth::id();
-        $followedTagIds = DB::table('reader_tag_follow')
-            ->where('id_reader', $userId)
-            ->pluck('id_tag')
-            ->toArray();
-        $followedQuestionIds = DB::table('reader_question_follow')
-            ->where('id_reader', $userId)
-            ->pluck('id_question')
-            ->toArray();
+        $user = Auth::user();
+        $followedTagIds = $user->followedTags()->pluck('tag.id')->toArray();
+        $followedQuestionIds = $user->followedQuestions()->pluck('question.id')->toArray();
 
         $query = $this->model->query()
             ->join('content', 'question.id', '=', 'content.id')
@@ -120,7 +114,7 @@ class QuestionRepository extends BaseRepository
             }
             if (!empty($followedTagIds)) {
                 $q->orWhereExists(function($sub) use ($followedTagIds) {
-                    $sub->select(DB::raw(1))
+                    $sub->selectRaw('1')
                         ->from('content_tag')
                         ->whereRaw('content_tag.id_content = question.id')
                         ->whereIn('content_tag.id_tag', $followedTagIds);
@@ -209,13 +203,13 @@ class QuestionRepository extends BaseRepository
             $isAccepted = $filters['is_accepted'];
             if ($isAccepted) {
                 $query->whereExists(function ($q) {
-                    $q->select(DB::raw(1))
+                    $q->selectRaw('1')
                       ->from('accepted_answer')
                       ->whereColumn('accepted_answer.question_id', 'question.id');
                 });
             } else {
                 $query->whereNotExists(function ($q) {
-                    $q->select(DB::raw(1))
+                    $q->selectRaw('1')
                       ->from('accepted_answer')
                       ->whereColumn('accepted_answer.question_id', 'question.id');
                 });
@@ -313,14 +307,7 @@ class QuestionRepository extends BaseRepository
                 if (!empty($cleanNames)) {
                     $existingTags = Tag::whereIn('name', $cleanNames)->get();
                     if ($existingTags->isNotEmpty()) {
-                        $pivotData = [];
-                        foreach ($existingTags as $tag) {
-                            $pivotData[] = [
-                                'id_content' => $content->id,
-                                'id_tag'     => $tag->id
-                            ];
-                        }
-                        DB::table('content_tag')->insert($pivotData);
+                        $content->tags()->attach($existingTags->pluck('id'));
                     }
                 }
             }
@@ -358,21 +345,14 @@ class QuestionRepository extends BaseRepository
                     }
                 }
 
-                DB::table('content_tag')->where('id_content', $model->id)->delete();
+                $model->content->tags()->detach();
 
                 if (!empty($cleanNames)) {
                     $placeholders = implode(',', array_fill(0, count($cleanNames), '?'));
                     $existingTags = Tag::whereRaw("LOWER(name) IN ($placeholders)", $cleanNames)->get();
 
                     if ($existingTags->isNotEmpty()) {
-                        $pivotData = [];
-                        foreach ($existingTags as $tag) {
-                            $pivotData[] = [
-                                'id_content' => $model->id,
-                                'id_tag'     => $tag->id
-                            ];
-                        }
-                        DB::table('content_tag')->insert($pivotData);
+                        $model->content->tags()->attach($existingTags->pluck('id'));
                     }
                 }
             }
