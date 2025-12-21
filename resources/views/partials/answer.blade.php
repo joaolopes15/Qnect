@@ -139,7 +139,7 @@
                             <button id="delete-answer-btn-{{ $answer->id }}"
                                 class="px-2 py-1 rounded-md flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 cursor-pointer transition-colors delete-answer-btn"
                                 data-answer-id="{{ $answer->id }}" data-question-id="{{ $question->id }}"
-                                data-delete-url="{{ route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]) }}">
+                                data-delete-url="{{ route('answers.destroy', $answer->id) }}">
                                 Delete
                             </button>
                         @endcan
@@ -189,8 +189,9 @@
                 <span class="text-sm font-medium text-blue-900">Reply to
                     {{ $answer->content->author->username ?? 'user' }}</span>
             </div>
-            <form action="{{ route('answers.comments.store', $answer->id) }}" method="POST" class="reply-form">
+            <form action="{{ route('comments.store') }}" method="POST" class="reply-form">
                 @csrf
+                <input type="hidden" name="answer_id" value="{{ $answer->id }}">
                 <textarea name="content_body" rows="3"
                     class="w-full px-3 py-2 border border-blue-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500 text-sm bg-white"
                     placeholder="Write your reply..."></textarea>

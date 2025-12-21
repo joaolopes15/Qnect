@@ -15,7 +15,7 @@
                 </p>
             </div>
 
-            <form id="search-form" class="relative w-full" action="{{ route('questions.list') }}" method="GET">
+            <form id="search-form" class="relative w-full" action="{{ route('home') }}" method="GET">
                 <div class="relative">
                     <input id="search-input" name="search" placeholder="How to center a div?" type="text"
                         autocomplete="off"

@@ -166,13 +166,13 @@
                     <a href="{{ route('register') }}" class="inline-block bg-brand-600 text-white px-6 py-2.5 rounded-lg hover:bg-brand-700 transition-colors font-medium">
                         Create Account
                     </a>
-                    <a href="{{ route('questions.list') }}" class="inline-block bg-white text-brand-700 border border-brand-300 px-6 py-2.5 rounded-lg hover:bg-brand-50 transition-colors font-medium">
+                    <a href="{{ route('home') }}" class="inline-block bg-white text-brand-700 border border-brand-300 px-6 py-2.5 rounded-lg hover:bg-brand-50 transition-colors font-medium">
                         Browse Questions
                     </a>
                 </div>
             @else
                 <div class="flex flex-wrap justify-center gap-3">
-                    <a href="{{ route('questions.list') }}" class="inline-block bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 transition-colors font-medium">
+                    <a href="{{ route('home') }}" class="inline-block bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 transition-colors font-medium">
                         Browse Questions
                     </a>
                     <a href="{{ route('tags.index') }}" class="inline-block bg-white text-brand-700 border border-brand-300 px-4 py-2 rounded-lg hover:bg-brand-50 transition-colors font-medium">

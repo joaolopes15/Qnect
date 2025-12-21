@@ -101,7 +101,7 @@
                     <span class="text-sm font-medium text-green-900">{{ auth()->user()->username ?? 'You' }}</span>
                 </div>
 
-                <form action="{{ route('comments.comments.store', $comment->id) }}" method="POST" class="reply-form">
+                <form action="{{ route('comments.reply', $comment->id) }}" method="POST" class="reply-form">
                     @csrf
                     <textarea name="content_body" rows="3"
                         class="w-full px-3 py-2 border border-green-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500 text-sm bg-white"

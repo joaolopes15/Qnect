@@ -16,13 +16,16 @@ class CommentController extends Controller
         $this->comments = $comments;
     }
 
-    public function storeAnswerComment(Request $request, int $answerId)
+    public function store(Request $request)
     {
         $this->authorize('create', Comment::class);
 
-        $request->validate(['content_body' => 'required|string|max:1000']);
+        $request->validate([
+            'answer_id' => 'required|integer|exists:answer,id',
+            'content_body' => 'required|string|max:1000',
+        ]);
 
-        $comment = $this->comments->createForAnswer($request->content_body, $answerId);
+        $comment = $this->comments->createForAnswer($request->content_body, $request->answer_id);
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -42,7 +45,7 @@ class CommentController extends Controller
         return back()->with('success', 'Comment added.');
     }
 
-    public function storeCommentReply(Request $request, int $commentId)
+    public function storeReply(Request $request, int $commentId)
     {
         $this->authorize('create', Comment::class);
 

@@ -211,7 +211,7 @@ class QuestionController extends Controller
                 return $this->sendResponse([], 'Question deleted.');
             }
 
-            return redirect()->route('questions.list')
+            return redirect()->route('home')
                 ->with('success', 'Question deleted.');
         } catch (Exception $e) {
             Log::error("Error deleting question {$id}: ".$e->getMessage());

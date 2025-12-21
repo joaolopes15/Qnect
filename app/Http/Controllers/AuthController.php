@@ -118,7 +118,7 @@ class AuthController extends Controller
         }
 
         if (Auth::check() && Auth::user()->email !== $passwordReset->email) {
-            return redirect()->route('questions.list')
+            return redirect()->route('home')
                 ->with('error', 'You are logged in as a different user. Please logout to reset this password.');
         }
 

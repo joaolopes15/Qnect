@@ -102,7 +102,7 @@
                     </a>
                 </div>
             @else
-                <a href="{{ route('questions.list') }}" class="inline-block bg-brand-600 text-white px-6 py-2.5 rounded-lg hover:bg-brand-700 transition-colors font-medium">
+                <a href="{{ route('home') }}" class="inline-block bg-brand-600 text-white px-6 py-2.5 rounded-lg hover:bg-brand-700 transition-colors font-medium">
                     Browse Questions
                 </a>
             @endguest

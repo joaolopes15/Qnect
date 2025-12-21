@@ -3,8 +3,9 @@
 @auth
     @if (!auth()->user()->is_banned && !$question->content->is_deleted)
         <div class="bg-white rounded-lg shadow-sm hover:shadow-md border border-gray-200 mb-8 overflow-hidden">
-            <form id="answer-form" action="{{ route('answers.store', $question->id) }}" method="POST">
+            <form id="answer-form" action="{{ route('answers.store') }}" method="POST">
                 @csrf
+                <input type="hidden" name="question_id" value="{{ $question->id }}">
                 <div class="bg-linear-to-r from-brand-50 to-brand-100/50 px-6 py-4 border-b border-brand-200">
                     <div class="flex items-center justify-between gap-3">
                         <div>

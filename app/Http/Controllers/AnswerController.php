@@ -17,18 +17,19 @@ class AnswerController extends Controller
         $this->answerRepository = $answerRepository;
     }
 
-    public function store(Request $request, Question $question)
+    public function store(Request $request)
     {
         $this->authorize('create', Answer::class);
 
         $request->validate([
+            'question_id' => 'required|integer|exists:question,id',
             'content_body' => 'required|string',
         ]);
 
         try {
             $answer = $this->answerRepository->createForQuestion(
                 $request->only('content_body'),
-                $question->id
+                $request->question_id
             );
 
             if ($request->wantsJson()) {
@@ -49,8 +50,8 @@ class AnswerController extends Controller
                     'can_reply' => auth()->user()->can('reply', $answer),
                     'can_accept' => auth()->user()->can('accept', $answer),
                     'update_url' => route('answers.update', $answer->id),
-                    'delete_url' => route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]),
-                    'reply_url' => route('answers.comments.store', $answer->id),
+                    'delete_url' => route('answers.destroy', $answer->id),
+                    'reply_url' => route('comments.store'),
                     'accept_url' => route('answers.accept', $answer->id),
                     'current_user' => auth()->user()->username,
                     'vote_count' => 1,
@@ -60,7 +61,7 @@ class AnswerController extends Controller
                 return $this->sendResponse($data, 'Your answer has been posted!');
             }
 
-            return redirect()->route('questions.show', $question->id)
+            return redirect()->route('questions.show', $request->question_id)
                 ->with('success', 'Your answer has been posted!');
         } catch (Exception $e) {
             if ($request->wantsJson()) {
@@ -99,18 +100,9 @@ class AnswerController extends Controller
         }
     }
 
-    public function destroy(Request $request, $questionId, $answerId)
+    public function destroy(Request $request, Answer $answer)
     {
         try {
-            $answer = $this->answerRepository->find((int) $answerId);
-
-            if (! $answer) {
-                if ($request->wantsJson()) {
-                    return $this->sendError('Answer not found.', [], 404);
-                }
-                abort(404);
-            }
-
             $this->authorize('delete', $answer);
 
             $this->answerRepository->delete($answer);
