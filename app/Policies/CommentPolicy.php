@@ -29,7 +29,11 @@ class CommentPolicy
 
     public function reply(User $user, Comment $comment): bool
     {
-        return ! $user->is_banned && ! $comment->content->is_deleted;
+        $maxDepth = 4;
+
+        return ! $user->is_banned
+            && ! $comment->content->is_deleted
+            && $comment->getNestingDepth() < $maxDepth;
     }
 
     public function update(User $user, Comment $comment)

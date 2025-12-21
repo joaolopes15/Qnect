@@ -37,4 +37,22 @@ class Comment extends Model
     {
         return $this->hasMany(Comment::class, 'parent_comment_id');
     }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Comment::class, 'parent_comment_id');
+    }
+
+    public function getNestingDepth(): int
+    {
+        $depth = 1;
+        $current = $this;
+
+        while ($current->parent_comment_id !== null) {
+            $depth++;
+            $current = $current->parent;
+        }
+
+        return $depth;
+    }
 }
