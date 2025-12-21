@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="max-w-6xl mx-auto px-3 py-2 gap-3">
+    <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
+        @include('partials.page-header', [
+            'title' => 'Question',
+            'subtitle' => '',
+        ])
+        
         @php
             $questionVoteCount = $question->votes->sum(fn($v) => $v->value === '+1' ? 1 : -1);
             $questionUserVote = auth()->check() ? $question->votes->firstWhere('id_voter', auth()->id())?->value : null;

@@ -1,7 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="flex lg:flex-row flex-col max-w-6xl px-3 py-2 gap-3">
+    <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
+        @include('partials.page-header', [
+            'title' => 'Your Profile',
+        ])
+        <div class="flex lg:flex-row flex-col gap-6">
         <div
             class="p-4 flex flex-col items-center text-center bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow lg:max-w-xs w-full h-fit space-y-3 z-10">
             <div
@@ -43,7 +47,8 @@
                     ],
                 ];
             @endphp
-            @include('partials.tab-list', ['tabs' => $tabs])
+        @include('partials.tab-list', ['tabs' => $tabs])
+            </div>
         </div>
     </div>
 
