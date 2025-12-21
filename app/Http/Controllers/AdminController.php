@@ -21,7 +21,7 @@ class AdminController extends Controller
         $this->userRepository = $userRepository;
     }
 
-    public function index(Request $request)
+    public function usersIndex(Request $request)
     {
         $this->authorize('viewAny', User::class);
 
@@ -29,7 +29,6 @@ class AdminController extends Controller
             $perPage = $request->query('limit', 20);
             $userSearch = $request->query('user_search');
             $userFilter = $request->query('user_filter');
-            $tagSearch = $request->query('tag_search');
 
             $usersQuery = User::query()
                 ->where('username', 'NOT LIKE', 'deleted-%');
@@ -54,32 +53,14 @@ class AdminController extends Controller
                 'user_filter' => $userFilter,
             ]);
 
-            $tagsQuery = \App\Models\Tag::where('is_deleted', false)->withCount('content');
-
-            if ($tagSearch) {
-                $tagsQuery->where('name', 'ILIKE', '%'.$tagSearch.'%');
-            }
-
-            $tags = $tagsQuery->orderBy('name')->paginate(10)->appends(['tag_search' => $tagSearch]);
-
             if ($request->wantsJson()) {
-                $type = $request->query('type');
-                if ($type === 'users') {
-                    return response()->json([
-                        'html' => view('admin.partials.users-table', compact('users'))->render(),
-                        'pagination' => $users->links()->render(),
-                    ]);
-                } elseif ($type === 'tags') {
-                    return response()->json([
-                        'html' => view('admin.partials.tags-table', compact('tags'))->render(),
-                        'pagination' => $tags->links()->render(),
-                    ]);
-                }
-
-                return $this->sendResponse($users, 'Users retrieved successfully.');
+                return response()->json([
+                    'html' => view('admin.partials.users-table', compact('users'))->render(),
+                    'pagination' => $users->links()->render(),
+                ]);
             }
 
-            return view('admin.admin', compact('users', 'tags'));
+            return view('admin.users', compact('users'));
         } catch (Exception $e) {
             if ($request->wantsJson()) {
                 return $this->sendError('Error retrieving users.', [], 500);
@@ -123,7 +104,7 @@ class AdminController extends Controller
                 return $this->sendResponse($user, 'User created successfully.');
             }
 
-            return redirect()->route('admin.index')->with('success', 'User created successfully.');
+            return redirect()->route('admin.users.index')->with('success', 'User created successfully.');
         } catch (Exception $e) {
             if ($request->wantsJson()) {
                 return $this->sendError('Error creating user.', [], 500);
@@ -158,7 +139,7 @@ class AdminController extends Controller
                 return $this->sendResponse($user, 'User updated successfully.');
             }
 
-            return redirect()->route('admin.index')->with('success', 'User updated successfully.');
+            return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
         } catch (Exception $e) {
             if ($request->wantsJson()) {
                 return $this->sendError('Error updating user.', [], 500);
@@ -198,7 +179,7 @@ class AdminController extends Controller
                 return response()->json(['success' => true, 'message' => 'User promoted to moderator successfully.']);
             }
 
-            return redirect()->route('admin.index')->with('success', 'User promoted to moderator successfully.');
+            return redirect()->route('admin.users.index')->with('success', 'User promoted to moderator successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error promoting user to moderator: '.$e->getMessage()], 500);
@@ -238,7 +219,7 @@ class AdminController extends Controller
                 return response()->json(['success' => true, 'message' => 'User promoted to administrator successfully.']);
             }
 
-            return redirect()->route('admin.index')->with('success', 'User promoted to administrator successfully.');
+            return redirect()->route('admin.users.index')->with('success', 'User promoted to administrator successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error promoting user to administrator: '.$e->getMessage()], 500);
@@ -267,7 +248,7 @@ class AdminController extends Controller
                 return response()->json(['success' => true, 'message' => 'User demoted from moderator successfully.']);
             }
 
-            return redirect()->route('admin.index')->with('success', 'User demoted from moderator successfully.');
+            return redirect()->route('admin.users.index')->with('success', 'User demoted from moderator successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error demoting user from moderator: '.$e->getMessage()], 500);
@@ -296,7 +277,7 @@ class AdminController extends Controller
                 return response()->json(['success' => true, 'message' => 'User demoted from administrator successfully.']);
             }
 
-            return redirect()->route('admin.index')->with('success', 'User demoted from administrator successfully.');
+            return redirect()->route('admin.users.index')->with('success', 'User demoted from administrator successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error demoting user from administrator: '.$e->getMessage()], 500);
@@ -348,7 +329,7 @@ class AdminController extends Controller
                 return redirect()->route('login')->with('success', 'Your account has been deleted successfully.');
             }
 
-            return redirect()->route('admin.index')->with('success', 'User deleted successfully.');
+            return redirect()->route('admin.users.index')->with('success', 'User deleted successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return $this->sendError('Error deleting user: '.$e->getMessage(), [], 500);
@@ -387,7 +368,7 @@ class AdminController extends Controller
                 return response()->json(['success' => true, 'message' => 'User banned successfully.']);
             }
 
-            return redirect()->route('admin.index')->with('success', 'User banned successfully.');
+            return redirect()->route('admin.users.index')->with('success', 'User banned successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error banning user: '.$e->getMessage()], 500);
@@ -426,7 +407,7 @@ class AdminController extends Controller
                 return response()->json(['success' => true, 'message' => 'User unbanned successfully.']);
             }
 
-            return redirect()->route('admin.index')->with('success', 'User unbanned successfully.');
+            return redirect()->route('admin.users.index')->with('success', 'User unbanned successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error unbanning user: '.$e->getMessage()], 500);

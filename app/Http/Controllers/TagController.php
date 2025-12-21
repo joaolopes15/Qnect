@@ -19,11 +19,26 @@ class TagController extends Controller
         $this->tagRepository = $tagRepository;
     }
 
-    public function adminIndex()
+    public function adminIndex(Request $request)
     {
-        $tags = Tag::where('is_deleted', false)->withCount('content')->orderBy('name')->paginate(10);
+        $tagSearch = $request->query('tag_search');
 
-        return view('admin.tags.index', compact('tags'));
+        $tagsQuery = Tag::where('is_deleted', false)->withCount('content');
+
+        if ($tagSearch) {
+            $tagsQuery->where('name', 'ILIKE', '%'.$tagSearch.'%');
+        }
+
+        $tags = $tagsQuery->orderBy('name')->paginate(10)->appends(['tag_search' => $tagSearch]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'html' => view('admin.partials.tags-table', compact('tags'))->render(),
+                'pagination' => $tags->links()->render(),
+            ]);
+        }
+
+        return view('admin.tags', compact('tags'));
     }
 
     public function index(Request $request)

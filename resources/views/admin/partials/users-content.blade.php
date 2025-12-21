@@ -55,7 +55,7 @@
         let searchTimeout;
 
         function performSearch(query) {
-            const url = new URL('{{ route('admin.index') }}', window.location.origin);
+            const url = new URL('{{ route('admin.users.index') }}', window.location.origin);
             url.searchParams.set('user_search', query);
             url.searchParams.set('type', 'users');
             url.searchParams.set('tab', 'users');
@@ -161,7 +161,7 @@
     })();
 
     function refreshUsersTable() {
-        const url = new URL('{{ route('admin.index') }}', window.location.origin);
+        const url = new URL('{{ route('admin.users.index') }}', window.location.origin);
         const searchQuery = document.getElementById('user-search-input').value;
         url.searchParams.set('type', 'users');
         url.searchParams.set('tab', 'users');

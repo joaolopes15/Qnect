@@ -114,7 +114,7 @@ Route::controller(AdminController::class)
     ->name('admin.')
     ->middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])
     ->group(function () {
-        Route::get('/', 'index')->name('index');
+        Route::get('/users', 'usersIndex')->name('users.index');
         Route::post('/users', 'storeUser')->name('users.store');
         Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
         Route::patch('/users/{user}', 'updateUser')->name('users.update');

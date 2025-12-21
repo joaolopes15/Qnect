@@ -42,7 +42,7 @@
         let searchTimeout;
 
         function performSearch(query) {
-            const url = new URL('{{ route('admin.index') }}', window.location.origin);
+            const url = new URL('{{ route('admin.tags.index') }}', window.location.origin);
             url.searchParams.set('tag_search', query);
             url.searchParams.set('type', 'tags');
             url.searchParams.set('tab', 'tags');
@@ -127,7 +127,7 @@
     })();
 
     function refreshTagsTable() {
-        const url = new URL('{{ route('admin.index') }}', window.location.origin);
+        const url = new URL('{{ route('admin.tags.index') }}', window.location.origin);
         const searchQuery = document.getElementById('tag-search-input').value;
         url.searchParams.set('type', 'tags');
         url.searchParams.set('tab', 'tags');
