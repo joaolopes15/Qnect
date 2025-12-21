@@ -1,7 +1,8 @@
 import './bootstrap';
+import './echo';
 import './show';
 import './index';
-import './notifications'; 
+import './notifications';
 import './content-card';
 import './modal';
 import './search';
@@ -118,17 +119,17 @@ document.addEventListener('click', (e) => {
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content
         }
     })
-    .then(response => {
-        if (response.ok) {
+        .then(response => {
+            if (response.ok) {
+                window.location.href = url;
+            } else {
+                return response.json().then(data => {
+                    window.showToast(data.message || 'The requested user profile does not exist.', 'error', 5000);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
             window.location.href = url;
-        } else {
-            return response.json().then(data => {
-                window.showToast(data.message || 'The requested user profile does not exist.', 'error', 5000);
-            });
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        window.location.href = url;
-    });
+        });
 });
