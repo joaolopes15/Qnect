@@ -18,7 +18,7 @@ trait ParsesSearchQueries
 
         // Extract Tags: [tagname]
         preg_match_all('/\[([^\]]+)\]/', $query, $tagMatches);
-        if (!empty($tagMatches[1])) {
+        if (! empty($tagMatches[1])) {
             $result['tags'] = $tagMatches[1];
             $query = str_replace($tagMatches[0], '', $query);
         }
@@ -63,6 +63,7 @@ trait ParsesSearchQueries
         }
 
         $result['term'] = trim(preg_replace('/\s+/', ' ', $query));
+
         return $result;
     }
 }

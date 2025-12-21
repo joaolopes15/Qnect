@@ -7,10 +7,11 @@ use Illuminate\Http\Request;
 
 class FileController extends Controller
 {
-    static $default = 'default.jpg';
-    static $diskName = 'qnect';
+    public static $default = 'default.jpg';
 
-    static $systemTypes = [
+    public static $diskName = 'qnect';
+
+    public static $systemTypes = [
         'profiles' => ['png', 'jpg', 'jpeg', 'gif'],
     ];
 
@@ -21,7 +22,7 @@ class FileController extends Controller
 
     private static function defaultAsset(string $type)
     {
-        return asset($type . '/' . self::$default);
+        return asset($type.'/'.self::$default);
     }
 
     private static function getFileName(string $type, int $id)
@@ -40,29 +41,29 @@ class FileController extends Controller
         return $fileName;
     }
 
-    static function get(string $type, int $userId)
+    public static function get(string $type, int $userId)
     {
 
-        if (!self::isValidType($type)) {
+        if (! self::isValidType($type)) {
             return self::defaultAsset($type);
         }
 
         $fileName = self::getFileName($type, $userId);
         if ($fileName) {
-            return asset($type . '/' . $fileName);
+            return asset($type.'/'.$fileName);
         }
 
         return self::defaultAsset($type);
     }
 
-    function upload(Request $request)
+    public function upload(Request $request)
     {
         $file = $request->file('file');
         $type = $request->type;
         $id = $request->id;
         $extension = $file->getClientOriginalExtension();
 
-        if (!self::isValidType($type) || !in_array($extension, self::$systemTypes[$type])) {
+        if (! self::isValidType($type) || ! in_array($extension, self::$systemTypes[$type])) {
             return back()->withErrors(['file' => 'Invalid file type.']);
         }
 
@@ -82,5 +83,4 @@ class FileController extends Controller
 
         return redirect()->back()->with('status', 'file-uploaded');
     }
-
 }

@@ -14,6 +14,7 @@ class NewVoteNotification implements ShouldBroadcast
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public $notification;
+
     public $data;
 
     public function __construct(Notification $notification, array $data)
@@ -25,7 +26,7 @@ class NewVoteNotification implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel('user.' . $this->notification->id_reader)
+            new Channel('user.'.$this->notification->id_reader),
         ];
     }
 

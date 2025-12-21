@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Question;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class QuestionPolicy
 {
@@ -20,25 +19,25 @@ class QuestionPolicy
 
     public function create(User $user): bool
     {
-        return !$user->is_banned;
+        return ! $user->is_banned;
     }
 
     public function vote(User $user, Question $question): bool
     {
-        return !$user->is_banned && !$question->content->is_deleted;
+        return ! $user->is_banned && ! $question->content->is_deleted;
     }
 
     public function update(User $user, Question $question)
     {
-        return !$user->is_banned
-            && !$question->content->is_deleted
+        return ! $user->is_banned
+            && ! $question->content->is_deleted
             && ($user->id == $question->content->id_author || $user->isModerator());
     }
 
     public function delete(User $user, Question $question)
     {
-        return !$user->is_banned
-            && !$question->content->is_deleted
+        return ! $user->is_banned
+            && ! $question->content->is_deleted
             && ($user->id == $question->content->id_author || $user->isModerator());
     }
 

@@ -4,15 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo; 
-use Illuminate\Database\Eloquent\Relations\HasMany;   
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Comment extends Model
 {
     use HasFactory;
 
     protected $table = 'comment';
-    public $incrementing = false; 
+
+    public $incrementing = false;
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -26,14 +28,13 @@ class Comment extends Model
         return $this->belongsTo(Content::class, 'id', 'id');
     }
 
-
     public function votes(): HasMany
     {
         return $this->hasMany(Vote::class, 'id_content', 'id');
     }
 
-    public function replies() 
+    public function replies()
     {
-    return $this->hasMany(Comment::class, 'parent_comment_id');
+        return $this->hasMany(Comment::class, 'parent_comment_id');
     }
 }

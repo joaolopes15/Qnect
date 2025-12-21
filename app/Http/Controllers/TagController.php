@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\AdminManageTag;
 use App\Models\Tag;
 use App\Repositories\TagRepository;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Exception;
 
 class TagController extends Controller
 {
@@ -24,6 +22,7 @@ class TagController extends Controller
     public function adminIndex()
     {
         $tags = Tag::where('is_deleted', false)->withCount('content')->orderBy('name')->paginate(10);
+
         return view('admin.tags.index', compact('tags'));
     }
 
@@ -31,10 +30,10 @@ class TagController extends Controller
     {
         try {
             $search = $request->query('search', '');
-            
+
             $tags = Tag::query()
                 ->when($search, function ($query) use ($search) {
-                    $query->where('name', 'ILIKE', '%' . $search . '%');
+                    $query->where('name', 'ILIKE', '%'.$search.'%');
                 })
                 ->withCount(['content' => function ($query) {
                     $query->whereHas('question');
@@ -46,7 +45,7 @@ class TagController extends Controller
 
             if (Auth::check()) {
                 $followedTagIds = Auth::user()->followedTags()->pluck('tag.id')->toArray();
-                
+
                 foreach ($tags as $tag) {
                     $tag->is_following = in_array($tag->id, $followedTagIds);
                 }
@@ -59,28 +58,28 @@ class TagController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
-                    'data' => $tags
+                    'data' => $tags,
                 ]);
             }
 
             return view('pages.tags', [
                 'tags' => $tags,
-                'search' => $search
+                'search' => $search,
             ]);
 
         } catch (Exception $e) {
-            Log::error("Error fetching tags: " . $e->getMessage());
-            
+            Log::error('Error fetching tags: '.$e->getMessage());
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Unable to load tags at this time.'
+                    'message' => 'Unable to load tags at this time.',
                 ], 500);
             }
-            
+
             return view('tags.index', [
                 'tags' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 30),
-                'search' => ''
+                'search' => '',
             ])->withErrors('Unable to load tags at this time.');
         }
     }
@@ -88,7 +87,7 @@ class TagController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:tag,name'
+            'name' => 'required|string|max:255|unique:tag,name',
         ]);
 
         $tag = Tag::create(['name' => $request->name]);
@@ -105,7 +104,7 @@ class TagController extends Controller
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Tag created successfully.'
+                'message' => 'Tag created successfully.',
             ]);
         }
 
@@ -115,7 +114,7 @@ class TagController extends Controller
     public function destroy($id)
     {
         $tag = Tag::findOrFail($id);
-        
+
         if (auth()->check() && auth()->user()->isAdmin()) {
             AdminManageTag::create([
                 'id_admin' => auth()->id(),
@@ -132,7 +131,7 @@ class TagController extends Controller
         if (request()->ajax() || request()->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Tag deleted successfully.'
+                'message' => 'Tag deleted successfully.',
             ]);
         }
 
@@ -143,7 +142,7 @@ class TagController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             if ($user->isFollowingTag($tag->id)) {
                 $user->followedTags()->detach($tag->id);
                 $isFollowing = false;
@@ -158,22 +157,22 @@ class TagController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => $message,
-                    'is_following' => $isFollowing
+                    'is_following' => $isFollowing,
                 ]);
             }
 
             return redirect()->back()->with('success', $message);
 
         } catch (Exception $e) {
-            Log::error("Error toggling tag follow: " . $e->getMessage());
-            
+            Log::error('Error toggling tag follow: '.$e->getMessage());
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Unable to update tag follow status.'
+                    'message' => 'Unable to update tag follow status.',
                 ], 500);
             }
-            
+
             return redirect()->back()->withErrors('Unable to update tag follow status.');
         }
     }

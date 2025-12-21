@@ -11,7 +11,8 @@ class Tag extends Model
     use HasFactory;
 
     protected $table = 'tag';
-    public $timestamps = false; 
+
+    public $timestamps = false;
 
     protected $fillable = ['name', 'is_deleted'];
 

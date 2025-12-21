@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Repositories\UserRepository;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
-use App\Repositories\UserRepository;
-use Exception;
 
 class ProfileController extends Controller
 {
@@ -32,13 +32,14 @@ class ProfileController extends Controller
         return view('pages.profile', [
             'user' => $user,
             'questions' => $questions,
-            'answers' => $answers
+            'answers' => $answers,
         ]);
     }
 
     public function edit(): View
     {
         $user = Auth::user();
+
         return view('pages.profile-edit', ['user' => $user]);
     }
 
@@ -61,9 +62,10 @@ class ProfileController extends Controller
             return redirect()->route('profile.show')
                 ->with('status', 'profile-updated');
         } catch (Exception $e) {
-             if ($request->wantsJson()) {
+            if ($request->wantsJson()) {
                 return $this->sendError('Error updating profile.', [], 500);
             }
+
             return back()->withErrors('Error updating profile.');
         }
     }
@@ -96,9 +98,10 @@ class ProfileController extends Controller
             return redirect()->route('profile.show')
                 ->with('status', 'password-updated');
         } catch (Exception $e) {
-             if ($request->wantsJson()) {
+            if ($request->wantsJson()) {
                 return $this->sendError('Error changing password.', [], 500);
             }
+
             return back()->withErrors('Error changing password.');
         }
     }
@@ -129,6 +132,7 @@ class ProfileController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendError('Error updating profile picture.', [], 500);
             }
+
             return back()->withErrors('Error updating profile picture.');
         }
     }
@@ -156,6 +160,7 @@ class ProfileController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendError('Error deleting account.', [], 500);
             }
+
             return back()->withErrors('Error deleting account.');
         }
     }

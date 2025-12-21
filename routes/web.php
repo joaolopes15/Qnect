@@ -11,9 +11,9 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TagController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VoteController;
-use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/questions')->name('home');
@@ -66,7 +66,7 @@ Route::controller(QuestionController::class)->group(function () {
     Route::post('/questions', 'store')->name('questions.store');
     Route::patch('questions/{question}', 'update')->name('questions.update');
     Route::delete('/questions/{question}', 'destroy')->name('questions.destroy');
-    Route::post('/questions/{question}/follow', 'toggleFollow')->name('questions.follow'); 
+    Route::post('/questions/{question}/follow', 'toggleFollow')->name('questions.follow');
 })->middleware('auth');
 
 // Tag related endpoints

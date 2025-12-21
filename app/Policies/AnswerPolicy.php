@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Answer;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class AnswerPolicy
 {
@@ -20,19 +19,18 @@ class AnswerPolicy
 
     public function create(User $user): bool
     {
-        return !$user->is_banned;
+        return ! $user->is_banned;
     }
 
     public function vote(User $user, Answer $answer): bool
     {
-        return !$user->is_banned && !$answer->content->is_deleted;
+        return ! $user->is_banned && ! $answer->content->is_deleted;
     }
 
     public function reply(User $user, Answer $answer): bool
     {
-        return !$user->is_banned && !$answer->content->is_deleted;
+        return ! $user->is_banned && ! $answer->content->is_deleted;
     }
-
 
     public function accept(User $user, Answer $answer): bool
     {
@@ -66,15 +64,15 @@ class AnswerPolicy
 
     public function update(User $user, Answer $answer)
     {
-        return !$user->is_banned
-            && !$answer->content->is_deleted
+        return ! $user->is_banned
+            && ! $answer->content->is_deleted
             && ($user->id == $answer->content->id_author || $user->isModerator());
     }
 
     public function delete(User $user, Answer $answer): bool
     {
-        return !$user->is_banned
-            && !$answer->content->is_deleted
+        return ! $user->is_banned
+            && ! $answer->content->is_deleted
             && ($user->id == $answer->content->id_author || $user->isModerator());
     }
 

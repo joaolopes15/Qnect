@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 class SearchController extends Controller
 {
     use ParsesSearchQueries;
+
     protected QuestionRepository $questionRepository;
 
     protected UserRepository $userRepository;

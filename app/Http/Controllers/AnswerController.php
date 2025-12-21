@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Answer;
 use App\Models\Question;
-use App\Models\Notification;
 use App\Repositories\AnswerRepository;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Exception;
+use Illuminate\Http\Request;
 
 class AnswerController extends Controller
 {
@@ -34,18 +32,18 @@ class AnswerController extends Controller
             );
 
             if ($request->wantsJson()) {
-                 $answer->load('content');
+                $answer->load('content');
 
                 $data = [
                     'id' => $answer->id,
                     'content_body' => $answer->content->content_body,
                     'author' => auth()->user()->username,
                     'author_picture' => auth()->user()->getProfilePicture(),
-                    'author_profile_url' => url('/users/' . auth()->user()->username),
+                    'author_profile_url' => url('/users/'.auth()->user()->username),
                     'creation_date' => $answer->content->creation_date,
                     'last_edited_date' => $answer->content->last_edited_date,
                     'last_editor_username' => $answer->content->lastEditor->username ?? 'Unknown',
-                    'last_editor_url' => url('/users/' . ($answer->content->lastEditor->username ?? '')),
+                    'last_editor_url' => url('/users/'.($answer->content->lastEditor->username ?? '')),
                     'can_update' => auth()->user()->can('update', $answer),
                     'can_delete' => auth()->user()->can('delete', $answer),
                     'can_reply' => auth()->user()->can('reply', $answer),
@@ -56,18 +54,19 @@ class AnswerController extends Controller
                     'accept_url' => route('answers.accept', $answer->id),
                     'current_user' => auth()->user()->username,
                     'vote_count' => 1,
-                    'user_vote'  => '+1',
+                    'user_vote' => '+1',
                 ];
 
                 return $this->sendResponse($data, 'Your answer has been posted!');
             }
 
             return redirect()->route('questions.show', $question->id)
-                            ->with('success', 'Your answer has been posted!');
+                ->with('success', 'Your answer has been posted!');
         } catch (Exception $e) {
             if ($request->wantsJson()) {
                 return $this->sendError('Error creating answer.', [], 500);
             }
+
             return back()->withErrors('Error creating answer.');
         }
     }
@@ -86,7 +85,7 @@ class AnswerController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendResponse([
                     'body' => $request->content_body,
-                    'id' => $answer->id
+                    'id' => $answer->id,
                 ], 'Answer successfully updated!');
             }
 
@@ -95,6 +94,7 @@ class AnswerController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendError('Error updating answer.', [], 500);
             }
+
             return back()->withErrors('Error updating answer.');
         }
     }
@@ -102,10 +102,10 @@ class AnswerController extends Controller
     public function destroy(Request $request, $questionId, $answerId)
     {
         try {
-            $answer = $this->answerRepository->find((int)$answerId);
+            $answer = $this->answerRepository->find((int) $answerId);
 
-            if (!$answer) {
-                 if ($request->wantsJson()) {
+            if (! $answer) {
+                if ($request->wantsJson()) {
                     return $this->sendError('Answer not found.', [], 404);
                 }
                 abort(404);
@@ -119,7 +119,7 @@ class AnswerController extends Controller
                 return $this->sendResponse([
                     'id' => $answer->id,
                     'content_body' => '[deleted]',
-                    'is_deleted' => true
+                    'is_deleted' => true,
                 ], 'Answer deleted successfully.');
             }
 
@@ -128,6 +128,7 @@ class AnswerController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendError('Error deleting answer.', [], 500);
             }
+
             return back()->withErrors('Error deleting answer.');
         }
     }
@@ -152,6 +153,7 @@ class AnswerController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendError('Error accepting answer.', [], 500);
             }
+
             return back()->withErrors('Error accepting answer.');
         }
     }
@@ -176,6 +178,7 @@ class AnswerController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendError('Error removing accepted status.', [], 500);
             }
+
             return back()->withErrors('Error removing accepted status.');
         }
     }

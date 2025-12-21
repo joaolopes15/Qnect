@@ -4,14 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Question extends Model
 {
     protected $table = 'question';
+
     protected $primaryKey = 'id';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -43,7 +45,7 @@ class Question extends Model
     {
         return $this->belongsToMany(User::class, 'reader_question_follow', 'id_question', 'id_reader');
     }
-    
+
     public function acceptedAnswerRecord(): HasOne
     {
         return $this->hasOne(AcceptedAnswer::class, 'question_id');
@@ -52,6 +54,7 @@ class Question extends Model
     public function acceptedAnswer(): ?Answer
     {
         $record = $this->acceptedAnswerRecord;
+
         return $record ? Answer::find($record->answer_id) : null;
     }
 

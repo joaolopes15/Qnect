@@ -2,12 +2,12 @@
 
 namespace App\Repositories;
 
-use App\Models\Tag;
-use App\Models\Vote;
 use App\Models\Content;
 use App\Models\Question;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Tag;
+use App\Models\Vote;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -30,7 +30,7 @@ class QuestionRepository extends BaseRepository
                 'content.content_body',
                 'content.id_author',
                 'content.creation_date',
-                'question.document_tsv'
+                'question.document_tsv',
             ])
             // Calculate Vote Count
             ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count")
@@ -40,33 +40,32 @@ class QuestionRepository extends BaseRepository
                 'content.content_body',
                 'content.id_author',
                 'content.creation_date',
-                'question.document_tsv'
+                'question.document_tsv',
             ])
             ->with(['content.author', 'tags', 'votes', 'followers']);
 
         // Apply Full Text Search
-        if (!empty($searchData['term'])) {
+        if (! empty($searchData['term'])) {
             $this->applyTextSearch($query, $searchData['term']);
         }
 
-        // Apply Tags 
-        if (!empty($searchData['tags'])) {
+        // Apply Tags
+        if (! empty($searchData['tags'])) {
             $query->whereHas('tags', function ($q) use ($searchData) {
                 $q->whereIn('name', $searchData['tags']);
             });
         }
 
         // Apply Other Filters
-        if (!empty($searchData['filters'])) {
+        if (! empty($searchData['filters'])) {
             $this->applyFilters($query, $searchData['filters']);
         }
 
         // Apply Sorting
-        $this->applySort($query, $sort, !empty($searchData['term']));
+        $this->applySort($query, $sort, ! empty($searchData['term']));
 
         return $query->paginate($perPage)->withQueryString();
     }
-
 
     /**
      * Personalized feed: only followed questions and questions with followed tags.
@@ -87,33 +86,33 @@ class QuestionRepository extends BaseRepository
                 'content.content_body',
                 'content.id_author',
                 'content.creation_date',
-                'question.document_tsv'
+                'question.document_tsv',
             ])
             ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count");
 
         // Priority columns
-        if (!empty($followedQuestionIds)) {
-            $query->selectRaw("CASE WHEN question.id IN (" . implode(',', $followedQuestionIds) . ") THEN 1 ELSE 0 END as is_followed_question");
+        if (! empty($followedQuestionIds)) {
+            $query->selectRaw('CASE WHEN question.id IN ('.implode(',', $followedQuestionIds).') THEN 1 ELSE 0 END as is_followed_question');
         } else {
-            $query->selectRaw("0 as is_followed_question");
+            $query->selectRaw('0 as is_followed_question');
         }
-        if (!empty($followedTagIds)) {
-            $query->selectRaw("CASE WHEN EXISTS (
+        if (! empty($followedTagIds)) {
+            $query->selectRaw('CASE WHEN EXISTS (
                 SELECT 1 FROM content_tag 
                 WHERE content_tag.id_content = question.id 
-                AND content_tag.id_tag IN (" . implode(',', $followedTagIds) . ")
-            ) THEN 1 ELSE 0 END as has_followed_tag");
+                AND content_tag.id_tag IN ('.implode(',', $followedTagIds).')
+            ) THEN 1 ELSE 0 END as has_followed_tag');
         } else {
-            $query->selectRaw("0 as has_followed_tag");
+            $query->selectRaw('0 as has_followed_tag');
         }
 
         // Only show followed questions or questions with followed tags
-        $query->where(function($q) use ($followedQuestionIds, $followedTagIds) {
-            if (!empty($followedQuestionIds)) {
+        $query->where(function ($q) use ($followedQuestionIds, $followedTagIds) {
+            if (! empty($followedQuestionIds)) {
                 $q->orWhereIn('question.id', $followedQuestionIds);
             }
-            if (!empty($followedTagIds)) {
-                $q->orWhereExists(function($sub) use ($followedTagIds) {
+            if (! empty($followedTagIds)) {
+                $q->orWhereExists(function ($sub) use ($followedTagIds) {
                     $sub->selectRaw('1')
                         ->from('content_tag')
                         ->whereRaw('content_tag.id_content = question.id')
@@ -128,30 +127,30 @@ class QuestionRepository extends BaseRepository
             'content.content_body',
             'content.id_author',
             'content.creation_date',
-            'question.document_tsv'
+            'question.document_tsv',
         ])
-        ->with(['content.author', 'tags', 'votes', 'followers']);
+            ->with(['content.author', 'tags', 'votes', 'followers']);
 
         // Apply Full Text Search
-        if (!empty($searchData['term'])) {
+        if (! empty($searchData['term'])) {
             $this->applyTextSearch($query, $searchData['term']);
         }
         // Apply Tags filter
-        if (!empty($searchData['tags'])) {
+        if (! empty($searchData['tags'])) {
             $query->whereHas('tags', function ($q) use ($searchData) {
                 $q->whereIn('name', $searchData['tags']);
             });
         }
         // Apply Other Filters
-        if (!empty($searchData['filters'])) {
+        if (! empty($searchData['filters'])) {
             $this->applyFilters($query, $searchData['filters']);
         }
 
-          // Order: date desc, is_followed_question desc, has_followed_tag desc, votes desc
-          $query->orderByDesc('content.creation_date')
-              ->orderByDesc('is_followed_question')
-              ->orderByDesc('has_followed_tag')
-              ->orderByDesc('vote_count');
+        // Order: date desc, is_followed_question desc, has_followed_tag desc, votes desc
+        $query->orderByDesc('content.creation_date')
+            ->orderByDesc('is_followed_question')
+            ->orderByDesc('has_followed_tag')
+            ->orderByDesc('vote_count');
 
         return $query->paginate($perPage)->withQueryString();
     }
@@ -162,15 +161,15 @@ class QuestionRepository extends BaseRepository
 
         if ($isPhraseSearch) {
             $phrase = trim($term, '"');
-            $query->where(function($q) use ($phrase) {
-                $q->where('question.title', 'ILIKE', '%' . $phrase . '%')
-                  ->orWhere('content.content_body', 'ILIKE', '%' . $phrase . '%');
+            $query->where(function ($q) use ($phrase) {
+                $q->where('question.title', 'ILIKE', '%'.$phrase.'%')
+                    ->orWhere('content.content_body', 'ILIKE', '%'.$phrase.'%');
             });
             $query->selectRaw('1 as rank');
-            
+
         } else {
             $query->selectRaw("ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 1) as rank", [$term])
-                  ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$term]);
+                ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$term]);
         }
     }
 
@@ -181,7 +180,7 @@ class QuestionRepository extends BaseRepository
             $query->where('content.id_author', $filters['user_id']);
         }
 
-        // Filter: Username 
+        // Filter: Username
         if (isset($filters['username'])) {
             $query->whereHas('content.author', function ($q) use ($filters) {
                 $q->where('username', 'ILIKE', $filters['username']);
@@ -193,7 +192,7 @@ class QuestionRepository extends BaseRepository
             $query->has('answers', '<=', $filters['max_answers']);
         }
 
-        // Filter: Min Score 
+        // Filter: Min Score
         if (isset($filters['min_score'])) {
             $query->havingRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) >= ?", [$filters['min_score']]);
         }
@@ -204,14 +203,14 @@ class QuestionRepository extends BaseRepository
             if ($isAccepted) {
                 $query->whereExists(function ($q) {
                     $q->selectRaw('1')
-                      ->from('accepted_answer')
-                      ->whereColumn('accepted_answer.question_id', 'question.id');
+                        ->from('accepted_answer')
+                        ->whereColumn('accepted_answer.question_id', 'question.id');
                 });
             } else {
                 $query->whereNotExists(function ($q) {
                     $q->selectRaw('1')
-                      ->from('accepted_answer')
-                      ->whereColumn('accepted_answer.question_id', 'question.id');
+                        ->from('accepted_answer')
+                        ->whereColumn('accepted_answer.question_id', 'question.id');
                 });
             }
         }
@@ -223,7 +222,9 @@ class QuestionRepository extends BaseRepository
             case 'votes':
                 // Primary: Votes (Community judgment), Secondary: Rank
                 $query->orderByDesc('vote_count');
-                if ($isSearch) $query->orderByDesc('rank');
+                if ($isSearch) {
+                    $query->orderByDesc('rank');
+                }
                 break;
             case 'date':
                 // Primary: Date (Timeliness), Secondary: Rank
@@ -232,7 +233,7 @@ class QuestionRepository extends BaseRepository
             case 'relevance':
             default:
                 if ($isSearch) {
-                // Primary: Rank (Search quality), Secondary: Votes
+                    // Primary: Rank (Search quality), Secondary: Votes
                     $query->orderByDesc('rank')->orderByDesc('vote_count');
                 } else {
                     // Primary: Votes
@@ -250,16 +251,17 @@ class QuestionRepository extends BaseRepository
             'answers.content.author',
             'answers.votes',
             'answers.comments.content.author',
-            'answers.comments.votes'
+            'answers.comments.votes',
         ])->find($id);
 
         if ($question) {
             $acceptedAnswerId = $question->getAcceptedAnswerId();
-            
+
             $sortedAnswers = $question->answers
                 ->sortByDesc(function ($answer) use ($acceptedAnswerId) {
                     $voteScore = $answer->votes->sum(fn ($v) => $v->value === '+1' ? 1 : -1);
                     $isAccepted = $answer->id === $acceptedAnswerId;
+
                     return $isAccepted ? PHP_INT_MAX : $voteScore;
                 });
 
@@ -289,22 +291,24 @@ class QuestionRepository extends BaseRepository
             ]);
 
             Vote::create([
-                'value'      => '+1',             
-                'date'       => $timestamp,
-                'id_voter'   => Auth::id(),
+                'value' => '+1',
+                'date' => $timestamp,
+                'id_voter' => Auth::id(),
                 'id_content' => $content->id,
             ]);
 
-            if (!empty($data['tags'])) {
+            if (! empty($data['tags'])) {
                 $rawInputs = preg_split('/[\s,]+/', $data['tags'], -1, PREG_SPLIT_NO_EMPTY);
                 $cleanNames = [];
 
                 foreach ($rawInputs as $input) {
                     $clean = strtolower(trim($input, '[]"\''));
-                    if (!empty($clean)) $cleanNames[] = $clean;
+                    if (! empty($clean)) {
+                        $cleanNames[] = $clean;
+                    }
                 }
 
-                if (!empty($cleanNames)) {
+                if (! empty($cleanNames)) {
                     $existingTags = Tag::whereIn('name', $cleanNames)->get();
                     if ($existingTags->isNotEmpty()) {
                         $content->tags()->attach($existingTags->pluck('id'));
@@ -340,14 +344,14 @@ class QuestionRepository extends BaseRepository
 
                 foreach ($rawInputs as $input) {
                     $clean = strtolower(trim($input, '[]"\''));
-                    if (!empty($clean)) {
+                    if (! empty($clean)) {
                         $cleanNames[] = $clean;
                     }
                 }
 
                 $model->content->tags()->detach();
 
-                if (!empty($cleanNames)) {
+                if (! empty($cleanNames)) {
                     $placeholders = implode(',', array_fill(0, count($cleanNames), '?'));
                     $existingTags = Tag::whereRaw("LOWER(name) IN ($placeholders)", $cleanNames)->get();
 

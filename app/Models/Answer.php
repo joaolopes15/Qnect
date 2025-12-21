@@ -3,14 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo; 
-use Illuminate\Database\Eloquent\Relations\HasMany;   
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Answer extends Model
 {
     protected $table = 'answer';
+
     protected $primaryKey = 'id';
-    public $incrementing = true; 
+
+    public $incrementing = true;
+
     public $timestamps = false;
 
     protected $fillable = [

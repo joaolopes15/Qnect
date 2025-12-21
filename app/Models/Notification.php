@@ -15,7 +15,7 @@ class Notification extends Model
     protected $fillable = [
         'date',
         'is_read',
-        'id_reader'
+        'id_reader',
     ];
 
     protected function casts(): array
@@ -54,7 +54,7 @@ class Notification extends Model
         if ($this->voteNotification) {
             return $this->voteNotification;
         }
-        
+
         return null;
     }
 
@@ -69,7 +69,7 @@ class Notification extends Model
         if ($this->badgeNotification()->exists()) {
             return 'badge';
         }
-        
+
         return 'unknown';
     }
 }
@@ -82,7 +82,7 @@ class NewAnswerNotification extends Model
 
     protected $fillable = [
         'id',
-        'id_answer'
+        'id_answer',
     ];
 
     public function notification(): BelongsTo
@@ -104,7 +104,7 @@ class NewVoteNotification extends Model
 
     protected $fillable = [
         'id',
-        'id_vote'
+        'id_vote',
     ];
 
     public function vote(): BelongsTo
@@ -116,7 +116,9 @@ class NewVoteNotification extends Model
 class NewBadgeNotification extends Model
 {
     public $timestamps = false;
+
     protected $table = 'new_badge_notification';
+
     protected $fillable = ['id', 'id_badge'];
 
     public function notification(): BelongsTo
@@ -124,4 +126,3 @@ class NewBadgeNotification extends Model
         return $this->belongsTo(Notification::class, 'id');
     }
 }
-

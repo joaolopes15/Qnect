@@ -4,9 +4,9 @@ namespace App\Repositories;
 
 use App\Models\Comment;
 use App\Models\Content;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
 
 class CommentRepository extends BaseRepository
 {
@@ -22,18 +22,18 @@ class CommentRepository extends BaseRepository
             $timestamp = now();
 
             $content = Content::create([
-                'content_body'     => $body,
-                'id_author'        => Auth::id(),
-                'creation_date'    => $timestamp,
+                'content_body' => $body,
+                'id_author' => Auth::id(),
+                'creation_date' => $timestamp,
                 'last_edited_date' => $timestamp,
-                'id_last_editor'   => Auth::id(),
-                'is_deleted'       => false,
+                'id_last_editor' => Auth::id(),
+                'is_deleted' => false,
             ]);
 
             return $this->model->create([
-                'id'                 => $content->id,
-                'parent_answer_id'   => $answerId,
-                'parent_comment_id'  => null,
+                'id' => $content->id,
+                'parent_answer_id' => $answerId,
+                'parent_comment_id' => null,
             ]);
         });
     }
@@ -45,18 +45,18 @@ class CommentRepository extends BaseRepository
             $timestamp = now();
 
             $content = Content::create([
-                'content_body'     => $body,
-                'id_author'        => Auth::id(),
-                'creation_date'    => $timestamp,
+                'content_body' => $body,
+                'id_author' => Auth::id(),
+                'creation_date' => $timestamp,
                 'last_edited_date' => $timestamp,
-                'id_last_editor'   => Auth::id(),
-                'is_deleted'       => false,
+                'id_last_editor' => Auth::id(),
+                'is_deleted' => false,
             ]);
 
             return $this->model->create([
-                'id'                 => $content->id,
-                'parent_answer_id'   => null,
-                'parent_comment_id'  => $parentCommentId,
+                'id' => $content->id,
+                'parent_answer_id' => null,
+                'parent_comment_id' => $parentCommentId,
             ]);
         });
     }
@@ -65,9 +65,9 @@ class CommentRepository extends BaseRepository
     public function update(Model $model, array $data): bool
     {
         return $model->content->update([
-            'content_body'     => $data['content_body'],
+            'content_body' => $data['content_body'],
             'last_edited_date' => now(),
-            'id_last_editor'   => Auth::id(),
+            'id_last_editor' => Auth::id(),
         ]);
     }
 
@@ -75,10 +75,10 @@ class CommentRepository extends BaseRepository
     public function delete(Model $model): bool
     {
         return $model->content->update([
-            'content_body'     => '[deleted]',
-            'is_deleted'       => true,
+            'content_body' => '[deleted]',
+            'is_deleted' => true,
             'last_edited_date' => now(),
-            'id_last_editor'   => Auth::id(),
+            'id_last_editor' => Auth::id(),
         ]);
     }
 }

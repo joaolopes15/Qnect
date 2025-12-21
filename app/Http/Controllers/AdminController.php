@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Administrator;
 use App\Models\AdminCreateAdmin;
 use App\Models\AdminCreateModerator;
+use App\Models\Administrator;
 use App\Models\AdminManageReader;
 use App\Models\Moderator;
 use App\Models\User;
@@ -176,6 +176,7 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'User is already a moderator.'], 400);
             }
+
             return back()->withErrors('User is already a moderator.');
         }
 
@@ -196,11 +197,13 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => true, 'message' => 'User promoted to moderator successfully.']);
             }
+
             return redirect()->route('admin.index')->with('success', 'User promoted to moderator successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error promoting user to moderator: '.$e->getMessage()], 500);
             }
+
             return back()->withErrors('Error promoting user to moderator: '.$e->getMessage());
         }
     }
@@ -213,6 +216,7 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'User is already an administrator.'], 400);
             }
+
             return back()->withErrors('User is already an administrator.');
         }
 
@@ -233,11 +237,13 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => true, 'message' => 'User promoted to administrator successfully.']);
             }
+
             return redirect()->route('admin.index')->with('success', 'User promoted to administrator successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error promoting user to administrator: '.$e->getMessage()], 500);
             }
+
             return back()->withErrors('Error promoting user to administrator: '.$e->getMessage());
         }
     }
@@ -250,6 +256,7 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'User is not a moderator.'], 400);
             }
+
             return back()->withErrors('User is not a moderator.');
         }
 
@@ -259,11 +266,13 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => true, 'message' => 'User demoted from moderator successfully.']);
             }
+
             return redirect()->route('admin.index')->with('success', 'User demoted from moderator successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error demoting user from moderator: '.$e->getMessage()], 500);
             }
+
             return back()->withErrors('Error demoting user from moderator: '.$e->getMessage());
         }
     }
@@ -276,6 +285,7 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'User is not an administrator.'], 400);
             }
+
             return back()->withErrors('User is not an administrator.');
         }
 
@@ -285,11 +295,13 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => true, 'message' => 'User demoted from administrator successfully.']);
             }
+
             return redirect()->route('admin.index')->with('success', 'User demoted from administrator successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error demoting user from administrator: '.$e->getMessage()], 500);
             }
+
             return back()->withErrors('Error demoting user from administrator: '.$e->getMessage());
         }
     }
@@ -309,7 +321,7 @@ class AdminController extends Controller
         try {
             $isDeletingSelf = auth()->check() && auth()->id() === $user->id;
 
-            if (auth()->user()->isAdmin() && !$isDeletingSelf) {
+            if (auth()->user()->isAdmin() && ! $isDeletingSelf) {
                 AdminManageReader::create([
                     'id_admin' => auth()->id(),
                     'id_reader' => $user->id,
@@ -354,6 +366,7 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'User is already banned.'], 400);
             }
+
             return back()->withErrors('User is already banned.');
         }
 
@@ -373,11 +386,13 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => true, 'message' => 'User banned successfully.']);
             }
+
             return redirect()->route('admin.index')->with('success', 'User banned successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error banning user: '.$e->getMessage()], 500);
             }
+
             return back()->withErrors('Error banning user: '.$e->getMessage());
         }
     }
@@ -390,6 +405,7 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'User is not banned.'], 400);
             }
+
             return back()->withErrors('User is not banned.');
         }
 
@@ -409,11 +425,13 @@ class AdminController extends Controller
             if (request()->wantsJson()) {
                 return response()->json(['success' => true, 'message' => 'User unbanned successfully.']);
             }
+
             return redirect()->route('admin.index')->with('success', 'User unbanned successfully.');
         } catch (Exception $e) {
             if (request()->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Error unbanning user: '.$e->getMessage()], 500);
             }
+
             return back()->withErrors('Error unbanning user: '.$e->getMessage());
         }
     }
