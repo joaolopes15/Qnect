@@ -60,6 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         currentContainer = newContainer;
                         wrapper.style.height = ''; 
                         window.history.pushState({}, '', url);
+                        
+                        initFollowButtons();
                     }, TRANSITION_DURATION);
                 })
                 .catch(err => {
@@ -96,8 +98,71 @@ document.addEventListener('DOMContentLoaded', () => {
     
     initQuestionSorting();
 
+    function initFollowButtons() {
+        const followBtns = document.querySelectorAll('.follow-btn-list');
+    
+        if (!followBtns.length) return;
+        
+        followBtns.forEach(btn => {
+            if (!btn.parentNode) return;
+    
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            
+            newBtn.addEventListener('click', async () => {
+                const questionId = newBtn.dataset.questionId;
+                const followText = newBtn.querySelector('.follow-text');
+                
+                if (!followText) return;
+                
+                try {
+                    const response = await fetch(`/questions/${questionId}/follow`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json'
+                        }
+                    });
+        
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        followText.textContent = data.isFollowing ? 'Following' : 'Follow';
+                        
+                        if (data.isFollowing) {
+                            newBtn.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
+                            newBtn.classList.add('bg-gray-200', 'font-semibold');
+                        } else {
+                            newBtn.classList.remove('bg-gray-200', 'font-semibold');
+                            newBtn.classList.add('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
+                        }
+                        
+                        newBtn.dataset.isFollowing = data.isFollowing;
+                        
+                        if (window.showToast) {
+                            window.showToast(data.message, 'success', 3000);
+                        }
+                    } else {
+                        if (window.showToast) {
+                            window.showToast(data.message || 'Failed to update follow status', 'error');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error toggling follow:', error);
+                    if (window.showToast) {
+                        window.showToast('Failed to update follow status', 'error');
+                    }
+                }
+            });
+        });
+    }
+
+    initFollowButtons();
+
     // Search/Ask mode
     const toggleAskBtn = document.getElementById('toggle-ask-btn');
+    const toggleAskText = document.getElementById('toggle-ask-text');
     const createView = document.getElementById('create-question-view');
     const feedView = document.getElementById('main-feed-view');
 
@@ -108,13 +173,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isHidden) {
                 createView.classList.remove('hidden');
                 feedView.classList.add('hidden');
-                toggleAskBtn.textContent = 'Cancel';
+                if (toggleAskText) toggleAskText.textContent = 'Cancel';
                 toggleAskBtn.classList.remove('bg-brand-600', 'hover:bg-brand-700');
                 toggleAskBtn.classList.add('bg-gray-500', 'hover:bg-gray-600');
             } else {
                 createView.classList.add('hidden');
                 feedView.classList.remove('hidden');
-                toggleAskBtn.textContent = 'Ask Question';
+                if (toggleAskText) toggleAskText.textContent = 'Ask Question';
                 toggleAskBtn.classList.remove('bg-gray-500', 'hover:bg-gray-600');
                 toggleAskBtn.classList.add('bg-brand-600', 'hover:bg-brand-700');
             }

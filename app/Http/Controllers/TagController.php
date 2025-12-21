@@ -5,15 +5,84 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\AdminManageTag;
 use App\Models\Tag;
+use App\Repositories\TagRepository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Exception;
 
 class TagController extends Controller
 {
-    public function index()
+    protected TagRepository $tagRepository;
+
+    public function __construct(TagRepository $tagRepository)
+    {
+        $this->tagRepository = $tagRepository;
+    }
+
+    public function adminIndex()
     {
         $tags = Tag::where('is_deleted', false)->withCount('content')->orderBy('name')->paginate(10);
         return view('admin.tags.index', compact('tags'));
+    }
+
+    public function index(Request $request)
+    {
+        try {
+            $search = $request->query('search', '');
+            
+            $tags = Tag::query()
+                ->when($search, function ($query) use ($search) {
+                    $query->where('name', 'ILIKE', '%' . $search . '%');
+                })
+                ->withCount(['content' => function ($query) {
+                    $query->whereHas('question');
+                }])
+                ->withCount('followers')
+                ->orderBy('followers_count', 'desc')
+                ->orderBy('name', 'asc')
+                ->paginate(30);
+
+            if (Auth::check()) {
+                $followedTagIds = Auth::user()->followedTags()->pluck('tag.id')->toArray();
+                
+                foreach ($tags as $tag) {
+                    $tag->is_following = in_array($tag->id, $followedTagIds);
+                }
+            } else {
+                foreach ($tags as $tag) {
+                    $tag->is_following = false;
+                }
+            }
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $tags
+                ]);
+            }
+
+            return view('pages.tags', [
+                'tags' => $tags,
+                'search' => $search
+            ]);
+
+        } catch (Exception $e) {
+            Log::error("Error fetching tags: " . $e->getMessage());
+            
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unable to load tags at this time.'
+                ], 500);
+            }
+            
+            return view('tags.index', [
+                'tags' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 30),
+                'search' => ''
+            ])->withErrors('Unable to load tags at this time.');
+        }
     }
 
     public function store(Request $request)
@@ -68,5 +137,44 @@ class TagController extends Controller
         }
 
         return redirect()->back()->with('success', 'Tag deleted successfully.');
+    }
+
+    public function toggleFollow(Request $request, Tag $tag)
+    {
+        try {
+            $user = Auth::user();
+            
+            if ($user->isFollowingTag($tag->id)) {
+                $user->followedTags()->detach($tag->id);
+                $isFollowing = false;
+                $message = 'Tag unfollowed successfully.';
+            } else {
+                $user->followedTags()->attach($tag->id);
+                $isFollowing = true;
+                $message = 'Tag followed successfully.';
+            }
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $message,
+                    'is_following' => $isFollowing
+                ]);
+            }
+
+            return redirect()->back()->with('success', $message);
+
+        } catch (Exception $e) {
+            Log::error("Error toggling tag follow: " . $e->getMessage());
+            
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unable to update tag follow status.'
+                ], 500);
+            }
+            
+            return redirect()->back()->withErrors('Unable to update tag follow status.');
+        }
     }
 }

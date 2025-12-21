@@ -42,7 +42,7 @@ class QuestionRepository extends BaseRepository
                 'content.creation_date',
                 'question.document_tsv'
             ])
-            ->with(['content.author', 'tags', 'votes']);
+            ->with(['content.author', 'tags', 'votes', 'followers']);
 
         // Apply Full Text Search
         if (!empty($searchData['term'])) {
@@ -63,6 +63,101 @@ class QuestionRepository extends BaseRepository
 
         // Apply Sorting
         $this->applySort($query, $sort, !empty($searchData['term']));
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+
+    /**
+     * Personalized feed: only followed questions and questions with followed tags.
+     * Priority: date desc, votes desc, followed questions, followed tags
+     */
+    public function getPersonalizedFeed(int $perPage, array $searchData)
+    {
+        $userId = Auth::id();
+        $followedTagIds = DB::table('reader_tag_follow')
+            ->where('id_reader', $userId)
+            ->pluck('id_tag')
+            ->toArray();
+        $followedQuestionIds = DB::table('reader_question_follow')
+            ->where('id_reader', $userId)
+            ->pluck('id_question')
+            ->toArray();
+
+        $query = $this->model->query()
+            ->join('content', 'question.id', '=', 'content.id')
+            ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
+            ->select([
+                'question.id',
+                'question.title',
+                'content.content_body',
+                'content.id_author',
+                'content.creation_date',
+                'question.document_tsv'
+            ])
+            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count");
+
+        // Priority columns
+        if (!empty($followedQuestionIds)) {
+            $query->selectRaw("CASE WHEN question.id IN (" . implode(',', $followedQuestionIds) . ") THEN 1 ELSE 0 END as is_followed_question");
+        } else {
+            $query->selectRaw("0 as is_followed_question");
+        }
+        if (!empty($followedTagIds)) {
+            $query->selectRaw("CASE WHEN EXISTS (
+                SELECT 1 FROM content_tag 
+                WHERE content_tag.id_content = question.id 
+                AND content_tag.id_tag IN (" . implode(',', $followedTagIds) . ")
+            ) THEN 1 ELSE 0 END as has_followed_tag");
+        } else {
+            $query->selectRaw("0 as has_followed_tag");
+        }
+
+        // Only show followed questions or questions with followed tags
+        $query->where(function($q) use ($followedQuestionIds, $followedTagIds) {
+            if (!empty($followedQuestionIds)) {
+                $q->orWhereIn('question.id', $followedQuestionIds);
+            }
+            if (!empty($followedTagIds)) {
+                $q->orWhereExists(function($sub) use ($followedTagIds) {
+                    $sub->select(DB::raw(1))
+                        ->from('content_tag')
+                        ->whereRaw('content_tag.id_content = question.id')
+                        ->whereIn('content_tag.id_tag', $followedTagIds);
+                });
+            }
+        });
+
+        $query->groupBy([
+            'question.id',
+            'question.title',
+            'content.content_body',
+            'content.id_author',
+            'content.creation_date',
+            'question.document_tsv'
+        ])
+        ->with(['content.author', 'tags', 'votes', 'followers']);
+
+        // Apply Full Text Search
+        if (!empty($searchData['term'])) {
+            $this->applyTextSearch($query, $searchData['term']);
+        }
+        // Apply Tags filter
+        if (!empty($searchData['tags'])) {
+            $query->whereHas('tags', function ($q) use ($searchData) {
+                $q->whereIn('name', $searchData['tags']);
+            });
+        }
+        // Apply Other Filters
+        if (!empty($searchData['filters'])) {
+            $this->applyFilters($query, $searchData['filters']);
+        }
+
+          // Order: date desc, is_followed_question desc, has_followed_tag desc, votes desc
+          $query->orderByDesc('content.creation_date')
+              ->orderByDesc('is_followed_question')
+              ->orderByDesc('has_followed_tag')
+              ->orderByDesc('vote_count');
 
         return $query->paginate($perPage)->withQueryString();
     }
