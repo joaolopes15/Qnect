@@ -129,7 +129,8 @@ CREATE TABLE comment (
 -- R07: tag
 CREATE TABLE tag (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE
+    name TEXT NOT NULL UNIQUE,
+    is_deleted BOOLEAN DEFAULT FALSE NOT NULL
 );
 
 -- R08: vote
@@ -251,7 +252,7 @@ CREATE TABLE profile_view (
 -- R24: admin_create_moderator
 CREATE TABLE admin_create_moderator (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
-    id_moderator BIGINT NOT NULL REFERENCES moderator(id_reader),
+    id_moderator BIGINT NOT NULL REFERENCES moderator(id_reader) ON DELETE CASCADE,
     creation_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (creation_date <= NOW()),
     notes TEXT,
     PRIMARY KEY (id_admin, id_moderator)
@@ -260,7 +261,7 @@ CREATE TABLE admin_create_moderator (
 -- R25: admin_create_admin
 CREATE TABLE admin_create_admin (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
-    id_new_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
+    id_new_admin BIGINT NOT NULL REFERENCES administrator(id_reader) ON DELETE CASCADE,
     creation_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() CHECK (creation_date <= NOW()),
     notes TEXT,
     PRIMARY KEY (id_admin, id_new_admin)
@@ -534,8 +535,6 @@ CREATE TRIGGER trg_cleanup_tag_follows
 AFTER DELETE ON tag
 FOR EACH ROW
 EXECUTE FUNCTION fn_cleanup_follows();
-
-
 
 BEGIN;
 
@@ -4421,5 +4420,6 @@ INSERT INTO accepted_answer(question_id, answer_id) VALUES
 
 ALTER SEQUENCE reader_id_seq RESTART WITH 502;
 ALTER SEQUENCE content_id_seq RESTART WITH 312;
+ALTER SEQUENCE tag_id_seq RESTART WITH 11;
 
 COMMIT;

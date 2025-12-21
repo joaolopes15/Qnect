@@ -23,7 +23,7 @@ class TagController extends Controller
 
     public function adminIndex()
     {
-        $tags = Tag::withCount('content')->orderBy('name')->paginate(10);
+        $tags = Tag::where('is_deleted', false)->withCount('content')->orderBy('name')->paginate(10);
         return view('admin.tags.index', compact('tags'));
     }
 
@@ -127,7 +127,7 @@ class TagController extends Controller
 
         $tag->content()->detach();
         DB::table('reader_tag_follow')->where('id_tag', $tag->id)->delete();
-        $tag->delete();
+        $tag->update(['is_deleted' => true]);
 
         if (request()->ajax() || request()->wantsJson()) {
             return response()->json([

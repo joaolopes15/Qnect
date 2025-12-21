@@ -51,7 +51,7 @@
         </div>
 
         <div class="p-4 bg-white">
-            <div class="flex items-center gap-2 text-xs flex-wrap">
+            <div class="flex items-center justify-end gap-2 text-xs flex-wrap">
                 @can('reply', $comment)
                     <button onclick="toggleReplyForm('reply-form-{{ $comment->id }}')"
                         class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-colors cursor-pointer">

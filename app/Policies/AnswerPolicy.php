@@ -44,6 +44,23 @@ class AnswerPolicy
             return false;
         }
 
+        if ($answer->question->content->is_deleted) {
+            return false;
+        }
+
+        return $user->id === $answer->question->content->id_author;
+    }
+
+    public function unaccept(User $user, Answer $answer): bool
+    {
+        if ($user->is_banned) {
+            return false;
+        }
+
+        if ($answer->question->content->is_deleted) {
+            return false;
+        }
+
         return $user->id === $answer->question->content->id_author;
     }
 

@@ -501,6 +501,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     const noAnswersMsg = container.querySelector('.no-answers-msg');
                     if (noAnswersMsg) noAnswersMsg.remove();
 
+                    const answerCountElement = document.querySelector('h2.text-2xl.font-bold.text-gray-900');
+                    if (answerCountElement) {
+                        const currentCount = container.querySelectorAll(':scope > [id^="answer-"]').length;
+                        const pluralText = currentCount === 1 ? 'Answer' : 'Answers';
+                        const svg = answerCountElement.querySelector('svg');
+                        if (svg) {
+                            answerCountElement.innerHTML = '';
+                            answerCountElement.appendChild(svg);
+                            answerCountElement.insertAdjacentText('beforeend', ` ${currentCount} ${pluralText}`);
+                        }
+                    }
+
                     answerForm.reset();
                     window.showToast(json.message || 'Operation successful', 'success');
                 }
@@ -528,9 +540,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const displayBody = answerContainer.querySelector(`#display-answer-${data.id}`);
                 if (displayBody) displayBody.textContent = '[deleted]';
 
-                // Remove the entire actions footer section
+                // Remove the buttons container, not the entire footer (to preserve padding/structure)
                 const actionFooter = answerContainer.querySelector('.p-4.bg-white:has(.flex.items-center.gap-2.text-xs.flex-wrap)');
-                if (actionFooter) actionFooter.remove();
+                if (actionFooter) {
+                    const buttonsContainer = actionFooter.querySelector('.flex.items-center.gap-2.text-xs.flex-wrap');
+                    if (buttonsContainer) buttonsContainer.remove();
+                }
             }
         }
     }
@@ -613,19 +628,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const unacceptBtn = document.getElementById(`unaccept-answer-btn-${answerId}`);
         if (unacceptBtn) {
-            const acceptUrl = unacceptUrl || unacceptBtn.dataset.unacceptUrl;
-            unacceptBtn.id = `accept-answer-btn-${answerId}`;
-            unacceptBtn.className = 'px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700 cursor-pointer transition-colors accept-answer-btn';
-            unacceptBtn.classList.remove('unaccept-answer-btn');
-            unacceptBtn.classList.add('accept-answer-btn');
-            unacceptBtn.dataset.acceptUrl = acceptUrl;
-            delete unacceptBtn.dataset.unacceptUrl;
-            unacceptBtn.innerHTML = `
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                    <polyline points="20 6 9 17 4 12" />
-                </svg>
-                Accept
-            `;
+            const isDeleted = answerEl.dataset.isDeleted === 'true';
+            if (isDeleted) {
+                unacceptBtn.remove();
+            } else {
+                const acceptUrl = unacceptUrl || unacceptBtn.dataset.unacceptUrl;
+                unacceptBtn.id = `accept-answer-btn-${answerId}`;
+                unacceptBtn.className = 'px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700 cursor-pointer transition-colors accept-answer-btn';
+                unacceptBtn.classList.remove('unaccept-answer-btn');
+                unacceptBtn.classList.add('accept-answer-btn');
+                unacceptBtn.dataset.acceptUrl = acceptUrl;
+                delete unacceptBtn.dataset.unacceptUrl;
+                unacceptBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    Accept
+                `;
+            }
         }
     }
 
@@ -700,6 +720,18 @@ document.addEventListener('DOMContentLoaded', () => {
             </button>
         ` : '';
 
+        const acceptButton = data.can_accept ? `
+            <button id="accept-answer-btn-${data.id}"
+                class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700 cursor-pointer transition-colors accept-answer-btn"
+                data-answer-id="${data.id}"
+                data-accept-url="${data.accept_url}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Accept
+            </button>
+        ` : '';
+
         return `
             <div id="answer-${data.id}" class="group">
                 <div class="answer-card bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden">
@@ -770,6 +802,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             ${replyButton}
                             ${editButtons}
                             ${deleteButton}
+                            ${acceptButton}
                         </div>
                     </div>
                 </div>
@@ -1040,18 +1073,21 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.success) {
                 if (data.html) {
                     const parentWrapper = formContainer.parentNode;
-
-                    // Replies exist
+                    const isAnswerReply = formContainer.id.startsWith('reply-answer-form-');
                     let nestedList = Array.from(parentWrapper.children).find(el =>
                         el.tagName === 'DIV' &&
-                        el.classList.contains('ml-8') &&
+                        el.classList.contains('pl-4') &&
                         el.classList.contains('border-l-2')
                     );
 
                     // First reply
                     if (!nestedList) {
                         nestedList = document.createElement('div');
-                        nestedList.className = 'ml-8 mt-2 space-y-2 pl-4 border-l-2 border-gray-200';
+                        if (isAnswerReply) {
+                            nestedList.className = 'ml-12 mt-4 space-y-3 pl-4 border-l-2 border-gray-100';
+                        } else {
+                            nestedList.className = 'ml-8 mt-3 space-y-3 pl-4 border-l-2 border-gray-100';
+                        }
                         formContainer.insertAdjacentElement('afterend', nestedList);
                     }
 

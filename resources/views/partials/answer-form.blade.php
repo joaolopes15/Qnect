@@ -1,7 +1,7 @@
 @props(['question'])
 
 @auth
-    @if (!$question->content->is_deleted)
+    @if (!auth()->user()->is_banned && !$question->content->is_deleted)
         <div class="bg-white rounded-lg shadow-sm hover:shadow-md border border-gray-200 mb-8 overflow-hidden">
             <form id="answer-form" action="{{ route('answers.store', $question->id) }}" method="POST">
                 @csrf

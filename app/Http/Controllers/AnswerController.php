@@ -48,9 +48,12 @@ class AnswerController extends Controller
                     'last_editor_url' => url('/users/' . ($answer->content->lastEditor->username ?? '')),
                     'can_update' => auth()->user()->can('update', $answer),
                     'can_delete' => auth()->user()->can('delete', $answer),
+                    'can_reply' => auth()->user()->can('reply', $answer),
+                    'can_accept' => auth()->user()->can('accept', $answer),
                     'update_url' => route('answers.update', $answer->id),
                     'delete_url' => route('answers.destroy', ['question' => $question->id, 'answer' => $answer->id]),
                     'reply_url' => route('answers.comments.store', $answer->id),
+                    'accept_url' => route('answers.accept', $answer->id),
                     'current_user' => auth()->user()->username,
                     'vote_count' => 1,
                     'user_vote'  => '+1',
@@ -129,32 +132,6 @@ class AnswerController extends Controller
         }
     }
 
-    public function show(Request $request, $id)
-    {
-        try {
-            $answer = $this->answerRepository->findByIdWithDetails((int)$id);
-
-            if (!$answer) {
-                if ($request->wantsJson()) {
-                    return $this->sendError('Answer not found.', [], 404);
-                }
-                abort(404);
-            }
-
-            if ($request->wantsJson()) {
-                return $this->sendResponse($answer, 'Answer retrieved successfully.');
-            }
-
-            return view('answers.show', compact('answer'));
-
-        } catch (Exception $e) {
-            if ($request->wantsJson()) {
-                return $this->sendError('Error fetching answer.', [], 500);
-            }
-            abort(404);
-        }
-    }
-
     public function accept(Request $request, Answer $answer)
     {
         $this->authorize('accept', $answer);
@@ -181,7 +158,7 @@ class AnswerController extends Controller
 
     public function unaccept(Request $request, Answer $answer)
     {
-        $this->authorize('accept', $answer);
+        $this->authorize('unaccept', $answer);
 
         try {
             $this->answerRepository->unacceptAnswer($answer->id_question);

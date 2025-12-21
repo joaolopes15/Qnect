@@ -28,7 +28,7 @@
                             <span class="text-sm font-medium text-gray-900">{{ $tag->id }}</span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <a href="{{ route('questions.list', ['search' => '[' . $tag->name . ']']) }}"
+                            <a href="{{ route('search.results', ['q' => '[' . $tag->name . ']', 'sort' => 'relevance']) }}"
                                 class="inline-flex items-center px-2.5 py-1 bg-gray-100 text-gray-800 text-sm font-medium rounded hover:bg-gray-200 transition-colors">
                                 {{ $tag->name }}
                             </a>

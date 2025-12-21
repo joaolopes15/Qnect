@@ -14,6 +14,6 @@ class TagRepository extends BaseRepository
 
     public function getAllOrdered(): Collection
     {
-        return $this->model->orderBy('name')->get();
+        return $this->model->where('is_deleted', false)->orderBy('name')->get();
     }
 }

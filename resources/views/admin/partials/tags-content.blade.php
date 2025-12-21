@@ -88,6 +88,42 @@
             searchInput.value = '';
             performSearch('');
         });
+
+        document.addEventListener('click', function(e) {
+            const paginationLink = e.target.closest('#tags-pagination-container a');
+            if (paginationLink) {
+                e.preventDefault();
+                const url = new URL(paginationLink.href);
+                url.searchParams.set('type', 'tags');
+                url.searchParams.set('tab', 'tags');
+                const searchQuery = document.getElementById('tag-search-input').value;
+                if (searchQuery) {
+                    url.searchParams.set('tag_search', searchQuery);
+                }
+                
+                fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    tableContainer.innerHTML = data.html;
+                    paginationContainer.innerHTML = data.pagination ?
+                        `<div class="mt-6">${data.pagination}</div>` : '';
+                    
+                    const pageUrl = new URL(window.location);
+                    pageUrl.searchParams.set('tab', 'tags');
+                    pageUrl.searchParams.set('page', url.searchParams.get('page'));
+                    if (searchQuery) {
+                        pageUrl.searchParams.set('tag_search', searchQuery);
+                    }
+                    window.history.pushState({}, '', pageUrl);
+                })
+                .catch(error => console.error('Pagination error:', error));
+            }
+        });
     })();
 
     function refreshTagsTable() {
