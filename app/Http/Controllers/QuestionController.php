@@ -31,6 +31,43 @@ class QuestionController extends Controller
     {
         try {
             $perPage = $request->query('limit', 20);
+            $sort = $request->query('sort', 'date');
+            
+            // Get only followed questions for authenticated users
+            if (Auth::check()) {
+                $questions = $this->questionRepository->getFollowedQuestionsFeed($perPage, $sort, ['term' => '', 'tags' => [], 'filters' => []]);
+            } else {
+                // For guest users, redirect to popular
+                return redirect()->route('questions.popular');
+            }
+            
+            $tags = $this->tagRepository->getAllOrdered();
+
+            if ($request->wantsJson()) {
+                return $this->sendResponse($questions, 'Questions retrieved successfully.');
+            }
+
+            return view('questions.index', [
+                'questions' => $questions,
+                'availableTags' => $tags
+            ]);
+
+        } catch (Exception $e) {
+            Log::error("Error fetching questions: " . $e->getMessage());
+            if ($request->wantsJson()) {
+                return $this->sendError('Unable to load questions at this time.', [], 500);
+            }
+            return view('questions.index', [
+                'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
+                'availableTags' => collect()
+            ])->withErrors('Unable to load questions at this time.');
+        }
+    }
+
+    public function popular(Request $request)
+    {
+        try {
+            $perPage = $request->query('limit', 20);
             $sort = $request->query('sort', 'votes');
             
             $rawQuery = $request->query('q') ?? $request->query('search', '');
@@ -44,24 +81,21 @@ class QuestionController extends Controller
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }
 
-            return view('questions.index', [
+            return view('pages.popular', [
                 'questions' => $questions,
                 'sort' => $sort,
-                'tag' => $searchData['tags'][0] ?? null, 
-                'search' => $searchData['term'],
-                'tags' => $tags 
+                'availableTags' => $tags
             ]);
 
         } catch (Exception $e) {
-            Log::error("Error fetching questions: " . $e->getMessage());
+            Log::error("Error fetching popular questions: " . $e->getMessage());
             if ($request->wantsJson()) {
                 return $this->sendError('Unable to load questions at this time.', [], 500);
             }
-            return view('questions.index', [
+            return view('pages.popular', [
                 'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
-                'sort' => $sort,
-                'tag' => null,
-                'search' => null
+                'sort' => 'votes',
+                'availableTags' => collect()
             ])->withErrors('Unable to load questions at this time.');
         }
     }

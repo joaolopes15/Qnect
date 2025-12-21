@@ -57,6 +57,7 @@ Route::controller(ProfileController::class)->group(function () {
 // Question related endpoints
 Route::controller(QuestionController::class)->group(function () {
     Route::get('/questions', 'index')->name('questions.list');
+    Route::get('/popular', 'popular')->name('questions.popular');
     Route::get('/questions/{id}', 'show')->name('questions.show');
 });
 
