@@ -24,6 +24,7 @@ class QuestionRepository extends BaseRepository
         $query = $this->model->query()
             ->join('content', 'question.id', '=', 'content.id')
             ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
+            ->where('content.is_deleted', false)
             ->select([
                 'question.id',
                 'question.title',
@@ -80,6 +81,7 @@ class QuestionRepository extends BaseRepository
         $query = $this->model->query()
             ->join('content', 'question.id', '=', 'content.id')
             ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
+            ->where('content.is_deleted', false)
             ->select([
                 'question.id',
                 'question.title',
@@ -368,15 +370,12 @@ class QuestionRepository extends BaseRepository
     public function delete(Model $model): bool
     {
         return DB::transaction(function () use ($model) {
-            $model->content->update([
+            // Only delete the body, keep the title
+            return $model->content->update([
                 'is_deleted' => true,
                 'content_body' => '[deleted]',
                 'id_last_editor' => Auth::id(),
                 'last_edited_date' => now(),
-            ]);
-
-            return $model->update([
-                'title' => '[deleted]',
             ]);
         });
     }
