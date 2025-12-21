@@ -100,7 +100,7 @@ class NotificationRepository extends BaseRepository
                 'author' => $answer->content->author->username,
                 'author_picture' => $answer->content->author->getProfilePicture(),
                 'author_url' => route('users.show', $answer->content->author),
-                'link_url' => route('questions.show', $answer->id_question),
+                'link_url' => route('questions.show', $answer->id_question) . '#answer-' . $answer->id,
             ];
         }
     
@@ -136,7 +136,7 @@ class NotificationRepository extends BaseRepository
                     'voter_picture' => $vote->voter->getProfilePicture(),
                     'voter_url' => route('users.show', $vote->voter),
                     'vote_value' => $vote->value,
-                    'link_url' => route('questions.show', $answer->id_question),
+                    'link_url' => route('questions.show', $answer->id_question) . '#answer-' . $answer->id,
                 ];
             }
         }
