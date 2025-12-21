@@ -2,7 +2,13 @@
 
 @section('content')
     <div class="py-6 px-4">
-        <div class="mb-8">
+        <div class="flex items-center gap-4 mb-8">
+            <button id="sidebarOpen" class="md:hidden p-2 -ml-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+                </svg>
+            </button>
+            <div class="flex-1">
             <form id="search-form" action="{{ route('search.results') }}" method="GET" class="relative max-w-2xl mx-auto">
                 <div class="relative">
                     <input id="search-input" name="q" value="{{ $query }}" placeholder="How to center a div?"
@@ -36,6 +42,7 @@
                     class="hidden absolute left-0 right-0 mt-2 bg-white rounded-xl shadow-sm hover:shadow-md border border-gray-200 hover:border-gray-300 overflow-hidden z-50 max-h-96 overflow-y-auto transition-all">
                 </div>
             </form>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
