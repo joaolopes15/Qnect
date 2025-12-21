@@ -2,32 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Traits\ParsesSearchQueries;
 use App\Repositories\QuestionRepository;
 use App\Repositories\TagRepository;
 use App\Repositories\UserRepository;
-use App\Services\SearchService;
 use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
+    use ParsesSearchQueries;
     protected QuestionRepository $questionRepository;
 
     protected UserRepository $userRepository;
 
     protected TagRepository $tagRepository;
 
-    protected SearchService $searchService;
-
     public function __construct(
         QuestionRepository $questionRepository,
         UserRepository $userRepository,
-        TagRepository $tagRepository,
-        SearchService $searchService
+        TagRepository $tagRepository
     ) {
         $this->questionRepository = $questionRepository;
         $this->userRepository = $userRepository;
         $this->tagRepository = $tagRepository;
-        $this->searchService = $searchService;
     }
 
     public function show()
@@ -40,7 +37,7 @@ class SearchController extends Controller
         $query = $request->query('q', '');
         $sort = $request->query('sort', 'relevance');
 
-        $searchData = $this->searchService->parse($query);
+        $searchData = $this->parseSearchQuery($query);
 
         $questions = $this->questionRepository->getFeed(20, $sort, $searchData);
 
@@ -86,7 +83,7 @@ class SearchController extends Controller
             ]);
         }
 
-        $searchData = $this->searchService->parse($query);
+        $searchData = $this->parseSearchQuery($query);
 
         $questions = $this->questionRepository->getFeed(3, 'relevance', $searchData);
 

@@ -2,29 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Traits\ParsesSearchQueries;
 use Illuminate\Http\Request;
 use App\Models\Question;
 use App\Repositories\QuestionRepository;
 use App\Repositories\TagRepository;
-use App\Services\SearchService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Exception;
 
 class QuestionController extends Controller
 {
+    use ParsesSearchQueries;
     protected QuestionRepository $questionRepository;
     protected TagRepository $tagRepository;
-    protected SearchService $searchService;
 
     public function __construct(
         QuestionRepository $questionRepository,
-        TagRepository $tagRepository,
-        SearchService $searchService
+        TagRepository $tagRepository
     ) {
         $this->questionRepository = $questionRepository;
         $this->tagRepository = $tagRepository;
-        $this->searchService = $searchService;
     }
 
     public function index(Request $request)
@@ -63,7 +61,7 @@ class QuestionController extends Controller
             $sort = $request->query('sort', 'votes');
             
             $rawQuery = $request->query('q') ?? $request->query('search', '');
-            $searchData = $this->searchService->parse($rawQuery);
+            $searchData = $this->parseSearchQuery($rawQuery);
             
             $questions = $this->questionRepository->getFeed($perPage, $sort, $searchData);
             
