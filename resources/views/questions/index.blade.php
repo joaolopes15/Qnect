@@ -87,9 +87,7 @@
         {{-- Questions Feed --}}
         <div id="main-feed-view" class="space-y-3">
             @forelse($questions as $question)
-                <div class="bg-white rounded-xl border border-gray-200 hover:border-brand-300 hover:shadow-md transition-all duration-200">
-                    @include('partials.question-card', ['question' => $question])
-                </div>
+                @include('partials.question-card', ['question' => $question])
             @empty
                 <div class="text-center py-16 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl border border-gray-200">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
