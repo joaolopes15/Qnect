@@ -46,25 +46,44 @@ class TagController extends Controller
         try {
             $search = $request->query('search', '');
 
-            $tags = Tag::query()
-                ->when($search, function ($query) use ($search) {
-                    $query->where('name', 'ILIKE', '%'.$search.'%');
-                })
-                ->withCount(['content' => function ($query) {
-                    $query->whereHas('question');
-                }])
-                ->withCount('followers')
-                ->orderBy('followers_count', 'desc')
-                ->orderBy('name', 'asc')
-                ->paginate(30);
-
             if (Auth::check()) {
                 $followedTagIds = Auth::user()->followedTags()->pluck('tag.id')->toArray();
+                $userId = Auth::id();
 
-                foreach ($tags as $tag) {
-                    $tag->is_following = in_array($tag->id, $followedTagIds);
-                }
+                 $tagsQuery = Tag::query()
+                    ->when($search, function ($query) use ($search) {
+                        $query->where('name', 'ILIKE', '%'.$search.'%');
+                    })
+                    ->withCount(['content' => function ($query) {
+                        $query->whereHas('question');
+                    }])
+                    ->withCount('followers')
+                    ->withCount(['followers as is_followed_by_user' => function ($query) use ($userId) {
+                        $query->where('id_reader', $userId);
+                    }])
+                    ->orderBy('is_followed_by_user', 'desc')
+                    ->orderBy('followers_count', 'desc')
+                    ->orderBy('name', 'asc');
+                 
+                 $tags = $tagsQuery->paginate(30);
+
+                 foreach ($tags as $tag) {
+                     $tag->is_following = in_array($tag->id, $followedTagIds);
+                 }
+
             } else {
+                 $tags = Tag::query()
+                    ->when($search, function ($query) use ($search) {
+                        $query->where('name', 'ILIKE', '%'.$search.'%');
+                    })
+                    ->withCount(['content' => function ($query) {
+                        $query->whereHas('question');
+                    }])
+                    ->withCount('followers')
+                    ->orderBy('followers_count', 'desc')
+                    ->orderBy('name', 'asc')
+                    ->paginate(30);
+
                 foreach ($tags as $tag) {
                     $tag->is_following = false;
                 }
@@ -72,8 +91,10 @@ class TagController extends Controller
 
             if ($request->wantsJson()) {
                 return response()->json([
-                    'success' => true,
-                    'data' => $tags,
+                    'html' => view('partials.tags-grid', [
+                        'tags' => $tags,
+                        'search' => $search
+                    ])->render(),
                 ]);
             }
 
@@ -92,7 +113,7 @@ class TagController extends Controller
                 ], 500);
             }
 
-            return view('tags.index', [
+            return view('pages.tags', [
                 'tags' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 30),
                 'search' => '',
             ])->withErrors('Unable to load tags at this time.');

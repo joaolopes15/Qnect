@@ -3,15 +3,6 @@
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row justify-between items-start gap-3">
         <div class="flex lg:flex-row flex-col lg:w-2xl w-full gap-3">
-            <div class="flex gap-2 w-full max-w-2xl">
-                <input type="text" id="user-search-input" placeholder="Search users by name or email..."
-                    value="{{ request('user_search') }}"
-                    class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow w-full">
-                <button type="button" id="user-search-clear"
-                    class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors {{ request('user_search') ? '' : 'hidden' }}">
-                    Clear
-                </button>
-            </div>
             <select id="user-filter-select"
                 class="lg:w-fit w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow">
                 <option value="" {{ request('user_filter') == null ? 'selected' : '' }}>All</option>
@@ -21,6 +12,15 @@
                 <option value="administrators" {{ request('user_filter') == 'administrators' ? 'selected' : '' }}>
                     Administrators</option>
             </select>
+            <div class="flex gap-2 w-full max-w-2xl">
+                <input type="text" id="user-search-input" placeholder="Search users by name or email..."
+                    value="{{ request('user_search') }}"
+                    class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow w-full">
+                <button type="button" id="user-search-clear"
+                    class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors {{ request('user_search') ? '' : 'hidden' }}">
+                    Clear
+                </button>
+            </div>
         </div>
     </div>
 
