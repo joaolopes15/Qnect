@@ -122,6 +122,16 @@ class User extends Authenticatable
         return $this->followedQuestions()->where('question.id', $questionId)->exists();
     }
 
+    public function followedTags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'reader_tag_follow', 'id_reader', 'id_tag');
+    }
+    
+    public function isFollowingTag($tagId): bool
+    {
+        return $this->followedTags()->where('tag.id', $tagId)->exists();
+    }
+
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class, 'id_reader');

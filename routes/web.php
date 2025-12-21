@@ -13,6 +13,7 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VoteController;
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/questions')->name('home');
@@ -66,6 +67,12 @@ Route::controller(QuestionController::class)->group(function () {
     Route::patch('questions/{question}', 'update')->name('questions.update');
     Route::delete('/questions/{question}', 'destroy')->name('questions.destroy');
     Route::post('/questions/{question}/follow', 'toggleFollow')->name('questions.follow'); 
+})->middleware('auth');
+
+// Tag related endpoints
+Route::controller(TagController::class)->group(function () {
+    Route::get('/tags', 'index')->name('tags.index');
+    Route::post('/tags/{tag}/follow', 'toggleFollow')->name('tags.follow');
 })->middleware('auth');
 
 // Answer related endpoints
@@ -123,7 +130,7 @@ Route::controller(AdminController::class)
         Route::post('/users/{user}/ban', 'banUser')->name('users.ban');
         Route::post('/users/{user}/unban', 'unbanUser')->name('users.unban');
 
-        Route::get('/tags', [App\Http\Controllers\TagController::class, 'index'])->name('tags.index');
+        Route::get('/tags', [App\Http\Controllers\TagController::class, 'adminIndex'])->name('tags.index');
         Route::post('/tags', [App\Http\Controllers\TagController::class, 'store'])->name('tags.store');
         Route::delete('/tags/{tag}', [App\Http\Controllers\TagController::class, 'destroy'])->name('tags.destroy');
     });
