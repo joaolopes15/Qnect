@@ -16,7 +16,7 @@
                         <h3 class="text-xl font-semibold flex items-center">
                             Your Question
                             <button type="button" id="question-help-btn"
-                                class="ml-2 text-brand-500 hover:text-brand-700 focus:outline-none" aria-label="Help"
+                                class="ml-2 text-brand-500 hover:text-brand-700 focus:outline-none cursor-pointer" aria-label="Help"
                                 title="Help">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
                                     fill="currentColor">
@@ -26,7 +26,7 @@
                                 </svg>
                             </button>
                         </h3>
-                        <button type="submit" class="bg-brand-600 text-white px-4 py-2 rounded hover:bg-brand-700">
+                        <button type="submit" class="bg-brand-600 text-white px-4 py-2 rounded hover:bg-brand-700 cursor-pointer">
                             Submit Question
                         </button>
                     </div>

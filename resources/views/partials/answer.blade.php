@@ -77,7 +77,7 @@
         <div class="p-4 bg-white">
             <div class="flex items-center gap-2 text-xs flex-wrap">
                 @can('vote', $answer)
-                    <div class="vote-btn answer-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} cursor-pointer transition-colors"
+                    <div id="answer-upvote-btn-{{ $answer->id }}" class="vote-btn answer-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} cursor-pointer transition-colors"
                         data-answer-id="{{ $answer->id }}" data-vote-value="+1"
                         data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -88,11 +88,11 @@
                         <span>Upvote</span>
                     </div>
 
-                    <div class="px-2 py-1 rounded-md text-xs select-none {{ $aVoteStyle }}">
+                    <div id="answer-vote-count-container-{{ $answer->id }}" class="px-2 py-1 rounded-md text-xs select-none {{ $aVoteStyle }}">
                         <span id="vote-count-answer-{{ $answer->id }}">{{ $voteCount }}</span>
                     </div>
 
-                    <div class="vote-btn answer-downvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '-1' ? 'bg-red-100 text-red-700 font-semibold' : 'bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700' }} cursor-pointer transition-colors"
+                    <div id="answer-downvote-btn-{{ $answer->id }}" class="vote-btn answer-downvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $userVote === '-1' ? 'bg-red-100 text-red-700 font-semibold' : 'bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700' }} cursor-pointer transition-colors"
                         data-answer-id="{{ $answer->id }}" data-vote-value="-1"
                         data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -108,7 +108,7 @@
 
                 @auth
                         @can('reply', $answer)
-                            <button onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
+                            <button id="reply-answer-btn-{{ $answer->id }}" onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
                                 class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 cursor-pointer transition-colors">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
@@ -214,9 +214,9 @@
                     placeholder="Write your reply..."></textarea>
                 <div class="flex justify-end gap-2 mt-3">
                     <button type="button" onclick="toggleReplyForm('reply-answer-form-{{ $answer->id }}')"
-                        class="px-4 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">Cancel</button>
+                        class="px-4 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">Cancel</button>
                     <button type="submit"
-                        class="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow-sm transition-colors">Post
+                        class="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow-sm transition-colors cursor-pointer">Post
                         Reply</button>
                 </div>
             </form>

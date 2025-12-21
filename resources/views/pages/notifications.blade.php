@@ -10,7 +10,7 @@
                 <form action="{{ route('notifications.readAll') }}" method="POST">
                     @csrf
                     <button type="submit"
-                        class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded transition text-sm">
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded transition text-sm cursor-pointer">
                         Mark all as read
                     </button>
                 </form>
@@ -120,7 +120,7 @@
                                     <form action="{{ route('notifications.read', $notification) }}" method="POST">
                                         @csrf
                                         <button type="submit"
-                                            class="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                                            class="text-blue-600 hover:text-blue-800 text-sm font-medium cursor-pointer"
                                             title="Mark as read">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                                 stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
@@ -134,7 +134,7 @@
                                     onsubmit="return confirm('Are you sure you want to delete this notification?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium"
+                                    <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium cursor-pointer"
                                         title="Delete">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                             stroke-width="1.5" stroke="currentColor" class="w-5 h-5">

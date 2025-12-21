@@ -125,9 +125,9 @@
                         placeholder="Write your reply..."></textarea>
                     <div class="flex justify-end gap-2 mt-3">
                         <button type="button" onclick="toggleReplyForm('reply-form-{{ $comment->id }}')"
-                            class="px-4 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">Cancel</button>
+                            class="px-4 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">Cancel</button>
                         <button type="submit"
-                            class="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow-sm transition-colors">Post
+                            class="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow-sm transition-colors cursor-pointer">Post
                             Reply</button>
                     </div>
                 </form>

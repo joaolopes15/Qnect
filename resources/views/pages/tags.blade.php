@@ -23,7 +23,7 @@
                         placeholder="Search tags..."
                         class="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                     >
-                    <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand-600">
+                    <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand-600 cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
                         </svg>
@@ -57,7 +57,7 @@
                             @auth
                                 <button 
                                     type="button"
-                                    class="follow-tag-btn ml-2 px-3 py-1.5 rounded-md font-medium transition-colors {{ $tag->is_following ? 'bg-brand-600 text-white hover:bg-brand-700' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}"
+                                    class="follow-tag-btn ml-2 px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer {{ $tag->is_following ? 'bg-brand-600 text-white hover:bg-brand-700' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}"
                                     data-tag-id="{{ $tag->id }}"
                                     data-following="{{ $tag->is_following ? 'true' : 'false' }}"
                                 >

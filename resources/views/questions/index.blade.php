@@ -10,7 +10,7 @@
                 </div>
                 @auth
                     <button type="button" id="toggle-ask-btn"
-                        class="px-6 py-2.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-all shadow-sm hover:shadow-md whitespace-nowrap font-medium">
+                        class="px-6 py-2.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-all shadow-sm hover:shadow-md whitespace-nowrap font-medium cursor-pointer">
                         <span id="toggle-ask-text">Ask Question</span>
                     </button>
                 @endauth
@@ -30,7 +30,7 @@
                         <h3 class="text-xl font-semibold flex items-center">
                             Your Question
                             <button type="button" id="question-help-btn"
-                                class="ml-2 p-2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                                class="ml-2 p-2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors cursor-pointer"
                                 aria-label="Help" title="Help">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -41,7 +41,7 @@
                                 </svg>
                             </button>
                         </h3>
-                        <button type="submit" class="bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 font-medium">
+                        <button type="submit" class="bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 font-medium cursor-pointer">
                             Submit Question
                         </button>
                     </div>

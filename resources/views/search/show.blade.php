@@ -23,7 +23,7 @@
 
                     <div class="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
                         <button type="button" id="search-help-btn"
-                            class="p-2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                            class="p-2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors cursor-pointer"
                             aria-label="Help" title="Search tips">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
