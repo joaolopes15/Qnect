@@ -138,6 +138,14 @@ Route::get('/about', function () {
     return view('pages.about');
 })->name('about');
 
+Route::get('/features', function () {
+    return view('pages.features');
+})->name('features');
+
+Route::get('/contact', function () {
+    return view('pages.contact');
+})->name('contact');
+
 // Search related endpoints
 Route::controller(SearchController::class)->group(function () {
     Route::get('/search', 'show')->name('search');
