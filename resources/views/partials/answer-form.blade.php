@@ -28,13 +28,13 @@
         </div>
     @endif
 @else
-    <div class="bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-8 mb-8 text-center">
+    <div class="bg-linear-to-r from-brand-50 to-brand-100/50 border border-brand-200 rounded-lg p-8 mb-8 text-center">
         <h3 class="text-lg font-semibold text-gray-900 mb-2">Want to contribute?</h3>
-        <p class="text-blue-600">
+        <p class="text-brand-600">
             Please
-            <a href="{{ route('login') }}" class="font-semibold hover:text-blue-700">log in</a>
+            <a href="{{ route('login') }}" class="font-semibold hover:text-brand-700">log in</a>
             or
-            <a href="{{ route('register') }}" class="font-semibold hover:text-blue-700">create an account</a>
+            <a href="{{ route('register') }}" class="font-semibold hover:text-brand-700">create an account</a>
             to post an answer and help the community.
         </p>
     </div>
