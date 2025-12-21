@@ -171,6 +171,54 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        const followBtn = document.getElementById(`follow-btn-${questionId}`);
+        if (followBtn) {
+            followBtn.addEventListener('click', async () => {
+                try {
+                    const response = await fetch(`/questions/${questionId}/follow`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json'
+                        }
+                    });
+        
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        const followText = followBtn.querySelector('.follow-text');
+                        
+                        if (followText) {
+                            followText.textContent = data.isFollowing ? 'Following' : 'Follow';
+                        }
+                        
+                        if (data.isFollowing) {
+                            followBtn.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
+                            followBtn.classList.add('bg-gray-200', 'font-semibold');
+                        } else {
+                            followBtn.classList.remove('bg-gray-200', 'font-semibold');
+                            followBtn.classList.add('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
+                        }
+                        
+                        followBtn.dataset.isFollowing = data.isFollowing;
+                        if (window.showToast) {
+                            window.showToast(data.message, 'success', 3000);
+                        }
+                    } else {
+                        if (window.showToast) {
+                            window.showToast(data.message || 'Failed to update follow status', 'error');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error toggling follow:', error);
+                    if (window.showToast) {
+                        window.showToast('Failed to update follow status', 'error');
+                    }
+                }
+            });
+        }
+
         // Handle question delete button
         if (qDeleteBtn) {
             qDeleteBtn.addEventListener('click', (e) => {

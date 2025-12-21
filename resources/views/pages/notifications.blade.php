@@ -60,7 +60,13 @@
                                                onclick="event.stopPropagation();">
                                                 {{ $notification->data['author'] ?? 'Someone' }}
                                             </a>
-                                            answered your question
+                                            @php
+                                                // Extract the action text from the message (remove the username part)
+                                                $message = $notification->data['message'] ?? 'answered your question';
+                                                $author = $notification->data['author'] ?? 'Someone';
+                                                $actionText = trim(str_replace($author, '', $message));
+                                            @endphp
+                                            {{ $actionText }}
                                             @if (isset($notification->data['question_title']))
                                                 <span class="text-blue-600 font-medium">
                                                     "{{ Str::limit($notification->data['question_title'], 50) }}"

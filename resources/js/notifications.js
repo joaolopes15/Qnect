@@ -67,7 +67,9 @@ function createNotificationHTML(notification) {
         profilePic = data.author_picture || '';
         username = data.author || 'Someone';
         userUrl = data.author_url || '#';
-        mainMessage = `answered your question`;
+        // Use the message from backend which is already personalized
+        const actionText = data.message.replace(username, '').trim();
+        mainMessage = actionText;
         if (data.question_title) {
             mainMessage += ` <span class="text-blue-600 font-medium">"${escapeHtml(data.question_title.substring(0, 50))}"</span>`;
         }

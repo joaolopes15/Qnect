@@ -19,4 +19,9 @@ class Tag extends Model
     {
         return $this->belongsToMany(Content::class, 'content_tag', 'id_tag', 'id_content');
     }
+
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'reader_tag_follow', 'id_tag', 'id_reader');
+    }
 }
