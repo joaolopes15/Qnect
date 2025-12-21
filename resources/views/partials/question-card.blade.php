@@ -38,7 +38,7 @@
                 onclick="event.stopPropagation();">{{ $tag->name }}</a>
         @endforeach
     </section>
-    <footer class="flex flex-row space-x-2 relative z-10 w-fit">
+    <footer class="flex flex-wrap gap-2 relative z-10">
         @can('vote', $question)
             @php
                 $voteCount = $question->vote_count ?? 0;

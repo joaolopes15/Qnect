@@ -127,7 +127,7 @@
 
                 <div class="flex lg:flex-row flex-col justify-between">
                     @can('vote', $question)
-                        <div id="voting-actions-{{ $question->id }}" class="flex items-center gap-2 pt-4 border-t border-gray-50">
+                        <div id="voting-actions-{{ $question->id }}" class="flex flex-wrap items-center gap-2 pt-4 border-t border-gray-50">
                             
                             <div class="vote-btn question-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $questionUserVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} text-xs cursor-pointer transition-colors"
                                 data-question-id="{{ $question->id }}" data-vote-value="+1"
