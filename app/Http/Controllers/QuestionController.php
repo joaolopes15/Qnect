@@ -75,6 +75,10 @@ class QuestionController extends Controller
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }
 
+            if ($request->ajax()) {
+                return view('partials.questions_list', ['questions' => $questions]);
+            }
+
             return view('pages.popular', [
                 'questions' => $questions,
                 'sort' => $sort,

@@ -76,37 +76,63 @@
 
         @php
             $currentSort = request('sort', 'votes');
+            $questionsHtml = view('partials.questions_list', ['questions' => $questions])->render();
+            $contentHtml = '<div id="questions-content">' . $questionsHtml . '</div>';
+
+            $tabs = [
+                [
+                    'id' => 'votes',
+                    'label' => 'Top',
+                    'content' => $contentHtml,
+                ],
+                [
+                    'id' => 'date',
+                    'label' => 'Newest',
+                    'content' => $contentHtml,
+                ],
+            ];
         @endphp
 
-        {{-- Sort Navigation Bar --}}
-        <div class="flex border-b border-gray-200 mb-6">
-            <a href="{{ route('questions.popular', ['sort' => 'votes']) }}"
-                class="flex-1 px-6 py-3 text-sm font-medium text-center border-b-2 transition-colors duration-200 {{ $currentSort === 'votes' ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
-                Top
-            </a>
-            <a href="{{ route('questions.popular', ['sort' => 'date']) }}"
-                class="flex-1 px-6 py-3 text-sm font-medium text-center border-b-2 transition-colors duration-200 {{ $currentSort === 'date' ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
-                Newest
-            </a>
-        </div>
+        @include('partials.tab-list', ['tabs' => $tabs])
 
-        {{-- Questions List --}}
-        <div class="space-y-4">
-            @forelse($questions as $question)
-                @include('partials.question-card', ['question' => $question])
-            @empty
-                <div class="text-center py-12 bg-gray-50 rounded-lg">
-                    <p class="text-gray-600">No questions yet. Be the first to ask!</p>
-                </div>
-            @endforelse
-        </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const tabs = ['votes', 'date'];
+                let currentSort = @json($currentSort);
 
-        {{-- Pagination --}}
-        @if ($questions->hasPages())
-            <div class="mt-6">
-                {{ $questions->links() }}
-            </div>
-        @endif
+                tabs.forEach(function(tabId) {
+                    const tabButton = document.getElementById(tabId + '-tab');
+                    if (tabButton) {
+                        tabButton.addEventListener('click', function() {
+                            if (tabId === currentSort) return;
+                            currentSort = tabId;
+
+                            fetch(`{{ route('questions.popular') }}?sort=${tabId}`, {
+                                    headers: {
+                                        'X-Requested-With': 'XMLHttpRequest'
+                                    }
+                                })
+                                .then(response => response.text())
+                                .then(html => {
+                                    // Update all panels with the new content
+                                    tabs.forEach(function(tid) {
+                                        const panel = document.getElementById(tid + '-panel');
+                                        if (panel) {
+                                            const container = panel.querySelector('#questions-content');
+                                            if (container) {
+                                                container.innerHTML = html;
+                                            } else {
+                                                panel.innerHTML = '<div id="questions-content">' + html + '</div>';
+                                            }
+                                        }
+                                    });
+                                })
+                                .catch(error => console.error('Error loading results:', error));
+                        });
+                    }
+                });
+            });
+        </script>
     </div>
 @endsection
 
