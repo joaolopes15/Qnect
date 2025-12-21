@@ -51,10 +51,10 @@
         </div>
 
         <div class="p-4 bg-white">
-            <div class="flex items-center justify-end gap-2 text-xs flex-wrap">
+            <div class="flex items-center gap-2 text-xs flex-wrap">
                 @can('reply', $comment)
                     <button onclick="toggleReplyForm('reply-form-{{ $comment->id }}')"
-                        class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-colors cursor-pointer">
+                        class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 transition-colors cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -63,31 +63,19 @@
                     </button>
                 @endcan
 
+                <div class="flex-1"></div>
+
                 @can('update', $comment)
                     <button id="edit-comment-btn-{{ $comment->id }}"
-                        class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-colors cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
+                        class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 transition-colors cursor-pointer">
                         Edit
                     </button>
                     <button id="save-comment-btn-{{ $comment->id }}"
                         class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700 font-medium transition-colors cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                            <polyline points="20 6 9 17 4 12" />
-                        </svg>
                         Save
                     </button>
                     <button id="cancel-comment-btn-{{ $comment->id }}"
-                        class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                            <line x1="18" y1="6" x2="6" y2="18" />
-                            <line x1="6" y1="6" x2="18" y2="18" />
-                        </svg>
+                        class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 transition-colors cursor-pointer">
                         Cancel
                     </button>
                 @endcan
@@ -97,11 +85,6 @@
                         class="px-2 py-1 rounded-md flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 transition-colors cursor-pointer delete-comment-btn"
                         data-comment-id="{{ $comment->id }}"
                         data-delete-url="{{ route('comments.destroy', $comment->id) }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        </svg>
                         Delete
                     </button>
                 @endcan
