@@ -4,12 +4,10 @@
 
 @section('content')
     <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
-        <div class="flex items-center justify-between mb-2">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">Contact Us</h1>
-                <p class="text-gray-600 mt-1">Get in touch with our team</p>
-            </div>
-        </div>
+        @include('partials.page-header', [
+            'title' => 'Contact Us',
+            'subtitle' => 'Get in touch with our team',
+        ])
 
         <div class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-6">
             <p class="text-gray-700 leading-relaxed mb-6">

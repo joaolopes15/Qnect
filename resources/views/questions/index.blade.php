@@ -1,87 +1,19 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="py-6 px-4 max-w-7xl mx-auto">
-        {{-- Header --}}
-        <div class="mb-8">
-            <div class="flex items-center justify-between mb-3">
-                <div>
-                    <h1 class="text-3xl font-bold text-gray-900 mb-1">Your Feed</h1>
-                </div>
-                @auth
-                    <button type="button" id="toggle-ask-btn"
-                        class="px-6 py-2.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-all shadow-sm hover:shadow-md whitespace-nowrap font-medium cursor-pointer">
-                        <span id="toggle-ask-text">Ask Question</span>
-                    </button>
-                @endauth
-            </div>
-        </div>
-
-        {{-- Create Question Form --}}
+    <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
         @auth
-        <div id="create-question-view" class="hidden mb-8 transition-opacity duration-300 relative">
-            <div class="absolute top-20 left-10 w-72 h-72 bg-brand-400 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
-            <div class="absolute bottom-20 right-10 w-96 h-96 bg-brand-400 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
-            <div class="absolute top-1/2 left-1/3 w-64 h-64 bg-brand-300 rounded-full blur-3xl opacity-15 pointer-events-none"></div>
-            <div class="relative z-10">
-                <form action="{{ route('questions.store') }}" method="POST" data-route="{{ route('questions.store') }}"
-                    class="space-y-4 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-                    <div class="flex flex-row justify-between items-center">
-                        <h3 class="text-xl font-semibold flex items-center">
-                            Your Question
-                            <button type="button" id="question-help-btn"
-                                class="ml-2 p-2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors cursor-pointer"
-                                aria-label="Help" title="Help">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                                    <path d="M12 17h.01" />
-                                </svg>
-                            </button>
-                        </h3>
-                        <button type="submit" class="bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 font-medium cursor-pointer">
-                            Submit Question
-                        </button>
-                    </div>
-                    @csrf
-
-                    <input type="text" name="title" class="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                        placeholder="Write your question's title here...">
-
-                    <textarea name="content_body" rows="5" class="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                        placeholder="Write your question's details here..."></textarea>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
-                        <div class="relative">
-                            <input type="text" id="tags-search-create"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500"
-                                placeholder="Search tags..." autocomplete="off">
-                            
-                            <div id="tags-dropdown-create"
-                                class="hidden absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                                @if (isset($availableTags) && $availableTags->count() > 0)
-                                    @foreach ($availableTags as $tag)
-                                        <label class="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer tag-option"
-                                            data-tag-name="{{ strtolower($tag->name) }}">
-                                            <input type="checkbox" value="{{ $tag->name }}"
-                                                class="mr-2 rounded border-gray-300 text-brand-600 focus:ring-brand-500 tag-checkbox">
-                                            <span class="text-sm text-gray-700">{{ $tag->name }}</span>
-                                        </label>
-                                    @endforeach
-                                @endif
-                            </div>
-                        </div>
-                        
-                        <input type="hidden" name="tags" id="tags-input-create" value="">
-                        <div id="selected-tags-create" class="flex flex-wrap gap-2 mt-2"></div>
-                        <p class="text-xs text-gray-500 mt-1">Select at least one tag. Click to search and select.</p>
-                    </div>
-                </form>
-            </div>
-        </div>
+            @include('partials.page-header', [
+                'title' => 'Your Feed',
+                'subtitle' => 'Questions from topics you follow',
+                'actionText' => 'Ask Question',
+                'actionId' => 'ask-question-btn',
+            ])
+        @else
+            @include('partials.page-header', [
+                'title' => 'Your Feed',
+                'subtitle' => 'Questions from topics you follow',
+            ])
         @endauth
 
         {{-- Questions Feed --}}
@@ -114,5 +46,186 @@
             </div>
         @endif
     </div>
-@endsection
 
+    {{-- Hidden Question Form Template --}}
+    @auth
+    <div style="display: none;">
+        <form method="POST" action="{{ route('questions.store') }}" id="create-question-form">
+            @csrf
+            <div class="space-y-4">
+                <div class="flex flex-col gap-2">
+                    <label for="question-title" class="text-sm font-medium text-gray-700">Title</label>
+                    <input id="question-title" name="title" type="text" required maxlength="255"
+                        class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400"
+                        placeholder="What's your question?">
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="question-body" class="text-sm font-medium text-gray-700">Details</label>
+                    <textarea id="question-body" name="content_body" required rows="5"
+                        class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400 resize-none"
+                        placeholder="Provide more details about your question..."></textarea>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-medium text-gray-700">Tags</label>
+                    <input type="text" id="modal-tags-search"
+                        class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400"
+                        placeholder="Search tags..." autocomplete="off">
+                    
+                    <div id="modal-tags-dropdown"
+                        class="hidden w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                        @if (isset($availableTags) && $availableTags->count() > 0)
+                            @foreach ($availableTags as $tag)
+                                <label class="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer modal-tag-option"
+                                    data-tag-name="{{ strtolower($tag->name) }}">
+                                    <input type="checkbox" value="{{ $tag->name }}"
+                                        class="mr-2 rounded border-gray-300 text-brand-600 focus:ring-brand-500 modal-tag-checkbox">
+                                    <span class="text-sm text-gray-700">{{ $tag->name }}</span>
+                                </label>
+                            @endforeach
+                        @endif
+                    </div>
+                    
+                    <input type="hidden" name="tags" id="modal-tags-input" value="">
+                    <div id="modal-selected-tags" class="flex flex-wrap gap-2"></div>
+                    <p class="text-xs text-gray-500">Select at least one tag.</p>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('ask-question-btn')?.addEventListener('click', function() {
+            const form = document.getElementById('create-question-form').cloneNode(true);
+            
+            // Setup tags functionality
+            const tagsSearch = form.querySelector('#modal-tags-search');
+            const tagsDropdown = form.querySelector('#modal-tags-dropdown');
+            const tagsInput = form.querySelector('#modal-tags-input');
+            const selectedTagsContainer = form.querySelector('#modal-selected-tags');
+            let selectedTags = [];
+
+            function updateSelectedTags() {
+                tagsInput.value = selectedTags.join(',');
+                selectedTagsContainer.innerHTML = selectedTags.map(tag => 
+                    `<span class="inline-flex items-center px-1.5 py-0.5 bg-gray-100 text-gray-700 text-xs rounded-sm">
+                        ${tag}
+                        <button type="button" class="ml-1 text-gray-500 hover:text-gray-700 remove-tag cursor-pointer" data-tag="${tag}">&times;</button>
+                    </span>`
+                ).join('');
+
+                // Add remove handlers
+                selectedTagsContainer.querySelectorAll('.remove-tag').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const tagToRemove = this.dataset.tag;
+                        selectedTags = selectedTags.filter(t => t !== tagToRemove);
+                        updateSelectedTags();
+                        // Uncheck the corresponding checkbox
+                        const checkbox = form.querySelector(`.modal-tag-checkbox[value="${tagToRemove}"]`);
+                        if (checkbox) checkbox.checked = false;
+                    });
+                });
+            }
+
+            // Show dropdown on focus
+            tagsSearch.addEventListener('focus', () => tagsDropdown.classList.remove('hidden'));
+            
+            // Filter tags on input
+            tagsSearch.addEventListener('input', function() {
+                const search = this.value.toLowerCase();
+                form.querySelectorAll('.modal-tag-option').forEach(option => {
+                    const tagName = option.dataset.tagName;
+                    option.style.display = tagName.includes(search) ? '' : 'none';
+                });
+            });
+
+            // Handle checkbox changes
+            form.querySelectorAll('.modal-tag-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        if (!selectedTags.includes(this.value)) {
+                            selectedTags.push(this.value);
+                        }
+                    } else {
+                        selectedTags = selectedTags.filter(t => t !== this.value);
+                    }
+                    updateSelectedTags();
+                });
+            });
+
+            // Close dropdown when clicking outside
+            form.addEventListener('click', function(e) {
+                if (!tagsSearch.contains(e.target) && !tagsDropdown.contains(e.target)) {
+                    tagsDropdown.classList.add('hidden');
+                }
+            });
+
+            function validateForm() {
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return false;
+                }
+                if (selectedTags.length === 0) {
+                    window.showToast('Please select at least one tag.', 'error');
+                    return false;
+                }
+                return true;
+            }
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+            });
+
+            showModal({
+                title: 'Ask a Question',
+                content: form,
+                buttons: [{
+                        text: 'Cancel',
+                        class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
+                        onClick: (modal) => modal.close()
+                    },
+                    {
+                        text: 'Submit Question',
+                        class: 'px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors cursor-pointer',
+                        onClick: (modal) => {
+                            if (validateForm()) {
+                                const formData = new FormData(form);
+
+                                fetch(form.action, {
+                                        method: 'POST',
+                                        headers: {
+                                            'X-Requested-With': 'XMLHttpRequest',
+                                            'Accept': 'application/json'
+                                        },
+                                        body: formData
+                                    })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.success) {
+                                            window.showToast(data.message || 'Your question has been posted!', 'success');
+                                            modal.close();
+                                            // Redirect to the new question
+                                            if (data.data && data.data.id) {
+                                                window.location.href = `/questions/${data.data.id}`;
+                                            } else {
+                                                window.location.reload();
+                                            }
+                                        } else {
+                                            window.showToast(data.message || 'Failed to post question', 'error');
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Error:', error);
+                                        window.showToast('An error occurred while posting your question', 'error');
+                                    });
+                            }
+                        }
+                    }
+                ]
+            });
+        });
+    </script>
+    @endauth
+@endsection

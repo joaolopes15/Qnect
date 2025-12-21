@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                             modal.close();
                                             // Redirect to questions list
                                             setTimeout(() => {
-                                                window.location.href = '/questions';
+                                                window.location.href = '/';
                                             }, 1000);
                                         } else {
                                             window.showToast(data.message || 'Failed to delete question', 'error');

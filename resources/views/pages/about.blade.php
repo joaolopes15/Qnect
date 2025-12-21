@@ -4,9 +4,10 @@
 
 @section('content')
     <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
-        <div class="flex items-center justify-between mb-2">
-            <h1 class="text-3xl font-bold text-gray-900">About Qnect</h1>
-        </div>
+        @include('partials.page-header', [
+            'title' => 'About Qnect',
+            'subtitle' => 'Learn more about our platform',
+        ])
 
         <div class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-6">
             <div class="flex items-center gap-3 mb-4">

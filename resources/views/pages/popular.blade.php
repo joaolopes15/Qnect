@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="py-6 px-4">
-        {{-- Header--}}
-        <div class="flex items-center justify-between mb-6">
-            <h1 class="text-3xl font-bold text-gray-900 mb-1">Popular Questions</h1>
-        </div>
+    <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
+        @include('partials.page-header', [
+            'title' => 'Popular Questions',
+            'subtitle' => 'Trending questions from the community',
+        ])
 
         {{-- Create Question Form --}}
         @auth

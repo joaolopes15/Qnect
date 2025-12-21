@@ -3,13 +3,11 @@
 @section('title', 'Main Features')
 
 @section('content')
-    <div class="max-w-5xl mx-auto py-6 px-4 space-y-6">
-        <div class="flex items-center justify-between mb-2">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">Main Features</h1>
-                <p class="text-gray-600 mt-1">Discover everything you can do on Qnect</p>
-            </div>
-        </div>
+    <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
+        @include('partials.page-header', [
+            'title' => 'Main Features',
+            'subtitle' => 'Discover everything you can do on Qnect',
+        ])
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-6 group">

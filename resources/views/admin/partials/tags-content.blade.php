@@ -1,18 +1,12 @@
 @props(['tags'])
 
 <div class="space-y-6">
-    <div class="flex flex-col lg:flex-row justify-between items-start gap-3">
-        <div class="flex gap-2 w-full max-w-md">
-            <input type="text" id="tag-search-input" placeholder="Search tags..." value="{{ request('tag_search') }}"
-                class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow">
-            <button type="button" id="tag-search-clear"
-                class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors {{ request('tag_search') ? '' : 'hidden' }}">
-                Clear
-            </button>
-        </div>
-        <button type="button" id="create-tag-btn"
-            class="inline-flex items-center px-4 py-2 bg-brand-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-brand-700 transition-all duration-200 hover:shadow-md cursor-pointer">
-            Create Tag
+    <div class="flex gap-2 w-full max-w-md">
+        <input type="text" id="tag-search-input" placeholder="Search tags..." value="{{ request('tag_search') }}"
+            class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow">
+        <button type="button" id="tag-search-clear"
+            class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors {{ request('tag_search') ? '' : 'hidden' }}">
+            Clear
         </button>
     </div>
 

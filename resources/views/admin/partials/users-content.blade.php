@@ -22,10 +22,6 @@
                     Administrators</option>
             </select>
         </div>
-        <button type="button" id="create-user-btn"
-            class="inline-flex items-center px-4 py-2 bg-brand-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-brand-700 transition-all duration-200 hover:shadow-md cursor-pointer">
-            Create User
-        </button>
     </div>
 
     <div id="users-table-container">

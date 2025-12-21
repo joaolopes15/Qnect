@@ -2,20 +2,20 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="max-w-4xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-
-        <div class="flex items-center justify-between mb-6">
-            <h1 class="text-3xl font-bold text-gray-900">Notifications</h1>
-            @if ($unreadCount > 0)
-                <form action="{{ route('notifications.readAll') }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded transition text-sm cursor-pointer">
-                        Mark all as read
-                    </button>
-                </form>
-            @endif
-        </div>
+    <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
+        @php
+            $actionSlot = '';
+            if ($unreadCount > 0) {
+                $actionSlot = '<form action="' . route('notifications.readAll') . '" method="POST">' .
+                    csrf_field() .
+                    '<button type="submit" class="px-6 py-2.5 bg-brand-600 text-white text-sm font-medium rounded-lg hover:bg-brand-700 transition-all shadow-sm hover:shadow-md whitespace-nowrap cursor-pointer">Mark all as read</button></form>';
+            }
+        @endphp
+        @include('partials.page-header', [
+            'title' => 'Notifications',
+            'subtitle' => 'Stay updated on your activity',
+            'actionSlot' => $actionSlot,
+        ])
 
         @if ($notifications->isEmpty())
             <div class="bg-white rounded-lg border border-gray-200 p-12 text-center">

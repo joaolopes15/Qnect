@@ -3,34 +3,27 @@
 @section('title', 'Tags - ' . config('app.name'))
 
 @section('content')
-    <div class="py-6 px-4 max-w-7xl mx-auto">
-        {{-- Header --}}
-        <div class="mb-8">
-            <div class="flex items-center justify-between mb-3">
-                <div>
-                    <h1 class="text-3xl font-bold text-gray-900 mb-1">Tags</h1>
-                    <p class="text-gray-600">Follow tags to see questions about topics you're interested in</p>
-                </div>
-            </div>
+    <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
+        @include('partials.page-header', [
+            'title' => 'Tags',
+            'subtitle' => 'Follow tags to see questions about topics you\'re interested in',
+        ])
 
-            {{-- Search --}}
-            <div class="mt-6">
-                <form method="GET" action="{{ route('tags.index') }}" class="relative max-w-md">
-                    <input 
-                        type="text" 
-                        name="search" 
-                        value="{{ $search ?? '' }}"
-                        placeholder="Search tags..."
-                        class="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
-                    >
-                    <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand-600 cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-                        </svg>
-                    </button>
-                </form>
-            </div>
-        </div>
+        {{-- Search --}}
+        <form method="GET" action="{{ route('tags.index') }}" class="relative max-w-md">
+            <input 
+                type="text" 
+                name="search" 
+                value="{{ $search ?? '' }}"
+                placeholder="Search tags..."
+                class="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+            >
+            <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand-600 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                </svg>
+            </button>
+        </form>
 
         {{-- Tags Grid --}}
         @if($tags->isEmpty())
