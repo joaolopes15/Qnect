@@ -2,12 +2,14 @@
 
 namespace App\Repositories;
 
-use App\Models\Vote;
+use App\Events\NewAnswerNotification as NewAnswerEvent;
 use App\Models\Answer;
 use App\Models\Content;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Notification;
+use App\Models\Vote;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class AnswerRepository extends BaseRepository
 {
@@ -42,8 +44,30 @@ class AnswerRepository extends BaseRepository
                 'id_content' => $content->id,
             ]);
 
+            DB::afterCommit(function () use ($answer) {
+                $this->broadcastAnswerNotification($answer);
+            });
+
             return $answer;
         });
+    }
+
+    private function broadcastAnswerNotification(Answer $answer): void
+    {
+        try {
+            $notifications = Notification::whereHas('answerNotification', function ($q) use ($answer) {
+                $q->where('id_answer', $answer->id);
+            })->get();
+            $notificationRepo = app(NotificationRepository::class);
+            foreach ($notifications as $notification) {
+                $displayData = $notificationRepo->getNotificationDisplayData($notification);
+                if ($displayData) {
+                    event(new NewAnswerEvent($notification, $displayData));
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::error('Failed to broadcast answer notification: ' . $e->getMessage());
+        }
     }
 
     public function update(Model $model, array $data): bool
@@ -53,11 +77,9 @@ class AnswerRepository extends BaseRepository
                 'last_edited_date' => now(),
                 'id_last_editor'   => Auth::id(),
             ];
-
             if (isset($data['content_body'])) {
                 $contentData['content_body'] = $data['content_body'];
             }
-
             return $model->content->update($contentData);
         }); 
     }

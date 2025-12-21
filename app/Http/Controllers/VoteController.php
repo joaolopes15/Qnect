@@ -26,10 +26,6 @@ class VoteController extends Controller
         ]);
 
         try {
-            if (! $answer || ! $answer->content) {
-                return $this->sendError('Answer not found.', [], 404);
-            }
-
             $result = $this->voteRepository->handleVote(
                 $answer->id,
                 $request->value
@@ -51,10 +47,6 @@ class VoteController extends Controller
         ]);
 
         try {
-            if (! $question || ! $question->content) {
-                return $this->sendError('Question not found.', [], 404);
-            }
-
             $result = $this->voteRepository->handleVote(
                 $question->id,
                 $request->value

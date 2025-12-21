@@ -7,6 +7,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\MailController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\SearchController;
@@ -87,6 +88,15 @@ Route::controller(CommentController::class)->middleware('auth')->group(function 
     Route::post('/comments/{comment}/comments', 'storeCommentReply')->name('comments.comments.store');
     Route::patch('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+});
+
+// Notification related endpoints
+Route::controller(NotificationController::class)->middleware('auth')->group(function () {
+    Route::get('/notifications', 'index')->name('notifications.index');
+    Route::post('/notifications/{notification}/read', 'markAsRead')->name('notifications.read');
+    Route::post('/notifications/read-all', 'markAllAsRead')->name('notifications.readAll');
+    Route::delete('/notifications/{notification}', 'destroy')->name('notifications.destroy');
+    Route::get('/notifications/unread-count', 'unreadCount')->name('notifications.unreadCount');
 });
 
 // Admin related endpoints

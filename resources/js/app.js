@@ -1,6 +1,7 @@
 import './bootstrap';
 import './show';
 import './index';
+import './notifications'; 
 import './content-card';
 import './modal';
 import './search';
