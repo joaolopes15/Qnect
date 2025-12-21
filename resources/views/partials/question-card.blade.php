@@ -46,8 +46,10 @@
                 $voteStyle = '';
                 if ($voteCount > 0) {
                     $voteStyle = 'bg-brand-50 text-brand-600';
-                } elseif ($voteCount <= 0) {
+                } elseif ($voteCount < 0) {
                     $voteStyle = 'bg-red-50 text-red-600';
+                } else {
+                    $voteStyle = 'bg-gray-100 text-gray-700';
                 }
             @endphp
             <div class="vote-btn question-upvote-btn px-2 py-1 rounded-md flex flex-row space-x-1 {{ $userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} text-xs cursor-pointer transition-colors"
