@@ -58,7 +58,8 @@
                                                 // Extract the action text from the message (remove the username part)
                                                 $message = $notification->data['message'] ?? 'answered your question';
                                                 $author = $notification->data['author'] ?? 'Someone';
-                                                $actionText = trim(str_replace($author, '', $message));
+                                                $actionText = preg_replace('/^' . preg_quote($author, '/') . '\s*/', '', $message);
+                                                $actionText = trim($actionText);
                                             @endphp
                                             {{ $actionText }}
                                             @if (isset($notification->data['question_title']))
