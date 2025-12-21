@@ -1,12 +1,17 @@
 @php
-    $mainNavLinks = [
-        [
+    $mainNavLinks = [];
+
+    if (auth()->check()) {
+        $mainNavLinks[] = [
             'name' => 'Home',
             'route' => route('home'),
             'active' => request()->routeIs('home') || request()->routeIs('questions.show'),
             'icon' =>
                 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house-icon lucide-house w-5 h-5"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
-        ],
+        ];
+    }
+
+    $mainNavLinks = array_merge($mainNavLinks, [
         [
             'name' => 'Popular',
             'route' => route('questions.popular'),
@@ -28,7 +33,7 @@
             'icon' =>
                 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag-icon lucide-tag w-5 h-5"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>',
         ],
-    ];
+    ]);
 
     if (auth()->check()) {
         $mainNavLinks[] = [
