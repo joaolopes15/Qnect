@@ -42,7 +42,60 @@ class QuestionRepository extends BaseRepository
                 'content.creation_date',
                 'question.document_tsv'
             ])
-            ->with(['content.author', 'tags', 'votes']);
+            ->with(['content.author', 'tags', 'votes', 'followers']);
+
+        // Apply Full Text Search
+        if (!empty($searchData['term'])) {
+            $this->applyTextSearch($query, $searchData['term']);
+        }
+
+        // Apply Tags 
+        if (!empty($searchData['tags'])) {
+            $query->whereHas('tags', function ($q) use ($searchData) {
+                $q->whereIn('name', $searchData['tags']);
+            });
+        }
+
+        // Apply Other Filters
+        if (!empty($searchData['filters'])) {
+            $this->applyFilters($query, $searchData['filters']);
+        }
+
+        // Apply Sorting
+        $this->applySort($query, $sort, !empty($searchData['term']));
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    public function getFollowedQuestionsFeed(int $perPage, string $sort, array $searchData)
+    {
+        $userId = Auth::id();
+        
+        // Base Query - only followed questions
+        $query = $this->model->query()
+            ->join('content', 'question.id', '=', 'content.id')
+            ->join('reader_question_follow', 'question.id', '=', 'reader_question_follow.id_question')
+            ->leftJoin('vote', 'content.id', '=', 'vote.id_content')
+            ->where('reader_question_follow.id_reader', $userId)
+            ->select([
+                'question.id',
+                'question.title',
+                'content.content_body',
+                'content.id_author',
+                'content.creation_date',
+                'question.document_tsv'
+            ])
+            // Calculate Vote Count
+            ->selectRaw("COALESCE(SUM(CASE vote.value WHEN '+1' THEN 1 WHEN '-1' THEN -1 END), 0) as vote_count")
+            ->groupBy([
+                'question.id',
+                'question.title',
+                'content.content_body',
+                'content.id_author',
+                'content.creation_date',
+                'question.document_tsv'
+            ])
+            ->with(['content.author', 'tags', 'votes', 'followers']);
 
         // Apply Full Text Search
         if (!empty($searchData['term'])) {

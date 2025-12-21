@@ -140,13 +140,39 @@
                                 <span>Downvote</span>
                             </div>
 
-                            <div class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors"
-                                onclick="navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}'); window.showToast('Link copied to clipboard', 'info');">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>
-                                <span>Share</span>
-                            </div>
+                        <div class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors"
+                            onclick="navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}'); window.showToast('Link copied to clipboard', 'info');">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>
+                            <span>Share</span>
                         </div>
-                    @endcan
+
+                        @auth
+                            @php
+                                $isQuestionAuthor = $question->content->id_author == auth()->id();
+                                $isFollowingQuestion = auth()->user()->isFollowingQuestion($question->id);
+                            @endphp
+                            
+                            @if($isQuestionAuthor)
+                                <div class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-200 text-gray-700 text-xs font-semibold">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                                    <span>Following</span>
+                                </div>
+                            @else
+                                <button 
+                                    id="follow-btn-{{ $question->id }}"
+                                    class="follow-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $isFollowingQuestion ? 'bg-gray-200 text-gray-700 font-semibold' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800' }} text-xs cursor-pointer transition-colors"
+                                    data-question-id="{{ $question->id }}"
+                                    data-is-following="{{ $isFollowingQuestion ? 'true' : 'false' }}"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                                    <span class="follow-text">
+                                        {{ $isFollowingQuestion ? 'Following' : 'Follow' }}
+                                    </span>
+                                </button>
+                            @endif
+                        @endauth
+                    </div>
+                @endcan
 
                     <div class="flex items-center gap-2 pt-4 ml-auto">
                         @auth

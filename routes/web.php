@@ -56,7 +56,8 @@ Route::controller(ProfileController::class)->group(function () {
 
 // Question related endpoints
 Route::controller(QuestionController::class)->group(function () {
-    Route::get('/questions', 'index')->name('questions.list');
+    Route::get('/', 'index')->name('questions.list');
+    Route::get('/questions', 'popular')->name('questions.popular');
     Route::get('/questions/{id}', 'show')->name('questions.show');
 });
 
@@ -64,6 +65,7 @@ Route::controller(QuestionController::class)->group(function () {
     Route::post('/questions', 'store')->name('questions.store');
     Route::patch('questions/{question}', 'update')->name('questions.update');
     Route::delete('/questions/{question}', 'destroy')->name('questions.destroy');
+    Route::post('/questions/{question}/follow', 'toggleFollow')->name('questions.follow'); 
 })->middleware('auth');
 
 // Answer related endpoints

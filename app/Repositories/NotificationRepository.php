@@ -92,9 +92,17 @@ class NotificationRepository extends BaseRepository
             $answer = $notification->answerNotification?->answer;
             if (!$answer || !$answer->content || $answer->content->is_deleted) return null;
             
+            // Check if the notification recipient is the question author
+            $questionAuthorId = $answer->question->content->id_author;
+            $isQuestionAuthor = $notification->id_reader === $questionAuthorId;
+            
+            $message = $isQuestionAuthor 
+                ? $answer->content->author->username . ' answered your question'
+                : $answer->content->author->username . ' answered a question you follow';
+            
             return [
-                'message' => $answer->content->author->username . ' answered your question',
-                'question_title' => $answer->question->title ?? 'your question',
+                'message' => $message,
+                'question_title' => $answer->question->title ?? ($isQuestionAuthor ? 'your question' : 'a question'),
                 'question_id' => $answer->id_question,
                 'answer_id' => $answer->id,
                 'author' => $answer->content->author->username,
