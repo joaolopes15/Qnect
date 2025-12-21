@@ -117,11 +117,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center justify-center">
-                                <p class="text-gray-500 font-medium">No users found</p>
-                                <p class="text-sm text-gray-400 mt-1">Try adjusting your search</p>
-                            </div>
+                        <td colspan="5" class="px-6 py-12">
+                            @include('partials.no-content', [
+                                'icon' => 'user',
+                                'title' => 'No users found',
+                                'description' => 'Try adjusting your search',
+                                'class' => 'bg-transparent border-0 py-0'
+                            ])
                         </td>
                     </tr>
                 @endforelse

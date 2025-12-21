@@ -51,14 +51,11 @@
         @php
             $questionsContent = '';
             if ($questions->isEmpty()) {
-                $questionsContent =
-                    '<div class="bg-white text-gray-700 p-6 rounded-lg shadow-sm hover:shadow-md border border-gray-200 text-center w-full">
-                    <p>' .
-                    (Auth::check() && $user->id === Auth::id()
-                        ? 'You have not asked any questions yet.'
-                        : 'This user has not asked any questions yet.') .
-                    '</p>
-                </div>';
+                $questionsContent = view('partials.no-content', [
+                    'icon' => 'question',
+                    'title' => (Auth::check() && $user->id === Auth::id()) ? 'You have not asked any questions yet.' : 'This user has not asked any questions yet.',
+                    'class' => 'w-full'
+                ])->render();
             } else {
                 $questionsContent = '<div class="space-y-3 w-full">';
                 foreach ($questions as $question) {
@@ -72,14 +69,11 @@
 
             $answersContent = '';
             if ($answers->isEmpty()) {
-                $answersContent =
-                    '<div class="bg-white text-gray-700 p-6 rounded-lg shadow-sm hover:shadow-md border border-gray-200 text-center w-full">
-                    <p>' .
-                    (Auth::check() && $user->id === Auth::id()
-                        ? 'You have not answered any questions yet.'
-                        : 'This user has not answered any questions yet.') .
-                    '</p>
-                </div>';
+                $answersContent = view('partials.no-content', [
+                     'icon' => 'answer',
+                     'title' => (Auth::check() && $user->id === Auth::id()) ? 'You have not answered any questions yet.' : 'This user has not answered any questions yet.',
+                     'class' => 'w-full'
+                ])->render();
             } else {
                 $answersContent = '<div class="space-y-3 w-full">';
                 foreach ($answers as $answer) {

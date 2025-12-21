@@ -2,7 +2,10 @@
     @forelse($questions as $question)
         @include('partials.question-card', ['question' => $question])
     @empty
-        <p class="text-gray-600">No questions found.</p>
+        @include('partials.no-content', [
+            'icon' => 'question',
+            'title' => 'No questions found'
+        ])
     @endforelse
 </div>
 

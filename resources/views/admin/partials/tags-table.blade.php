@@ -50,11 +50,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center justify-center">
-                                <p class="text-gray-500 font-medium">No tags found</p>
-                                <p class="text-sm text-gray-400 mt-1">Try adjusting your search</p>
-                            </div>
+                        <td colspan="4" class="px-6 py-12">
+                            @include('partials.no-content', [
+                                'icon' => 'tag',
+                                'title' => 'No tags found',
+                                'description' => 'Try adjusting your search',
+                                'class' => 'bg-transparent border-0 py-0'
+                            ])
                         </td>
                     </tr>
                 @endforelse
