@@ -51,6 +51,7 @@ class TagController extends Controller
                 $userId = Auth::id();
 
                  $tagsQuery = Tag::query()
+                    ->where('is_deleted', false)
                     ->when($search, function ($query) use ($search) {
                         $query->where('name', 'ILIKE', '%'.$search.'%');
                     })
@@ -73,6 +74,7 @@ class TagController extends Controller
 
             } else {
                  $tags = Tag::query()
+                    ->where('is_deleted', false)
                     ->when($search, function ($query) use ($search) {
                         $query->where('name', 'ILIKE', '%'.$search.'%');
                     })
@@ -177,6 +179,16 @@ class TagController extends Controller
     public function toggleFollow(Request $request, Tag $tag)
     {
         try {
+            if ($tag->is_deleted) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Cannot follow a deleted tag.',
+                    ], 422);
+                }
+                return redirect()->back()->withErrors('Cannot follow a deleted tag.');
+            }
+
             $user = Auth::user();
 
             if ($user->isFollowingTag($tag->id)) {
