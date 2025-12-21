@@ -79,7 +79,7 @@
             </div>
         @endcan
         <div class="px-2 py-1 rounded-md flex flex-row space-x-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors"
-            onclick="navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}').then(() => window.showToast('Link copied to clipboard!', 'info'))">
+            onclick="event.stopPropagation(); navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}').then(() => window.showToast('Link copied to clipboard!', 'info'))">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="lucide lucide-share2-icon lucide-share-2 w-4 h-4">
