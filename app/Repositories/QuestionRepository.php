@@ -175,7 +175,7 @@ class QuestionRepository extends BaseRepository
             $query->selectRaw('1 as rank');
             
         } else {
-            $query->selectRaw("ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 32) as rank", [$term])
+            $query->selectRaw("ts_rank_cd(question.document_tsv, websearch_to_tsquery('english', ?), 1) as rank", [$term])
                   ->whereRaw("question.document_tsv @@ websearch_to_tsquery('english', ?)", [$term]);
         }
     }
