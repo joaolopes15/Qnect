@@ -183,16 +183,16 @@ document.addEventListener('DOMContentLoaded', () => {
                             'Accept': 'application/json'
                         }
                     });
-        
+
                     const data = await response.json();
-                    
+
                     if (data.success) {
                         const followText = followBtn.querySelector('.follow-text');
-                        
+
                         if (followText) {
                             followText.textContent = data.isFollowing ? 'Following' : 'Follow';
                         }
-                        
+
                         if (data.isFollowing) {
                             followBtn.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
                             followBtn.classList.add('bg-gray-200', 'font-semibold');
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             followBtn.classList.remove('bg-gray-200', 'font-semibold');
                             followBtn.classList.add('bg-gray-100', 'hover:bg-gray-200', 'hover:text-gray-800');
                         }
-                        
+
                         followBtn.dataset.isFollowing = data.isFollowing;
                         if (window.showToast) {
                             window.showToast(data.message, 'success', 3000);
@@ -293,6 +293,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const deleteBtn = document.getElementById(`delete-answer-btn-${answerId}`);
 
+                const upvoteBtn = document.getElementById(`answer-upvote-btn-${answerId}`);
+                const downvoteBtn = document.getElementById(`answer-downvote-btn-${answerId}`);
+                const voteCountContainer = document.getElementById(`answer-vote-count-container-${answerId}`);
+                const replyBtn = document.getElementById(`reply-answer-btn-${answerId}`);
+
                 display.classList.add('hidden');
                 editContainer.classList.remove('hidden');
 
@@ -301,6 +306,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 cancelBtn.classList.remove('hidden');
 
                 if (deleteBtn) deleteBtn.classList.add('hidden');
+                if (upvoteBtn) upvoteBtn.classList.add('hidden');
+                if (downvoteBtn) downvoteBtn.classList.add('hidden');
+                if (voteCountContainer) voteCountContainer.classList.add('hidden');
+                if (replyBtn) replyBtn.classList.add('hidden');
             }
 
             // CLICK: Cancel edit
@@ -315,6 +324,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cancelBtn = document.getElementById(`cancel-answer-btn-${answerId}`);
                 const deleteBtn = document.getElementById(`delete-answer-btn-${answerId}`);
 
+                const upvoteBtn = document.getElementById(`answer-upvote-btn-${answerId}`);
+                const downvoteBtn = document.getElementById(`answer-downvote-btn-${answerId}`);
+                const voteCountContainer = document.getElementById(`answer-vote-count-container-${answerId}`);
+                const replyBtn = document.getElementById(`reply-answer-btn-${answerId}`);
+
                 editContainer.classList.add('hidden');
                 display.classList.remove('hidden');
 
@@ -323,6 +337,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 cancelBtn.classList.add('hidden');
 
                 if (deleteBtn) deleteBtn.classList.remove('hidden');
+                if (upvoteBtn) upvoteBtn.classList.remove('hidden');
+                if (downvoteBtn) downvoteBtn.classList.remove('hidden');
+                if (voteCountContainer) voteCountContainer.classList.remove('hidden');
+                if (replyBtn) replyBtn.classList.remove('hidden');
             }
 
             // CLICK: Save edited answer
@@ -339,9 +357,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cancelBtn = document.getElementById(`cancel-answer-btn-${answerId}`);
                 const deleteBtn = document.getElementById(`delete-answer-btn-${answerId}`);
 
+                const upvoteBtn = document.getElementById(`answer-upvote-btn-${answerId}`);
+                const downvoteBtn = document.getElementById(`answer-downvote-btn-${answerId}`);
+                const voteCountContainer = document.getElementById(`answer-vote-count-container-${answerId}`);
+                const replyBtn = document.getElementById(`reply-answer-btn-${answerId}`);
+
                 e.preventDefault();
 
-                handleAjaxSubmit(form, editContainer, display, display, null, [editBtn, deleteBtn], [saveBtn, cancelBtn]);
+                handleAjaxSubmit(form, editContainer, display, display, null, [editBtn, deleteBtn, upvoteBtn, downvoteBtn, voteCountContainer, replyBtn], [saveBtn, cancelBtn]);
             }
         });
 
