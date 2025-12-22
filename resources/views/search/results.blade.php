@@ -53,27 +53,44 @@
                 </div>
 
                 @php
-                    $questionsHtml = view('questions.partials.list', ['questions' => $questions])->render();
-                    if ($questions->isEmpty()) {
-                        $questionsHtml = view('partials.no-content', [
-                            'icon' => 'search',
-                            'title' => 'No questions found for your search',
-                            'description' => 'Try adjusting your search terms or filters',
-                        ])->render();
-                    }
-                    $paginationHtml = $questions->hasPages()
-                        ? '<div class="mt-6">' . $questions->links()->toHtml() . '</div>'
-                        : '';
-                    $contentHtml = '<div id="questions-content">' . $questionsHtml . $paginationHtml . '</div>';
-
                     $sortTabs = [
-                        ['id' => 'relevance', 'label' => 'Relevance', 'content' => $contentHtml],
-                        ['id' => 'votes', 'label' => 'Score', 'content' => $contentHtml],
-                        ['id' => 'date', 'label' => 'Newest', 'content' => $contentHtml],
+                        ['id' => 'relevance', 'label' => 'Relevance'],
+                        ['id' => 'votes', 'label' => 'Score'],
+                        ['id' => 'date', 'label' => 'Newest'],
                     ];
                 @endphp
 
-                @include('partials.tab-list', ['tabs' => $sortTabs])
+                <div class="mb-4 border border-gray-200 rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
+                    <ul class="flex flex-row -mb-px text-sm font-medium text-center w-full relative" role="tablist">
+                        <div class="absolute bg-brand-600 rounded-md transition-all duration-300 ease-in-out z-0" id="tab-indicator"></div>
+                        @foreach ($sortTabs as $index => $tab)
+                            <li class="m-1 w-full">
+                                <button
+                                    class="cursor-pointer relative z-10 w-full inline-block px-3 py-2 rounded-md transition-colors duration-300 {{ ($sort === $tab['id'] || ($index === 0 && !$sort)) ? 'text-white active' : 'text-brand-600' }}"
+                                    id="{{ $tab['id'] }}-tab" data-tab="{{ $tab['id'] }}" type="button" role="tab">
+                                    {{ $tab['label'] }}
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <div id="questions-content">
+                    @if ($questions->isEmpty())
+                        @include('partials.no-content', [
+                            'icon' => 'search',
+                            'title' => 'No questions found for your search',
+                            'description' => 'Try adjusting your search terms or filters',
+                        ])
+                    @else
+                        @include('questions.partials.list', ['questions' => $questions])
+                        @if ($questions->hasPages())
+                            <div class="mt-6">
+                                {{ $questions->links() }}
+                            </div>
+                        @endif
+                    @endif
+                </div>
             </div>
 
             <div class="lg:col-span-1">
@@ -107,7 +124,34 @@
         document.addEventListener('DOMContentLoaded', function() {
             const tabs = ['relevance', 'votes', 'date'];
             const query = @json($query);
-            let currentSort = @json($sort);
+            let currentSort = @json($sort) || 'relevance';
+            const indicator = document.getElementById('tab-indicator');
+            const contentContainer = document.getElementById('questions-content');
+
+            function updateIndicator(tabId) {
+                const tabButton = document.getElementById(tabId + '-tab');
+                if (tabButton && indicator) {
+                    indicator.style.width = tabButton.offsetWidth + 'px';
+                    indicator.style.height = tabButton.offsetHeight + 'px';
+                    indicator.style.left = tabButton.parentElement.offsetLeft + 'px';
+                    indicator.style.top = tabButton.parentElement.offsetTop + 'px';
+                }
+            }
+
+            function activateTab(tabId) {
+                tabs.forEach(function(id) {
+                    const btn = document.getElementById(id + '-tab');
+                    btn.classList.remove('text-white', 'active');
+                    btn.classList.add('text-brand-600');
+                });
+                const tabButton = document.getElementById(tabId + '-tab');
+                tabButton.classList.add('text-white', 'active');
+                tabButton.classList.remove('text-brand-600');
+                updateIndicator(tabId);
+            }
+
+            // Initialize indicator position
+            updateIndicator(currentSort);
 
             tabs.forEach(function(tabId) {
                 const tabButton = document.getElementById(tabId + '-tab');
@@ -115,6 +159,7 @@
                     tabButton.addEventListener('click', function() {
                         if (tabId === currentSort) return;
                         currentSort = tabId;
+                        activateTab(tabId);
 
                         fetch(`/search/results?q=${encodeURIComponent(query)}&sort=${tabId}`, {
                                 headers: {
@@ -123,25 +168,22 @@
                             })
                             .then(response => response.text())
                             .then(html => {
-                                tabs.forEach(function(tid) {
-                                    const panel = document.getElementById(tid +
-                                        '-panel');
-                                    if (panel) {
-                                        const container = panel.querySelector(
-                                            '#questions-content');
-                                        if (container) {
-                                            container.innerHTML = html;
-                                        } else {
-                                            panel.innerHTML =
-                                                '<div id="questions-content">' + html +
-                                                '</div>';
-                                        }
-                                    }
-                                });
+                                if (contentContainer) {
+                                    contentContainer.innerHTML = html;
+                                }
                             })
                             .catch(error => console.error('Error loading results:', error));
                     });
                 }
+            });
+
+            // Handle resize for indicator position
+            let resizeTimeout;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(function() {
+                    updateIndicator(currentSort);
+                }, 100);
             });
         });
     </script>
