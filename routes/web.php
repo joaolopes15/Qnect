@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\AppealController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FileController;
@@ -63,6 +64,9 @@ Route::controller(ProfileController::class)->middleware('auth')->group(function 
     Route::post('/profile/picture', 'updateProfilePicture')->name('profile.update.picture');
     Route::delete('/profile', 'destroy')->name('profile.destroy');
 });
+
+// Appeal Routes (Authenticated)
+Route::post('/appeals', [AppealController::class, 'store'])->name('appeals.store')->middleware('auth');
 
 // Question Routes
 Route::controller(QuestionController::class)->group(function () {
@@ -137,6 +141,12 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', EnsureUserIsAdmin::class])
     ->group(function () {
+        // Appeal Management
+        Route::controller(AppealController::class)->group(function () {
+            Route::get('/appeals', 'index')->name('appeals.index');
+            Route::post('/appeals/{appeal}/handle', 'handle')->name('appeals.handle');
+        });
+
         // User Management
         Route::controller(AdminController::class)->group(function () {
             Route::get('/users', 'usersIndex')->name('users.index');
