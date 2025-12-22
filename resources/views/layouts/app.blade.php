@@ -22,20 +22,17 @@
     @include('layouts.partials.sidebar')
 
     <div class="flex-1 flex flex-col md:pl-64">
-        <main class="flex-1 max-w-6xl mx-auto w-full">
+        <main id="main-content" class="flex-1 max-w-6xl mx-auto w-full">
             @yield('content')
         </main>
     </div>
 
 
 
-    <div id="toast-root"
-        class="fixed bottom-4 right-4 z-[9999] space-y-2 flex flex-col items-end pointer-events-none">
+    <div id="toast-root" class="fixed bottom-4 right-4 z-[9999] space-y-2 flex flex-col items-end pointer-events-none">
     </div>
 
-    <div id="flash-data"
-        data-success="{{ session('success') ?? '' }}"
-        data-error="{{ session('error') ?? '' }}">
+    <div id="flash-data" data-success="{{ session('success') ?? '' }}" data-error="{{ session('error') ?? '' }}">
     </div>
 
     @include('layouts.partials.global-modal')
