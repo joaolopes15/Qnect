@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Appeal Management')
+@section('title', 'Appeals Management')
 
 @section('content')
 <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
     @include('partials.page-header', [
-        'title' => 'Appeal Management',
+        'title' => 'Appeals Management',
         'subtitle' => 'Review and manage user unban appeals',
     ])
 
