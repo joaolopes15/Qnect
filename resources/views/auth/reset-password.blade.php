@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Reset Password - Qnect')
+
 @section('content')
     <div class="relative flex items-center justify-center min-h-screen">
         <button id="sidebarOpen" class="md:hidden absolute top-4 left-4 p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors z-20">

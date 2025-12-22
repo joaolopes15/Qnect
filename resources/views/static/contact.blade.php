@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Contact')
+@section('title', 'Contact - Qnect')
 
 @section('content')
     <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">

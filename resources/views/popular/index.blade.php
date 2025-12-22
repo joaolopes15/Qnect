@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Popular - Qnect')
+
 @section('content')
     <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
         @include('partials.page-header', [

@@ -182,6 +182,11 @@ class User extends Authenticatable
             });
     }
 
+    public function appeals(): HasMany
+    {
+        return $this->hasMany(Appeal::class, 'reader_id');
+    }
+
     public function badges(): BelongsToMany
     {
         return $this->belongsToMany(Badge::class, 'reader_badge', 'id_reader', 'id_badge');
