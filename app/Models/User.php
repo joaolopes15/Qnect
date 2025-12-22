@@ -167,4 +167,18 @@ class User extends Authenticatable
     {
         return $this->is_banned;
     }
+
+    public function getReputation(): int
+    {
+        return $this->content()
+            ->where(function ($query) {
+                $query->whereHas('question')
+                    ->orWhereHas('answer');
+            })
+            ->with('votes')
+            ->get()
+            ->sum(function ($content) {
+                return $content->votes->sum(fn($vote) => $vote->value === '+1' ? 1 : -1);
+            });
+    }
 }
