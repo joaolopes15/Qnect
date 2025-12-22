@@ -181,4 +181,9 @@ class User extends Authenticatable
                 return $content->votes->sum(fn($vote) => $vote->value === '+1' ? 1 : -1);
             });
     }
+
+    public function appeals(): HasMany
+    {
+        return $this->hasMany(Appeal::class, 'reader_id');
+    }
 }
