@@ -29,7 +29,6 @@ class MailModel extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME')),
             subject: $this->mailData['subject'],
         );
     }
