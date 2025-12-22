@@ -101,7 +101,9 @@ class BadgeRepository extends BaseRepository
                     'id_badge' => $badgeId,
                 ]);
 
-                $this->notificationRepository->broadcastForBadge($user->id, $badgeId);
+                DB::afterCommit(function () use ($user, $badgeId) {
+                    $this->notificationRepository->broadcastForBadge($user->id, $badgeId);
+                });
             });
         } catch (\Illuminate\Database\QueryException $e) {
             \Log::warning('Database error in awardBadge', ['error' => $e->getMessage()]);
