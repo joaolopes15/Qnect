@@ -99,6 +99,10 @@
 <aside id="sidebar"
     class="fixed inset-y-0 left-0 top-0 z-40 w-64 h-screen transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 shadow-sm md:shadow-none">
     <div class="h-full flex flex-col">
+        <a href="#main-content"
+            class="text-center sr-only focus:not-sr-only absolute bg-brand-600 text-white px-2 py-1 font-semibold z-50">
+            Skip to main content
+        </a>
         <div class="px-4 py-4 border-b border-gray-100 flex items-center justify-between">
             <h1 class="text-xl font-bold text-gray-800">
                 <a href="{{ route('home') }}" class="hover:text-brand-600 transition">
@@ -181,7 +185,8 @@
                     <a href="{{ route('profile.show') }}"
                         class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 text-brand-600 hover:text-brand-700 {{ request()->routeIs('profile.*') ? 'bg-brand-50 font-medium' : '' }}">
                         <img src="{{ Auth::user()->getProfilePicture() ?? asset('images/default-profile.png') }}"
-                            alt="Profile Picture" class="w-8 h-8 rounded-full object-cover border border-brand-600 hover:border-brand-700">
+                            alt="Profile Picture"
+                            class="w-8 h-8 rounded-full object-cover border border-brand-600 hover:border-brand-700">
                         <span class="truncate max-w-32 block">{{ Auth::user()->username }}</span>
                     </a>
                     <form action="{{ route('logout') }}" method="POST">
