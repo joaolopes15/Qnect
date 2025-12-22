@@ -49,11 +49,13 @@ class UserController extends Controller
 
         $questions = $this->userRepository->getAllUserQuestions($user);
         $answers = $this->userRepository->getAllUserAnswers($user);
+        $badges = $user->badges ?? collect();
 
         return view('profile.show', [
             'user' => $user,
             'questions' => $questions,
             'answers' => $answers,
+            'badges' => $badges,
         ]);
     }
 

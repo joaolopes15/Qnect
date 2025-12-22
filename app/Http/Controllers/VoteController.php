@@ -31,6 +31,16 @@ class VoteController extends Controller
                 $request->value
             );
 
+            // Try to check badges for voter and content author (non-blocking)
+            try {
+                app(\App\Services\BadgeService::class)->checkAndAwardBadges(auth()->user());
+                if ($request->value === '+1') {
+                    app(\App\Services\BadgeService::class)->checkAndAwardBadges($answer->content->author);
+                }
+            } catch (\Exception $e) {
+                \Log::warning('Badge check failed after vote: ' . $e->getMessage());
+            }
+
             return $this->sendResponse($result, 'Vote registered successfully.');
 
         } catch (Exception $e) {
@@ -51,6 +61,16 @@ class VoteController extends Controller
                 $question->id,
                 $request->value
             );
+
+            // Try to check badges for voter and content author (non-blocking)
+            try {
+                app(\App\Services\BadgeService::class)->checkAndAwardBadges(auth()->user());
+                if ($request->value === '+1') {
+                    app(\App\Services\BadgeService::class)->checkAndAwardBadges($question->content->author);
+                }
+            } catch (\Exception $e) {
+                \Log::warning('Badge check failed after vote: ' . $e->getMessage());
+            }
 
             return $this->sendResponse($result, 'Vote registered successfully.');
 

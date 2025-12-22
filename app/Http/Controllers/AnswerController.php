@@ -32,6 +32,13 @@ class AnswerController extends Controller
                 $request->question_id
             );
 
+            // Try to check and award badges (non-blocking)
+            try {
+                app(\App\Services\BadgeService::class)->checkAndAwardBadges(auth()->user());
+            } catch (\Exception $e) {
+                \Log::warning('Badge check failed after answer creation: ' . $e->getMessage());
+            }
+
             if ($request->wantsJson()) {
                 $answer->load('content');
 
@@ -131,6 +138,13 @@ class AnswerController extends Controller
 
         try {
             $this->answerRepository->acceptAnswer($answer->id_question, $answer->id);
+
+            // Try to check and award expert badge to answer author (non-blocking)
+            try {
+                app(\App\Services\BadgeService::class)->checkAndAwardBadges($answer->content->author);
+            } catch (\Exception $e) {
+                \Log::warning('Badge check failed after answer acceptance: ' . $e->getMessage());
+            }
 
             if ($request->wantsJson()) {
                 return $this->sendResponse([

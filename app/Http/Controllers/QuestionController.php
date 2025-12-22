@@ -144,6 +144,13 @@ class QuestionController extends Controller
         try {
             $question = $this->questionRepository->create($request->only('title', 'content_body', 'tags'));
 
+            // Try to check and award badges (non-blocking)
+            try {
+                app(\App\Services\BadgeService::class)->checkAndAwardBadges(Auth::user());
+            } catch (\Exception $e) {
+                Log::warning('Badge check failed after question creation: ' . $e->getMessage());
+            }
+
             if ($request->wantsJson()) {
                 return $this->sendResponse($question, 'Your question has been posted!');
             }

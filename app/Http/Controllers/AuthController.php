@@ -79,12 +79,19 @@ class AuthController extends Controller
         ]);
 
         try {
-            $this->userRepository->create($request->only('username', 'email', 'password'));
+            $user = $this->userRepository->create($request->only('username', 'email', 'password'));
 
             $credentials = $request->only('email', 'password');
             Auth::attempt($credentials);
 
             $request->session()->regenerate();
+
+            // Try to award newcomer badge (non-blocking)
+            try {
+                app(\App\Services\BadgeService::class)->awardNewcomerBadge($user);
+            } catch (\Exception $e) {
+                \Log::warning('Could not award newcomer badge: ' . $e->getMessage());
+            }
 
             return redirect()->route('home')
                 ->withSuccess('You have successfully registered & logged in!');

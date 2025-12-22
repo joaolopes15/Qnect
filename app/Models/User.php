@@ -181,4 +181,14 @@ class User extends Authenticatable
                 return $content->votes->sum(fn($vote) => $vote->value === '+1' ? 1 : -1);
             });
     }
+
+    public function badges(): BelongsToMany
+    {
+        return $this->belongsToMany(Badge::class, 'reader_badge', 'id_reader', 'id_badge');
+    }
+
+    public function hasBadge($badgeId): bool
+    {
+        return $this->badges()->where('badge.id', $badgeId)->exists();
+    }
 }
