@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Search Results - Qnect')
+
 @section('content')
     <div class="py-6 px-4">
         <div class="flex items-center gap-4 mb-8">
