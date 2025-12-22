@@ -3,12 +3,19 @@
 @section('content')
     <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
         @auth
-            @include('partials.page-header', [
-                'title' => 'Your Feed',
-                'subtitle' => 'Questions from topics you follow',
-                'actionText' => 'Ask Question',
-                'actionId' => 'ask-question-btn',
-            ])
+            @if (!auth()->user()->is_banned)
+                @include('partials.page-header', [
+                    'title' => 'Your Feed',
+                    'subtitle' => 'Questions from topics you follow',
+                    'actionText' => 'Ask Question',
+                    'actionId' => 'ask-question-btn',
+                ])
+            @else
+                @include('partials.page-header', [
+                    'title' => 'Your Feed',
+                    'subtitle' => 'Questions from topics you follow',
+                ])
+            @endif
         @else
             @include('partials.page-header', [
                 'title' => 'Your Feed',
