@@ -72,7 +72,7 @@ class NotificationController extends Controller
             return $this->sendResponse($notifications, 'Notifications retrieved successfully.');
         }
 
-        return view('pages.notifications', compact('notifications', 'unreadCount'));
+        return view('notifications.index', compact('notifications', 'unreadCount'));
     }
 
     public function markAsRead(Request $request, Notification $notification)

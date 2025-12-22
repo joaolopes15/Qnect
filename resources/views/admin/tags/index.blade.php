@@ -10,6 +10,6 @@
             'actionText' => 'Create Tag',
             'actionId' => 'create-tag-btn',
         ])
-        @include('admin.partials.tags-content', ['tags' => $tags])
+        @include('admin.tags.partials.tags-content', ['tags' => $tags])
     </div>
 @endsection

@@ -25,7 +25,7 @@
     </div>
 
     <div id="users-table-container">
-        @include('admin.partials.users-table', ['users' => $users])
+        @include('admin.users.partials.users-table', ['users' => $users])
     </div>
 
     <div id="users-pagination-container">
@@ -38,7 +38,7 @@
 </div>
 
 <div style="display: none;">
-    @include('admin.partials.create-user-form')
+    @include('admin.users.partials.create-user-form')
 </div>
 
 <script>

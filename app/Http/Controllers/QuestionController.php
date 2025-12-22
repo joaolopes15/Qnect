@@ -76,10 +76,10 @@ class QuestionController extends Controller
             }
 
             if ($request->ajax()) {
-                return view('partials.questions_list', ['questions' => $questions]);
+                return view('questions.partials.list', ['questions' => $questions]);
             }
 
-            return view('pages.popular', [
+            return view('popular.index', [
                 'questions' => $questions,
                 'sort' => $sort,
                 'availableTags' => $tags,
@@ -91,7 +91,7 @@ class QuestionController extends Controller
                 return $this->sendError('Unable to load questions at this time.', [], 500);
             }
 
-            return view('pages.popular', [
+            return view('popular.index', [
                 'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
                 'sort' => 'votes',
                 'availableTags' => collect(),

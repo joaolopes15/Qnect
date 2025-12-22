@@ -29,7 +29,7 @@ class ProfileController extends Controller
         $questions = $this->userRepository->getAllUserQuestions($user);
         $answers = $this->userRepository->getAllUserAnswers($user);
 
-        return view('pages.profile', [
+        return view('profile.show', [
             'user' => $user,
             'questions' => $questions,
             'answers' => $answers,
@@ -40,7 +40,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        return view('pages.profile-edit', ['user' => $user]);
+        return view('profile.edit', ['user' => $user]);
     }
 
     public function update(Request $request)

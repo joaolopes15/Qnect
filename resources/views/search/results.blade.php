@@ -53,7 +53,7 @@
                 </div>
 
                 @php
-                    $questionsHtml = view('partials.questions_list', ['questions' => $questions])->render();
+                    $questionsHtml = view('questions.partials.list', ['questions' => $questions])->render();
                     if ($questions->isEmpty()) {
                         $questionsHtml = view('partials.no-content', [
                             'icon' => 'search',

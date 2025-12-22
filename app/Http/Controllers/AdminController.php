@@ -55,12 +55,12 @@ class AdminController extends Controller
 
             if ($request->wantsJson()) {
                 return response()->json([
-                    'html' => view('admin.partials.users-table', compact('users'))->render(),
+                    'html' => view('admin.users.partials.users-table', compact('users'))->render(),
                     'pagination' => $users->links()->render(),
                 ]);
             }
 
-            return view('admin.users', compact('users'));
+            return view('admin.users.index', compact('users'));
         } catch (Exception $e) {
             if ($request->wantsJson()) {
                 return $this->sendError('Error retrieving users.', [], 500);

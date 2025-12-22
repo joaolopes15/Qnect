@@ -209,7 +209,7 @@
     @if ($answer->comments && $answer->comments->count() > 0)
         <div class="ml-12 mt-4 space-y-3 pl-4 border-l-2 border-gray-100">
             @foreach ($answer->comments as $comment)
-                @include('partials.comment', ['comment' => $comment])
+                @include('questions.partials.comment', ['comment' => $comment])
             @endforeach
         </div>
     @endif

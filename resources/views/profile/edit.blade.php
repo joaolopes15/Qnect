@@ -38,12 +38,12 @@
                     [
                         'id' => 'profile',
                         'label' => 'Profile',
-                        'content' => view('partials.profile-edit-profile-tab', ['user' => $user])->render(),
+                        'content' => view('profile.partials.edit-profile-tab', ['user' => $user])->render(),
                     ],
                     [
                         'id' => 'security',
                         'label' => 'Security',
-                        'content' => view('partials.profile-edit-security-tab', ['user' => $user])->render(),
+                        'content' => view('profile.partials.edit-security-tab', ['user' => $user])->render(),
                     ],
                 ];
             @endphp

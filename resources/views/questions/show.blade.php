@@ -205,7 +205,7 @@
             </div>
         </div>
 
-        @include('partials.answer-form', ['question' => $question])
+        @include('questions.partials.answer-form', ['question' => $question])
 
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
@@ -219,7 +219,7 @@
 
         <div id="answers-container" class="space-y-6">
             @forelse($question->answers as $answer)
-                @include('partials.answer', ['answer' => $answer, 'question' => $question])
+                @include('questions.partials.answer', ['answer' => $answer, 'question' => $question])
             @empty
                 <div class="no-answers-msg text-center py-16 bg-linear-to-br from-gray-50 to-gray-100 rounded-lg border-2 border-dashed border-gray-300">
                     <div class="inline-flex items-center justify-center w-16 h-16 bg-white rounded-full mb-4 shadow-sm">

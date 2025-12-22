@@ -50,7 +50,7 @@ class UserController extends Controller
         $questions = $this->userRepository->getAllUserQuestions($user);
         $answers = $this->userRepository->getAllUserAnswers($user);
 
-        return view('pages.profile', [
+        return view('profile.show', [
             'user' => $user,
             'questions' => $questions,
             'answers' => $answers,

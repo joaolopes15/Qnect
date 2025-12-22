@@ -127,9 +127,9 @@ Route::controller(SearchController::class)->group(function () {
 Route::post('/file/upload', [FileController::class, 'upload'])->name('files.upload')->middleware('auth');
 
 // Static Pages
-Route::get('/about', fn() => view('pages.about'))->name('about');
-Route::get('/features', fn() => view('pages.features'))->name('features');
-Route::get('/contact', fn() => view('pages.contact'))->name('contact');
+Route::get('/about', fn() => view('static.about'))->name('about');
+Route::get('/features', fn() => view('static.features'))->name('features');
+Route::get('/contact', fn() => view('static.contact'))->name('contact');
 
 // Admin Routes
 Route::prefix('admin')

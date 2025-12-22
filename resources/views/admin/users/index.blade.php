@@ -10,6 +10,6 @@
             'actionText' => 'Create User',
             'actionId' => 'create-user-btn',
         ])
-        @include('admin.partials.users-content', ['users' => $users])
+        @include('admin.users.partials.users-content', ['users' => $users])
     </div>
 @endsection

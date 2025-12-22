@@ -21,7 +21,7 @@
 
         {{-- Tags Grid --}}
         <div id="tags-grid-container">
-            @include('partials.tags-grid')
+            @include('tags.partials.grid')
         </div>
     </div>
 

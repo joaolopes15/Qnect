@@ -11,7 +11,7 @@
     </div>
 
     <div id="tags-table-container">
-        @include('admin.partials.tags-table', ['tags' => $tags])
+        @include('admin.tags.partials.tags-table', ['tags' => $tags])
     </div>
 
     <div id="tags-pagination-container">
@@ -24,7 +24,7 @@
 </div>
 
 <div style="display: none;">
-    @include('admin.partials.create-tag-form')
+    @include('admin.tags.partials.create-tag-form')
 </div>
 
 <script>

@@ -33,12 +33,12 @@ class TagController extends Controller
 
         if ($request->wantsJson()) {
             return response()->json([
-                'html' => view('admin.partials.tags-table', compact('tags'))->render(),
+                'html' => view('admin.tags.partials.tags-table', compact('tags'))->render(),
                 'pagination' => $tags->links()->render(),
             ]);
         }
 
-        return view('admin.tags', compact('tags'));
+        return view('admin.tags.index', compact('tags'));
     }
 
     public function index(Request $request)
@@ -93,14 +93,14 @@ class TagController extends Controller
 
             if ($request->wantsJson()) {
                 return response()->json([
-                    'html' => view('partials.tags-grid', [
+                    'html' => view('tags.partials.grid', [
                         'tags' => $tags,
                         'search' => $search
                     ])->render(),
                 ]);
             }
 
-            return view('pages.tags', [
+            return view('tags.index', [
                 'tags' => $tags,
                 'search' => $search,
             ]);
@@ -115,7 +115,7 @@ class TagController extends Controller
                 ], 500);
             }
 
-            return view('pages.tags', [
+            return view('tags.index', [
                 'tags' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 30),
                 'search' => '',
             ])->withErrors('Unable to load tags at this time.');

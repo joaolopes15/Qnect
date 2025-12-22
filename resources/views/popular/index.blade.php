@@ -76,7 +76,7 @@
 
         @php
             $currentSort = request('sort', 'votes');
-            $questionsHtml = view('partials.questions_list', ['questions' => $questions])->render();
+            $questionsHtml = view('questions.partials.list', ['questions' => $questions])->render();
             $contentHtml = '<div id="questions-content">' . $questionsHtml . '</div>';
 
             $tabs = [

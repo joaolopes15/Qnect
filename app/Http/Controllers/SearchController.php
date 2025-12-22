@@ -48,7 +48,7 @@ class SearchController extends Controller
         $tags = $this->tagRepository->getAllOrdered();
 
         if ($request->ajax() || $request->wantsJson()) {
-            $questionsHtml = view('partials.questions_list', ['questions' => $questions])->render();
+            $questionsHtml = view('questions.partials.list', ['questions' => $questions])->render();
             if ($questions->isEmpty()) {
                 $questionsHtml = '<div class="text-center py-12 bg-gray-50 rounded-lg">
                     <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

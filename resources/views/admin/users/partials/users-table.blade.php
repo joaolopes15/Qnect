@@ -101,7 +101,7 @@
                                 @endif
 
                                 <div style="display: none;">
-                                    @include('admin.partials.edit-user-form', ['user' => $user])
+                                    @include('admin.users.partials.edit-user-form', ['user' => $user])
                                 </div>
 
                                 @can('delete', $user)
