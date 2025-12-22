@@ -44,7 +44,20 @@
                 <div
                     class="p-4 bg-red-50 border border-red-200 rounded-lg flex flex-col shadow-sm">
                     <h2 class="text-lg font-semibold text-red-700 mb-1">Your account is currently banned</h2>
-                    <p class="text-sm text-red-600">You cannot interact with the platform anymore.</p>
+                    <p class="text-sm text-red-600 mb-3">You cannot interact with the platform anymore.</p>
+                    @php
+                        $pendingAppeal = $user->appeals()->where('status', 'pending')->first();
+                    @endphp
+
+                    @if ($pendingAppeal)
+                        <div class="px-4 py-2 bg-yellow-100 text-yellow-800 rounded-lg text-center text-sm font-medium border border-yellow-200">
+                            Appeal Pending
+                        </div>
+                    @else
+                        <button onclick="openAppealModal()" class="w-full px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors text-sm font-semibold cursor-pointer">
+                            Appeal for Unban
+                        </button>
+                    @endif
                 </div>
             @endif
             @php
@@ -144,5 +157,71 @@
                 sessionStorage.removeItem('profileUpdateSuccess');
             }
         });
+
+        function openAppealModal() {
+            const content = `
+                <form id="appeal-form" action="{{ route('appeals.store') }}" method="POST" class="space-y-4">
+                    @csrf
+                    <div>
+                        <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">Reason for Appeal</label>
+                        <textarea id="reason" name="reason" rows="4" class="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full transition-all hover:border-gray-400" placeholder="Explain why your ban should be lifted..." required></textarea>
+                    </div>
+                </form>
+            `;
+
+            window.showModal({
+                title: 'Appeal Unban',
+                content: content,
+                buttons: [
+                    {
+                        text: 'Cancel',
+                        class: 'px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 transition-colors cursor-pointer',
+                        onClick: (modal) => modal.close()
+                    },
+                    {
+                        text: 'Submit Appeal',
+                        class: 'px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors cursor-pointer',
+                        onClick: (modal) => {
+                            const form = document.getElementById('appeal-form');
+                            const formData = new FormData(form);
+
+                            fetch(form.action, {
+                                method: 'POST',
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'Accept': 'application/json'
+                                },
+                                body: formData
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    window.showToast(data.message || 'Appeal submitted successfully.', 'success');
+                                    modal.close();
+                                    
+                                    // Update UI
+                                    const banCard = document.querySelector('.bg-red-50.border-red-200');
+                                    if (banCard) {
+                                        const button = banCard.querySelector('button');
+                                        if (button) {
+                                            const badge = document.createElement('div');
+                                            badge.className = 'px-4 py-2 bg-yellow-100 text-yellow-800 rounded text-center text-sm font-medium border border-yellow-200';
+                                            badge.textContent = 'Appeal Pending';
+                                            button.replaceWith(badge);
+                                        }
+                                    }
+                                } else {
+                                    window.showToast(data.message || 'Failed to submit appeal.', 'error');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                window.showToast('An error occurred while submitting the appeal.', 'error');
+                            });
+                        }
+                    }
+                ]
+            });
+        }
     </script>
 @endsection
