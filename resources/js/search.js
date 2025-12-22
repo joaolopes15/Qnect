@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const query = searchInput.value.trim();
         if (query) {
             const sortInput = document.getElementById('sort-input');
-            const sort = sortInput ? sortInput.value : 'relevance';
+            const sort = sortInput ? sortInput.value : 'votes';
             window.location.href = `/search/results?q=${encodeURIComponent(query)}&sort=${sort}`;
         }
     });
