@@ -26,8 +26,28 @@ tags:
     description: Endpoints for file uploads.
   - name: 'M08: Pages'
     description: Public pages served by the app.
+  - name: 'M09: Comments'
+    description: Endpoints for comments.
+  - name: 'M10: Votes'
+    description: Endpoints for voting.
+  - name: 'M11: Tags'
+    description: Endpoints for tags.
+  - name: 'M12: Notifications'
+    description: Endpoints for user notifications.
+  - name: 'M13: Search'
+    description: Endpoints for searching content.
+  - name: 'M14: Appeals'
+    description: Endpoints for appealing content actions.
 
 paths:
+  /:
+    get:
+      summary: Home page
+      tags: ['M08: Pages']
+      responses:
+        '200':
+          description: Home page
+
   /login:
     get:
       summary: Login page
@@ -84,10 +104,99 @@ paths:
         '401':
           description: Unauthorized
 
+  /recover-password:
+    get:
+      summary: Recover password form
+      tags: ['M01: Authentication']
+      responses:
+        '200':
+          description: HTML recover password form
+    post:
+      summary: Send password recovery email
+      tags: ['M01: Authentication']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+                - email
+      responses:
+        '302':
+          description: Redirect on success
+        '400':
+          description: Bad request
+
+  /reset-password/{token}:
+    get:
+      summary: Reset password form
+      tags: ['M01: Authentication']
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: HTML reset password form
+
+  /reset-password:
+    post:
+      summary: Reset password
+      tags: ['M01: Authentication']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordReset'
+      responses:
+        '302':
+          description: Redirect on success
+        '400':
+          description: Bad request
+
+  /auth/google:
+    get:
+      summary: Redirect to Google OAuth
+      tags: ['M01: Authentication']
+      responses:
+        '302':
+          description: Redirect to Google
+
+  /auth/google/link:
+    get:
+      summary: Link Google account
+      tags: ['M01: Authentication']
+      responses:
+        '302':
+          description: Redirect to Google
+
+  /auth/google/call-back:
+    get:
+      summary: Google OAuth callback
+      tags: ['M01: Authentication']
+      responses:
+        '302':
+          description: Redirect on success
+
+  /auth/google/disconnect:
+    delete:
+      summary: Disconnect Google account
+      tags: ['M01: Authentication']
+      responses:
+        '302':
+          description: Redirect on success
+
   /users:
     get:
       summary: Get list of users
-      description: Returns a list of public user profiles.
       tags: ['M03: Users']
       parameters:
         - name: page
@@ -110,7 +219,6 @@ paths:
   /users/{user}:
     get:
       summary: Get public user profile
-      description: User can be identified by username (route key binding)
       tags: ['M03: Users']
       parameters:
         - name: user
@@ -126,60 +234,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserPublicProfile'
-        '302':
-          description: Redirect to profile if viewing own profile
-        '404':
-          description: User not found
-
-  /users/{user}/questions:
-    get:
-      summary: Get a user's questions
-      tags: ['M03: Users']
-      parameters:
-        - name: user
-          in: path
-          required: true
-          schema:
-            type: string
-          description: Username of the user
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 10
-      responses:
-        '200':
-          description: Successful retrieval of user's questions
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedQuestions'
-        '404':
-          description: User not found
-
-  /users/{user}/answers:
-    get:
-      summary: Get a user's answers
-      tags: ['M03: Users']
-      parameters:
-        - name: user
-          in: path
-          required: true
-          schema:
-            type: string
-          description: Username of the user
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 10
-      responses:
-        '200':
-          description: Successful retrieval of user's answers
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedAnswers'
         '404':
           description: User not found
 
@@ -218,8 +272,14 @@ paths:
           description: Bad request
         '401':
           description: Unauthorized
-        '409':
-          description: Conflict
+    delete:
+      summary: Delete my account
+      tags: ['M02: Profile']
+      responses:
+        '302':
+          description: Redirect on success
+        '401':
+          description: Unauthorized
 
   /profile/edit:
     get:
@@ -250,8 +310,6 @@ paths:
           description: Bad request
         '401':
           description: Unauthorized
-        '403':
-          description: Forbidden
 
   /profile/picture:
     post:
@@ -277,40 +335,54 @@ paths:
         '401':
           description: Unauthorized
 
-  /questions:
+  /appeals:
+    post:
+      summary: Submit an appeal
+      tags: ['M14: Appeals']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                type:
+                  type: string
+                  enum: [question, answer, comment, user]
+      responses:
+        '200':
+          description: Appeal submitted
+        '400':
+          description: Bad request
+
+  /popular:
     get:
-      summary: Get list of questions
+      summary: Get popular questions
       tags: ['M04: Questions']
       parameters:
         - name: page
           in: query
           schema:
             type: integer
-        - name: search
-          in: query
-          schema:
-            type: string
-        - name: sort
-          in: query
-          schema:
-            type: string
-            default: votes
-        - name: tag
-          in: query
-          schema:
-            type: string
         - name: limit
           in: query
           schema:
             type: integer
-            default: 20
+        - name: sort
+          in: query
+          schema:
+            type: string
       responses:
         '200':
-          description: Successful retrieval of question list
+          description: List of popular questions
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedQuestions'
+
+  /questions:
     post:
       summary: Create a new question
       tags: ['M04: Questions']
@@ -394,7 +466,7 @@ paths:
         '204':
           description: Question deleted successfully
         '302':
-          description: Redirect to questions list
+          description: Redirect to home/popular
         '401':
           description: Unauthorized
         '403':
@@ -402,16 +474,26 @@ paths:
         '404':
           description: Question not found
 
-  /questions/{question}/answers:
+  /questions/{question}/follow:
     post:
-      summary: Post an answer to a question
-      tags: ['M05: Answers']
+      summary: Toggle follow status on a question
+      tags: ['M04: Questions']
       parameters:
         - name: question
           in: path
           required: true
           schema:
             type: integer
+      responses:
+        '200':
+          description: Follow status toggled
+        '401':
+          description: Unauthorized
+
+  /answers:
+    post:
+      summary: Post an answer to a question
+      tags: ['M05: Answers']
       requestBody:
         required: true
         content:
@@ -431,8 +513,6 @@ paths:
           description: Bad request
         '401':
           description: Unauthorized
-        '404':
-          description: Question not found
 
   /answers/{answer}:
     parameters:
@@ -467,22 +547,9 @@ paths:
           description: Forbidden
         '404':
           description: Answer not found
-
-  /questions/{question}/answers/{answer}:
     delete:
       summary: Delete an answer
       tags: ['M05: Answers']
-      parameters:
-        - name: question
-          in: path
-          required: true
-          schema:
-            type: integer
-        - name: answer
-          in: path
-          required: true
-          schema:
-            type: integer
       responses:
         '204':
           description: Answer deleted successfully
@@ -495,111 +562,249 @@ paths:
         '404':
           description: Answer not found
 
-  /admin:
-    get:
-      summary: Admin dashboard
-      tags: ['M06: Admin']
-      responses:
-        '200':
-          description: Admin page
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-
-  /admin/users/create:
-    get:
-      summary: Admin create user page
-      tags: ['M06: Admin']
-      responses:
-        '200':
-          description: Admin user creation page
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-
-  /admin/users:
-    post:
-      summary: Admin create user
-      tags: ['M06: Admin']
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AdminUserCreate'
-      responses:
-        '201':
-          description: User created successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserPrivateProfile'
-        '302':
-          description: Redirect to admin dashboard
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-
-  /admin/users/{user}:
+  /answers/{answer}/accept:
     parameters:
-      - name: user
+      - name: answer
         in: path
         required: true
         schema:
-          type: string
-        description: Username of the user
-    patch:
-      summary: Admin update user
-      tags: ['M06: Admin']
+          type: integer
+    post:
+      summary: Accept an answer
+      tags: ['M05: Answers']
+      responses:
+        '200':
+          description: Answer accepted
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+    delete:
+      summary: Unaccept an answer
+      tags: ['M05: Answers']
+      responses:
+        '200':
+          description: Answer unaccepted
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /comments:
+    post:
+      summary: Post a comment
+      tags: ['M09: Comments']
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AdminUserUpdate'
+              $ref: '#/components/schemas/CommentCreate'
       responses:
-        '200':
-          description: User updated successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserPrivateProfile'
-        '302':
-          description: Redirect to admin dashboard
+        '201':
+          description: Comment created
         '400':
           description: Bad request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: User not found
 
-  /admin/users/{user}/edit:
-    get:
-      summary: Admin edit user page
-      tags: ['M06: Admin']
+  /comments/{comment}/reply:
+    post:
+      summary: Reply to a comment
+      tags: ['M09: Comments']
       parameters:
-        - name: user
+        - name: comment
           in: path
           required: true
           schema:
-            type: string
-          description: Username of the user
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '201':
+          description: Reply created
+        '400':
+          description: Bad request
+
+  /comments/{comment}:
+    parameters:
+      - name: comment
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      summary: Update a comment
+      tags: ['M09: Comments']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentUpdate'
       responses:
         '200':
-          description: Admin user edit page
+          description: Comment updated
+        '400':
+          description: Bad request
+    delete:
+      summary: Delete a comment
+      tags: ['M09: Comments']
+      responses:
+        '200':
+          description: Comment deleted
         '401':
           description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: User not found
+
+  /questions/{question}/vote:
+    post:
+      summary: Vote on a question
+      tags: ['M10: Votes']
+      parameters:
+        - name: question
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoteCreate'
+      responses:
+        '200':
+          description: Vote recorded
+
+  /answers/{answer}/vote:
+    post:
+      summary: Vote on an answer
+      tags: ['M10: Votes']
+      parameters:
+        - name: answer
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoteCreate'
+      responses:
+        '200':
+          description: Vote recorded
+
+  /tags:
+    get:
+      summary: List tags
+      tags: ['M11: Tags']
+      responses:
+        '200':
+          description: List of tags
+
+  /tags/{tag}/follow:
+    post:
+      summary: Follow a tag
+      tags: ['M11: Tags']
+      parameters:
+        - name: tag
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Follow status toggled
+
+  /notifications:
+    get:
+      summary: List notifications
+      tags: ['M12: Notifications']
+      responses:
+        '200':
+          description: List of notifications
+
+  /notifications/{notification}/read:
+    post:
+      summary: Mark notification as read
+      tags: ['M12: Notifications']
+      parameters:
+        - name: notification
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Marked as read
+
+  /notifications/read-all:
+    post:
+      summary: Mark all notifications as read
+      tags: ['M12: Notifications']
+      responses:
+        '200':
+          description: All marked as read
+
+  /notifications/{notification}:
+    delete:
+      summary: Delete a notification
+      tags: ['M12: Notifications']
+      parameters:
+        - name: notification
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Notification deleted
+
+  /notifications/unread-count:
+    get:
+      summary: Get unread notification count
+      tags: ['M12: Notifications']
+      responses:
+        '200':
+          description: Unread count
+
+  /search:
+    get:
+      summary: Search page
+      tags: ['M13: Search']
+      responses:
+        '200':
+          description: Search page
+
+  /search/results:
+    get:
+      summary: Search results
+      tags: ['M13: Search']
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Search results
+
+  /search/autocomplete:
+    get:
+      summary: Search autocomplete
+      tags: ['M13: Search']
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Autocomplete results
 
   /file/upload:
     post:
@@ -628,6 +833,230 @@ paths:
       responses:
         '200':
           description: About page
+
+  /features:
+    get:
+      summary: Features page
+      tags: ['M08: Pages']
+      responses:
+        '200':
+          description: Features page
+
+  /contact:
+    get:
+      summary: Contact page
+      tags: ['M08: Pages']
+      responses:
+        '200':
+          description: Contact page
+
+  /admin/appeals:
+    get:
+      summary: List appeals (Admin)
+      tags: ['M06: Admin']
+      responses:
+        '200':
+          description: List of appeals
+
+  /admin/appeals/{appeal}/handle:
+    post:
+      summary: Handle appeal
+      tags: ['M06: Admin']
+      parameters:
+        - name: appeal
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Appeal handled
+
+  /admin/users:
+    get:
+      summary: List users (Admin)
+      tags: ['M06: Admin']
+      responses:
+        '200':
+          description: List of users
+    post:
+      summary: Create user (Admin)
+      tags: ['M06: Admin']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserCreate'
+      responses:
+        '201':
+          description: User created
+
+  /admin/users/{user}:
+    parameters:
+      - name: user
+        in: path
+        required: true
+        schema:
+          type: string
+          description: Username
+    patch:
+      summary: Update user (Admin)
+      tags: ['M06: Admin']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserUpdate'
+      responses:
+        '200':
+          description: User updated
+    delete:
+      summary: Delete user (Admin)
+      tags: ['M06: Admin']
+      responses:
+        '200':
+          description: User deleted
+
+  /admin/users/{user}/edit:
+    get:
+      summary: Edit user page (Admin)
+      tags: ['M06: Admin']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Edit user page
+
+  /admin/users/{user}/make-moderator:
+    post:
+      summary: Make user moderator
+      tags: ['M06: Admin']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Role updated
+
+  /admin/users/{user}/make-administrator:
+    post:
+      summary: Make user administrator
+      tags: ['M06: Admin']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Role updated
+
+  /admin/users/{user}/remove-moderator:
+    delete:
+      summary: Remove moderator role
+      tags: ['M06: Admin']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Role updated
+
+  /admin/users/{user}/remove-administrator:
+    delete:
+      summary: Remove administrator role
+      tags: ['M06: Admin']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Role updated
+
+  /admin/users/{user}/ban:
+    post:
+      summary: Ban user
+      tags: ['M06: Admin']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User banned
+
+  /admin/users/{user}/unban:
+    post:
+      summary: Unban user
+      tags: ['M06: Admin']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User unbanned
+
+  /admin/tags:
+    get:
+      summary: List tags (Admin)
+      tags: ['M06: Admin']
+      responses:
+        '200':
+          description: List tags
+    post:
+      summary: Create tag
+      tags: ['M06: Admin']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+              required:
+                - name
+      responses:
+        '201':
+          description: Tag created
+
+  /admin/tags/{tag}:
+    delete:
+      summary: Delete tag
+      tags: ['M06: Admin']
+      parameters:
+        - name: tag
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Tag deleted
 
 components:
   schemas:
@@ -674,6 +1103,8 @@ components:
           type: string
           minLength: 3
           maxLength: 30
+        description:
+          type: string
     AdminUserCreate:
       type: object
       description: Fields required for admin to create a user.
@@ -727,6 +1158,25 @@ components:
         - current_password
         - new_password
         - new_password_confirmation
+    PasswordReset:
+      type: object
+      properties:
+        token:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        password_confirmation:
+          type: string
+          minLength: 8
+      required:
+        - token
+        - email
+        - password
+        - password_confirmation
     UserPublicProfile:
       type: object
       description: Data safe to show to any other user.
@@ -836,6 +1286,9 @@ components:
           maxLength: 255
         content_body:
           type: string
+        tags:
+          type: string
+          description: 'JSON string of tags'
       required:
         - title
         - content_body
@@ -847,6 +1300,8 @@ components:
           type: string
           maxLength: 255
         content_body:
+          type: string
+        tags:
           type: string
     Answer:
       type: object
@@ -874,9 +1329,12 @@ components:
       type: object
       description: 'Fields required to create a new answer.'
       properties:
+        question_id:
+          type: integer
         content_body:
           type: string
       required:
+        - question_id
         - content_body
     AnswerUpdate:
       type: object
@@ -886,6 +1344,32 @@ components:
           type: string
       required:
         - content_body
+    CommentCreate:
+      type: object
+      properties:
+        content_body:
+          type: string
+        question_id:
+          type: integer
+        answer_id:
+          type: integer
+      required:
+        - content_body
+    CommentUpdate:
+      type: object
+      properties:
+        content_body:
+          type: string
+      required:
+        - content_body
+    VoteCreate:
+      type: object
+      properties:
+        value:
+          type: integer
+          enum: [1, -1]
+      required:
+        - value
     ErrorResponse:
       type: object
       properties:
