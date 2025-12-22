@@ -226,6 +226,18 @@ CREATE TABLE admin_manage_reader (
     PRIMARY KEY (id_admin, id_reader, action_date)
 );
 
+CREATE TYPE AppealStatus AS ENUM ('pending', 'approved', 'rejected');
+
+CREATE TABLE appeal (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    reader_id BIGINT NOT NULL REFERENCES reader(id) ON DELETE CASCADE,
+    admin_id BIGINT REFERENCES administrator(id_reader) ON DELETE SET NULL,
+    reason TEXT NOT NULL,
+    status AppealStatus NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    reviewed_at TIMESTAMP WITH TIME ZONE
+);
+
 -- R21: admin_manage_tag
 CREATE TABLE admin_manage_tag (
     id_admin BIGINT NOT NULL REFERENCES administrator(id_reader),
