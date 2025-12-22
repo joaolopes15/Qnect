@@ -2,29 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Traits\ParsesSearchQueries;
 use App\Models\Question;
 use App\Repositories\QuestionRepository;
 use App\Repositories\TagRepository;
-use App\Services\SearchService;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
 use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class QuestionController extends Controller
 {
+    use ParsesSearchQueries;
+
     protected QuestionRepository $questionRepository;
+
     protected TagRepository $tagRepository;
-    protected SearchService $searchService;
 
     public function __construct(
         QuestionRepository $questionRepository,
-        TagRepository $tagRepository,
-        SearchService $searchService
+        TagRepository $tagRepository
     ) {
         $this->questionRepository = $questionRepository;
         $this->tagRepository = $tagRepository;
-        $this->searchService = $searchService;
     }
 
     public function index(Request $request)
@@ -40,18 +40,20 @@ class QuestionController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }
+
             return view('questions.index', [
                 'questions' => $questions,
-                'availableTags' => $tags
+                'availableTags' => $tags,
             ]);
         } catch (Exception $e) {
-            Log::error("Error fetching questions: " . $e->getMessage());
+            Log::error('Error fetching questions: '.$e->getMessage());
             if ($request->wantsJson()) {
                 return $this->sendError('Unable to load questions at this time.', [], 500);
             }
+
             return view('questions.index', [
                 'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
-                'availableTags' => collect()
+                'availableTags' => collect(),
             ])->withErrors('Unable to load questions at this time.');
         }
     }
@@ -61,33 +63,38 @@ class QuestionController extends Controller
         try {
             $perPage = $request->query('limit', 20);
             $sort = $request->query('sort', 'votes');
-            
+
             $rawQuery = $request->query('q') ?? $request->query('search', '');
-            $searchData = $this->searchService->parse($rawQuery);
-            
+            $searchData = $this->parseSearchQuery($rawQuery);
+
             $questions = $this->questionRepository->getFeed($perPage, $sort, $searchData);
-            
+
             $tags = $this->tagRepository->getAllOrdered();
 
             if ($request->wantsJson()) {
                 return $this->sendResponse($questions, 'Questions retrieved successfully.');
             }
 
-            return view('pages.popular', [
+            if ($request->ajax()) {
+                return view('questions.partials.list', ['questions' => $questions]);
+            }
+
+            return view('popular.index', [
                 'questions' => $questions,
                 'sort' => $sort,
-                'availableTags' => $tags
+                'availableTags' => $tags,
             ]);
 
         } catch (Exception $e) {
-            Log::error("Error fetching popular questions: " . $e->getMessage());
+            Log::error('Error fetching popular questions: '.$e->getMessage());
             if ($request->wantsJson()) {
                 return $this->sendError('Unable to load questions at this time.', [], 500);
             }
-            return view('pages.popular', [
+
+            return view('popular.index', [
                 'questions' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->query('limit', 20)),
                 'sort' => 'votes',
-                'availableTags' => collect()
+                'availableTags' => collect(),
             ])->withErrors('Unable to load questions at this time.');
         }
     }
@@ -97,7 +104,7 @@ class QuestionController extends Controller
         try {
             $question = $this->questionRepository->findByIdWithDetails($id);
 
-            if (!$question) {
+            if (! $question) {
                 if ($request->wantsJson()) {
                     return $this->sendError('Question not found.', [], 404);
                 }
@@ -112,12 +119,12 @@ class QuestionController extends Controller
 
             return view('questions.show', [
                 'question' => $question,
-                'answers'  => $question->answers, 
-                'availableTags' => $tags 
+                'answers' => $question->answers,
+                'availableTags' => $tags,
             ]);
 
         } catch (Exception $e) {
-            Log::error("Error fetching question {$id}: " . $e->getMessage());
+            Log::error("Error fetching question {$id}: ".$e->getMessage());
             if ($request->wantsJson()) {
                 return $this->sendError('Error fetching question.', [], 500);
             }
@@ -130,7 +137,7 @@ class QuestionController extends Controller
         $this->authorize('create', Question::class);
 
         $request->validate([
-            'title'        => 'required|string|max:255',
+            'title' => 'required|string|max:255',
             'content_body' => 'required|string',
         ]);
 
@@ -145,10 +152,11 @@ class QuestionController extends Controller
                 ->route('questions.show', $question->id)
                 ->with('success', 'Your question has been posted!');
         } catch (Exception $e) {
-            Log::error("Error creating question: " . $e->getMessage());
+            Log::error('Error creating question: '.$e->getMessage());
             if ($request->wantsJson()) {
                 return $this->sendError('An error occurred while posting your question.', [], 500);
             }
+
             return back()->withInput()->withErrors('An error occurred while posting your question.');
         }
     }
@@ -158,9 +166,9 @@ class QuestionController extends Controller
         $this->authorize('update', $question);
 
         $request->validate([
-            'title'        => 'sometimes|required|string|max:255',
+            'title' => 'sometimes|required|string|max:255',
             'content_body' => 'sometimes|required|string',
-            'tags'         => 'sometimes|required|string', 
+            'tags' => 'sometimes|required|string',
         ]);
 
         try {
@@ -168,7 +176,7 @@ class QuestionController extends Controller
 
             if ($request->wantsJson()) {
                 return $this->sendResponse([
-                    'title' => $question->title, 
+                    'title' => $question->title,
                     'body' => $question->content->content_body,
                     'tags' => $question->tags->pluck('name')->toArray(),
                 ], 'Question successfully updated!');
@@ -176,12 +184,13 @@ class QuestionController extends Controller
 
             return redirect()
                 ->route('questions.show', $question->id)
-                ->with('success', 'Question updated successfully!'); 
+                ->with('success', 'Question updated successfully!');
         } catch (Exception $e) {
-            Log::error("Error updating question {$question->id}: " . $e->getMessage());
+            Log::error("Error updating question {$question->id}: ".$e->getMessage());
             if ($request->wantsJson()) {
                 return $this->sendError('Update failed.', [], 500);
             }
+
             return back()->withErrors('An error occurred while updating the question.');
         }
     }
@@ -191,14 +200,14 @@ class QuestionController extends Controller
         try {
             $question = $this->questionRepository->find($id);
 
-            if (!$question) {
+            if (! $question) {
                 if ($request->wantsJson()) {
                     return $this->sendError('Question not found.', [], 404);
                 }
                 abort(404);
             }
 
-            $this->authorize('delete', $question); 
+            $this->authorize('delete', $question);
 
             $this->questionRepository->delete($question);
 
@@ -206,13 +215,14 @@ class QuestionController extends Controller
                 return $this->sendResponse([], 'Question deleted.');
             }
 
-            return redirect()->route('questions.list')
-                            ->with('success', 'Question deleted.');
+            return redirect()->route('home')
+                ->with('success', 'Question deleted.');
         } catch (Exception $e) {
-            Log::error("Error deleting question {$id}: " . $e->getMessage());
+            Log::error("Error deleting question {$id}: ".$e->getMessage());
             if ($request->wantsJson()) {
                 return $this->sendError('Unable to delete question.', [], 500);
             }
+
             return back()->withErrors('Unable to delete question.');
         }
     }
@@ -220,10 +230,10 @@ class QuestionController extends Controller
     public function toggleFollow(Request $request, Question $question)
     {
         $user = auth()->user();
-        
+
         try {
             $isFollowing = $user->isFollowingQuestion($question->id);
-            
+
             if ($isFollowing) {
                 $user->followedQuestions()->detach($question->id);
                 $message = 'You have unfollowed this question.';
@@ -233,26 +243,26 @@ class QuestionController extends Controller
                 $message = 'You are now following this question. You will be notified when new answers are posted.';
                 $newFollowingState = true;
             }
-            
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
                     'message' => $message,
-                    'isFollowing' => $newFollowingState
+                    'isFollowing' => $newFollowingState,
                 ]);
             }
-            
+
             return back()->with('success', $message);
         } catch (Exception $e) {
-            Log::error("Error toggling follow for question {$question->id}: " . $e->getMessage());
-            
+            Log::error("Error toggling follow for question {$question->id}: ".$e->getMessage());
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Failed to update follow status.'
+                    'message' => 'Failed to update follow status.',
                 ], 500);
             }
-            
+
             return back()->withErrors('Failed to update follow status.');
         }
     }

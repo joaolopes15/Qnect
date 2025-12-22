@@ -31,6 +31,7 @@ class UserController extends Controller
             if ($request->wantsJson()) {
                 return $this->sendError('The requested user profile does not exist.', [], 404);
             }
+
             return redirect()->back()->with('error', 'The requested user profile does not exist.');
         }
 
@@ -49,7 +50,7 @@ class UserController extends Controller
         $questions = $this->userRepository->getAllUserQuestions($user);
         $answers = $this->userRepository->getAllUserAnswers($user);
 
-        return view('pages.profile', [
+        return view('profile.show', [
             'user' => $user,
             'questions' => $questions,
             'answers' => $answers,

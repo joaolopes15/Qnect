@@ -1,12 +1,17 @@
 @php
-    $navLinks = [
-        [
+    $mainNavLinks = [];
+
+    if (auth()->check()) {
+        $mainNavLinks[] = [
             'name' => 'Home',
-            'route' => route('questions.list'),
-            'active' => request()->routeIs('questions.list') || request()->routeIs('questions.show'),
+            'route' => route('home'),
+            'active' => request()->routeIs('home') || request()->routeIs('questions.show'),
             'icon' =>
                 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house-icon lucide-house w-5 h-5"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
-        ],
+        ];
+    }
+
+    $mainNavLinks = array_merge($mainNavLinks, [
         [
             'name' => 'Popular',
             'route' => route('questions.popular'),
@@ -17,7 +22,7 @@
         [
             'name' => 'Search',
             'route' => route('search'),
-            'active' => request()->routeIs('search'),
+            'active' => request()->routeIs('search*'),
             'icon' =>
                 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-icon lucide-search w-5 h-5"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>',
         ],
@@ -28,10 +33,10 @@
             'icon' =>
                 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag-icon lucide-tag w-5 h-5"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>',
         ],
-    ];
+    ]);
 
     if (auth()->check()) {
-        $navLinks[] = [
+        $mainNavLinks[] = [
             'name' => 'Notifications',
             'route' => route('notifications.index'),
             'active' => request()->routeIs('notifications.*'),
@@ -41,15 +46,47 @@
         ];
     }
 
+    $adminLinks = [];
     if (auth()->check() && auth()->user()->isAdmin()) {
-        $navLinks[] = [
-            'name' => 'Admin Panel',
-            'route' => route('admin.index'),
-            'active' => request()->routeIs('admin.*'),
+        $adminLinks[] = [
+            'name' => 'Users',
+            'route' => route('admin.users.index'),
+            'active' => request()->routeIs('admin.users.*'),
             'icon' =>
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-icon lucide-shield w-5 h-5"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-icon lucide-users w-5 h-5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        ];
+        $adminLinks[] = [
+            'name' => 'Tags',
+            'route' => route('admin.tags.index'),
+            'active' => request()->routeIs('admin.tags.*'),
+            'icon' =>
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tags-icon lucide-tags w-5 h-5"><path d="m15 5 6.3 6.3a2.4 2.4 0 0 1 0 3.4L17 19"/><path d="M9.586 5.586A2 2 0 0 0 8.172 5H3a1 1 0 0 0-1 1v5.172a2 2 0 0 0 .586 1.414L8.29 18.29a2.426 2.426 0 0 0 3.42 0l3.58-3.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="6.5" cy="9.5" r=".5" fill="currentColor"/></svg>',
         ];
     }
+
+    $infoLinks = [
+        [
+            'name' => 'About Us',
+            'route' => route('about'),
+            'active' => request()->routeIs('about'),
+            'icon' =>
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info w-5 h-5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+        ],
+        [
+            'name' => 'Main Features',
+            'route' => route('features'),
+            'active' => request()->routeIs('features'),
+            'icon' =>
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles w-5 h-5"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>',
+        ],
+        [
+            'name' => 'Contact',
+            'route' => route('contact'),
+            'active' => request()->routeIs('contact'),
+            'icon' =>
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail w-5 h-5"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+        ],
+    ];
 @endphp
 
 <aside id="sidebar"
@@ -57,7 +94,7 @@
     <div class="h-full flex flex-col">
         <div class="px-4 py-4 border-b border-gray-100 flex items-center justify-between">
             <h1 class="text-xl font-bold text-gray-800">
-                <a href="{{ route('questions.list') }}" class="hover:text-brand-600 transition">
+                <a href="{{ route('home') }}" class="hover:text-brand-600 transition">
                     {{ config('app.name', 'Qnect') }}
                 </a>
             </h1>
@@ -74,33 +111,62 @@
         </div>
 
         <nav class="flex-1 overflow-y-auto px-3 py-4">
-            <ul class="space-y-1">
-                @foreach ($navLinks as $link)
-                    <li>
-                        <a href="{{ $link['route'] }}"
-                            class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 {{ $link['active'] ? 'bg-brand-50 font-medium' : '' }}">
-                            @if (isset($link['badge']) && $link['badge'] > 0)
-                                <div class="relative">
+            <div class="mb-4">
+                <ul class="space-y-1">
+                    @foreach ($mainNavLinks as $link)
+                        <li>
+                            <a href="{{ $link['route'] }}"
+                                class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 {{ $link['active'] ? 'bg-brand-50 font-medium' : '' }}">
+                                @if (isset($link['badge']) && $link['badge'] > 0)
+                                    <div class="relative">
+                                        {!! $link['icon'] !!}
+                                        <span
+                                            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
+                                            {{ $link['badge'] > 99 ? '99+' : $link['badge'] }}
+                                        </span>
+                                    </div>
+                                @else
                                     {!! $link['icon'] !!}
-                                    <span
-                                        class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
-                                        {{ $link['badge'] > 99 ? '99+' : $link['badge'] }}
-                                    </span>
-                                </div>
-                            @else
-                                {!! $link['icon'] !!}
-                            @endif
-                            <span>{{ $link['name'] }}</span>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
-        </nav>
+                                @endif
+                                <span>{{ $link['name'] }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
 
-        <div class="px-3 py-3 text-xs text-gray-500 text-center">
-            <span class="mt-1">{{ config('app.name', 'Qnect') }} &copy; {{ date('Y') }} • <a
-                    href="{{ route('about') }}" class="hover:text-brand-600 transition-colors">About Us</a></span>
-        </div>
+            @if (count($adminLinks) > 0)
+                <div class="mb-4">
+                    <h3 class="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">Management</h3>
+                    <ul class="space-y-1">
+                        @foreach ($adminLinks as $link)
+                            <li>
+                                <a href="{{ $link['route'] }}"
+                                    class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 {{ $link['active'] ? 'bg-brand-50 font-medium' : '' }}">
+                                    {!! $link['icon'] !!}
+                                    <span>{{ $link['name'] }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="mb-4">
+                <h3 class="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">Info</h3>
+                <ul class="space-y-1">
+                    @foreach ($infoLinks as $link)
+                        <li>
+                            <a href="{{ $link['route'] }}"
+                                class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-brand-50 {{ $link['active'] ? 'bg-brand-50 font-medium' : '' }}">
+                                {!! $link['icon'] !!}
+                                <span>{{ $link['name'] }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </nav>
 
         <div class="px-3 py-4 border-t border-gray-100">
             <div class="flex items-center justify-between gap-2">

@@ -21,12 +21,49 @@ class GoogleController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
+    public function redirectForLink()
+    {
+        session(['google_link_intent' => true]);
+        session(['google_link_user_id' => Auth::id()]);
+
+        return Socialite::driver('google')->redirect();
+    }
+
     public function callbackGoogle()
     {
         try {
             $google_user = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
+            session()->forget(['google_link_intent', 'google_link_user_id']);
+
             return redirect('/login')->with('error', 'Google authentication failed.');
+        }
+
+        $isLinkIntent = session('google_link_intent', false);
+        $linkUserId = session('google_link_user_id');
+        session()->forget(['google_link_intent', 'google_link_user_id']);
+
+        if ($isLinkIntent && $linkUserId) {
+            $user = User::find($linkUserId);
+
+            if (! $user) {
+                return redirect('/login')->with('error', 'User session expired. Please login again.');
+            }
+
+            $existingUser = User::where('id_oauth', $google_user->getId())->first();
+
+            if ($existingUser && $existingUser->id !== $user->id) {
+                return redirect()->route('profile.edit')->with('error', 'This Google account is already connected to another user.');
+            }
+
+            $user->id_oauth = $google_user->getId();
+            $user->save();
+
+            if (! Auth::check()) {
+                Auth::login($user);
+            }
+
+            return redirect()->route('profile.edit')->with('success', 'Google account connected successfully.');
         }
 
         if (Auth::check()) {
@@ -73,7 +110,7 @@ class GoogleController extends Controller
             if ($user->isDeleted()) {
                 return redirect('/login')->with('error', 'This account has been deleted.');
             }
-            
+
             Auth::login($user);
         }
 

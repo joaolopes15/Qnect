@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Repositories\CommentRepository;
 use App\Models\Comment;
+use App\Repositories\CommentRepository;
 use Illuminate\Http\Request;
 
 class CommentController extends Controller
@@ -16,13 +16,16 @@ class CommentController extends Controller
         $this->comments = $comments;
     }
 
-    public function storeAnswerComment(Request $request, int $answerId)
+    public function store(Request $request)
     {
         $this->authorize('create', Comment::class);
 
-        $request->validate(['content_body' => 'required|string|max:1000']);
+        $request->validate([
+            'answer_id' => 'required|integer|exists:answer,id',
+            'content_body' => 'required|string|max:1000',
+        ]);
 
-        $comment = $this->comments->createForAnswer($request->content_body, $answerId);
+        $comment = $this->comments->createForAnswer($request->content_body, $request->answer_id);
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -35,14 +38,14 @@ class CommentController extends Controller
                     'update_url' => route('comments.update', $comment->id),
                     'delete_url' => route('comments.destroy', $comment->id),
                 ],
-                'html' => view('partials.comment', ['comment' => $comment])->render(),
+                'html' => view('questions.partials.comment', ['comment' => $comment])->render(),
             ]);
         }
 
         return back()->with('success', 'Comment added.');
     }
 
-    public function storeCommentReply(Request $request, int $commentId)
+    public function storeReply(Request $request, int $commentId)
     {
         $this->authorize('create', Comment::class);
 
@@ -61,7 +64,7 @@ class CommentController extends Controller
                     'update_url' => route('comments.update', $comment->id),
                     'delete_url' => route('comments.destroy', $comment->id),
                 ],
-                'html' => view('partials.comment', ['comment' => $comment])->render(),
+                'html' => view('questions.partials.comment', ['comment' => $comment])->render(),
             ]);
         }
 

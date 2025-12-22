@@ -2,10 +2,11 @@
 
 namespace App\Repositories;
 
+use App\Models\NewVoteNotification;
 use App\Models\Notification;
 use App\Models\Vote;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class VoteRepository extends BaseRepository
 {
@@ -31,18 +32,13 @@ class VoteRepository extends BaseRepository
 
             if ($existingVote) {
                 if ($existingVote->value === $voteValue) {
-                    $voteNotification = DB::table('new_vote_notification')
-                        ->where('id_vote', $existingVote->id)
-                        ->first();
-                    
+                    $voteNotification = NewVoteNotification::where('id_vote', $existingVote->id)->first();
+
                     if ($voteNotification) {
-                        DB::table('new_vote_notification')
-                            ->where('id_vote', $existingVote->id)
-                            ->delete();
-                        
+                        $voteNotification->delete();
                         Notification::where('id', $voteNotification->id)->delete();
                     }
-                    
+
                     $existingVote->delete();
                     $action = 'removed';
                 } else {
@@ -83,16 +79,13 @@ class VoteRepository extends BaseRepository
 
     private function updateVoteNotificationTimestamp(int $voteId): void
     {
-        $voteNotification = DB::table('new_vote_notification')
-            ->where('id_vote', $voteId)
-            ->first();
-        
+        $voteNotification = NewVoteNotification::where('id_vote', $voteId)->first();
+
         if ($voteNotification) {
-            DB::table('notification')
-                ->where('id', $voteNotification->id)
+            Notification::where('id', $voteNotification->id)
                 ->update([
-                    'date' => DB::raw('NOW()'),
-                    'is_read' => false
+                    'date' => now(),
+                    'is_read' => false,
                 ]);
         }
     }
@@ -108,7 +101,7 @@ class VoteRepository extends BaseRepository
     public function getUserVote(int $contentId, ?int $userId = null): ?string
     {
         $userId = $userId ?? Auth::id();
-        
+
         $vote = $this->model
             ->where('id_voter', $userId)
             ->where('id_content', $contentId)

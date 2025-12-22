@@ -11,14 +11,22 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TagController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VoteController;
-use App\Http\Controllers\TagController;
+use App\Http\Middleware\EnsureUserIsAdmin;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/questions')->name('home');
+// Home Route
+Route::get('/', function () {
+    if (Auth::check()) {
+        return app(QuestionController::class)->index(request());
+    }
+    return redirect()->route('questions.popular');
+})->name('home');
 
-// Auth related endpoints
+// Authentication Routes
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'loginForm')->name('login');
     Route::post('/login', 'login');
@@ -30,76 +38,77 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('/reset-password', 'resetPassword')->name('password.reset');
 });
 
-// Password recovery email
 Route::post('/recover-password', [MailController::class, 'sendPasswordRecovery'])->name('sendPasswordRecoveryEmail');
 
+// Google OAuth Routes
 Route::controller(GoogleController::class)->group(function () {
     Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/link', 'redirectForLink')->name('google-link')->middleware('auth');
     Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
     Route::delete('auth/google/disconnect', 'disconnectGoogle')->name('google.disconnect')->middleware('auth');
 });
 
-// User related endpoints
+// User Routes
 Route::controller(UserController::class)->group(function () {
     Route::get('/users', 'index')->name('users.index');
     Route::get('/users/{user}', 'show')->name('users.show');
 });
 
-// Profile related endpoints
-Route::controller(ProfileController::class)->group(function () {
+// Profile Routes (Authenticated)
+Route::controller(ProfileController::class)->middleware('auth')->group(function () {
     Route::get('/profile', 'show')->name('profile.show');
     Route::get('/profile/edit', 'edit')->name('profile.edit');
     Route::patch('/profile', 'update')->name('profile.update');
     Route::put('/profile/password', 'updatePassword')->name('profile.update.password');
     Route::post('/profile/picture', 'updateProfilePicture')->name('profile.update.picture');
     Route::delete('/profile', 'destroy')->name('profile.destroy');
-})->middleware('auth');
+});
 
-// Question related endpoints
+// Question Routes
 Route::controller(QuestionController::class)->group(function () {
-    Route::get('/questions', 'index')->name('questions.list');
+    // Public routes
     Route::get('/popular', 'popular')->name('questions.popular');
     Route::get('/questions/{id}', 'show')->name('questions.show');
+
+    // Authenticated routes
+    Route::middleware('auth')->group(function () {
+        Route::post('/questions', 'store')->name('questions.store');
+        Route::patch('/questions/{question}', 'update')->name('questions.update');
+        Route::delete('/questions/{question}', 'destroy')->name('questions.destroy');
+        Route::post('/questions/{question}/follow', 'toggleFollow')->name('questions.follow');
+    });
 });
 
-Route::controller(QuestionController::class)->group(function () {
-    Route::post('/questions', 'store')->name('questions.store');
-    Route::patch('questions/{question}', 'update')->name('questions.update');
-    Route::delete('/questions/{question}', 'destroy')->name('questions.destroy');
-    Route::post('/questions/{question}/follow', 'toggleFollow')->name('questions.follow'); 
-})->middleware('auth');
-
-// Tag related endpoints
-Route::controller(TagController::class)->group(function () {
-    Route::get('/tags', 'index')->name('tags.index');
-    Route::post('/tags/{tag}/follow', 'toggleFollow')->name('tags.follow');
-})->middleware('auth');
-
-// Answer related endpoints
-
-Route::controller(AnswerController::class)->group(function () {
-    Route::post('/questions/{question}/answers', 'store')->name('answers.store');
+// Answer Routes (Authenticated)
+Route::controller(AnswerController::class)->middleware('auth')->group(function () {
+    Route::post('/answers', 'store')->name('answers.store');
     Route::patch('/answers/{answer}', 'update')->name('answers.update');
-    Route::delete('/questions/{question}/answers/{answer}', 'destroy')->name('answers.destroy');
+    Route::delete('/answers/{answer}', 'destroy')->name('answers.destroy');
     Route::post('/answers/{answer}/accept', 'accept')->name('answers.accept');
     Route::delete('/answers/{answer}/accept', 'unaccept')->name('answers.unaccept');
-})->middleware('auth');
-
-// Vote related endpoints
-Route::controller(VoteController::class)->group(function () {
-    Route::post('/answers/{answer}/vote', 'voteAnswer')->name('answers.vote');
-    Route::post('/questions/{question}/vote', 'voteQuestion')->name('questions.vote');
-})->middleware('auth');
-
-// Comment related endpoints
-Route::controller(CommentController::class)->middleware('auth')->group(function () {
-    Route::post('/answers/{answer}/comments', 'storeAnswerComment')->name('answers.comments.store');
-    Route::post('/comments/{comment}/comments', 'storeCommentReply')->name('comments.comments.store');
-    Route::patch('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
-    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
 
-// Notification related endpoints
+// Comment Routes (Authenticated)
+Route::controller(CommentController::class)->middleware('auth')->group(function () {
+    Route::post('/comments', 'store')->name('comments.store');
+    Route::post('/comments/{comment}/reply', 'storeReply')->name('comments.reply');
+    Route::patch('/comments/{comment}', 'update')->name('comments.update');
+    Route::delete('/comments/{comment}', 'destroy')->name('comments.destroy');
+});
+
+// Vote Routes (Authenticated)
+Route::controller(VoteController::class)->middleware('auth')->group(function () {
+    Route::post('/questions/{question}/vote', 'voteQuestion')->name('questions.vote');
+    Route::post('/answers/{answer}/vote', 'voteAnswer')->name('answers.vote');
+});
+
+// Tag Routes
+Route::controller(TagController::class)->group(function () {
+    Route::get('/tags', 'index')->name('tags.index');
+    Route::post('/tags/{tag}/follow', 'toggleFollow')->name('tags.follow')->middleware('auth');
+});
+
+// Notification Routes (Authenticated)
 Route::controller(NotificationController::class)->middleware('auth')->group(function () {
     Route::get('/notifications', 'index')->name('notifications.index');
     Route::post('/notifications/{notification}/read', 'markAsRead')->name('notifications.read');
@@ -108,39 +117,45 @@ Route::controller(NotificationController::class)->middleware('auth')->group(func
     Route::get('/notifications/unread-count', 'unreadCount')->name('notifications.unreadCount');
 });
 
-// Admin related endpoints
-Route::controller(AdminController::class)
-    ->prefix('admin')
-    ->name('admin.')
-    ->middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])
-    ->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::post('/users', 'storeUser')->name('users.store');
-        Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
-        Route::patch('/users/{user}', 'updateUser')->name('users.update');
-        Route::delete('/users/{user}', 'deleteUser')->name('users.destroy');
-        Route::post('/users/{user}/make-moderator', 'makeModerator')->name('users.make-moderator');
-        Route::post('/users/{user}/make-administrator', 'makeAdministrator')->name('users.make-administrator');
-        Route::delete('/users/{user}/remove-moderator', 'removeModerator')->name('users.remove-moderator');
-        Route::delete('/users/{user}/remove-administrator', 'removeAdministrator')->name('users.remove-administrator');
-        Route::post('/users/{user}/ban', 'banUser')->name('users.ban');
-        Route::post('/users/{user}/unban', 'unbanUser')->name('users.unban');
-
-        Route::get('/tags', [App\Http\Controllers\TagController::class, 'adminIndex'])->name('tags.index');
-        Route::post('/tags', [App\Http\Controllers\TagController::class, 'store'])->name('tags.store');
-        Route::delete('/tags/{tag}', [App\Http\Controllers\TagController::class, 'destroy'])->name('tags.destroy');
-    });
-
-// File related endpoints
-Route::post('/file/upload', [FileController::class, 'upload']);
-
-Route::get('/about', function () {
-    return view('pages.about');
-})->name('about');
-
-// Search related endpoints
+// Search Routes
 Route::controller(SearchController::class)->group(function () {
     Route::get('/search', 'show')->name('search');
     Route::get('/search/results', 'results')->name('search.results');
     Route::get('/search/autocomplete', 'autocomplete')->name('search.autocomplete');
 });
+
+// File Upload Routes
+Route::post('/file/upload', [FileController::class, 'upload'])->name('files.upload')->middleware('auth');
+
+// Static Pages
+Route::get('/about', fn() => view('static.about'))->name('about');
+Route::get('/features', fn() => view('static.features'))->name('features');
+Route::get('/contact', fn() => view('static.contact'))->name('contact');
+
+// Admin Routes
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', EnsureUserIsAdmin::class])
+    ->group(function () {
+        // User Management
+        Route::controller(AdminController::class)->group(function () {
+            Route::get('/users', 'usersIndex')->name('users.index');
+            Route::post('/users', 'storeUser')->name('users.store');
+            Route::get('/users/{user}/edit', 'editUserPage')->name('users.edit');
+            Route::patch('/users/{user}', 'updateUser')->name('users.update');
+            Route::delete('/users/{user}', 'deleteUser')->name('users.destroy');
+            Route::post('/users/{user}/make-moderator', 'makeModerator')->name('users.make-moderator');
+            Route::post('/users/{user}/make-administrator', 'makeAdministrator')->name('users.make-administrator');
+            Route::delete('/users/{user}/remove-moderator', 'removeModerator')->name('users.remove-moderator');
+            Route::delete('/users/{user}/remove-administrator', 'removeAdministrator')->name('users.remove-administrator');
+            Route::post('/users/{user}/ban', 'banUser')->name('users.ban');
+            Route::post('/users/{user}/unban', 'unbanUser')->name('users.unban');
+        });
+
+        // Tag Management
+        Route::controller(TagController::class)->group(function () {
+            Route::get('/tags', 'adminIndex')->name('tags.index');
+            Route::post('/tags', 'store')->name('tags.store');
+            Route::delete('/tags/{tag}', 'destroy')->name('tags.destroy');
+        });
+    });

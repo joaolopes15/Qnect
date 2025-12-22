@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Events\NewAnswerNotification as NewAnswerEvent;
+use App\Models\AcceptedAnswer;
 use App\Models\Answer;
 use App\Models\Content;
 use App\Models\Notification;
@@ -24,23 +25,23 @@ class AnswerRepository extends BaseRepository
             $timestamp = now();
 
             $content = Content::create([
-                'content_body'     => $data['content_body'],
-                'id_author'        => Auth::id(),
-                'creation_date'    => $timestamp,
+                'content_body' => $data['content_body'],
+                'id_author' => Auth::id(),
+                'creation_date' => $timestamp,
                 'last_edited_date' => $timestamp,
-                'id_last_editor'   => Auth::id(),
-                'is_deleted'       => false,
+                'id_last_editor' => Auth::id(),
+                'is_deleted' => false,
             ]);
 
             $answer = $this->model->create([
-                'id'          => $content->id,
+                'id' => $content->id,
                 'id_question' => $questionId,
             ]);
 
             Vote::create([
-                'value'      => '+1',             
-                'date'       => $timestamp,
-                'id_voter'   => Auth::id(),
+                'value' => '+1',
+                'date' => $timestamp,
+                'id_voter' => Auth::id(),
                 'id_content' => $content->id,
             ]);
 
@@ -66,7 +67,7 @@ class AnswerRepository extends BaseRepository
                 }
             }
         } catch (\Exception $e) {
-            \Log::error('Failed to broadcast answer notification: ' . $e->getMessage());
+            \Log::error('Failed to broadcast answer notification: '.$e->getMessage());
         }
     }
 
@@ -74,23 +75,23 @@ class AnswerRepository extends BaseRepository
     {
         return DB::transaction(function () use ($model, $data) {
             $contentData = [
-                'last_edited_date' => now(),
-                'id_last_editor'   => Auth::id(),
+                'id_last_editor' => Auth::id(),
             ];
             if (isset($data['content_body'])) {
                 $contentData['content_body'] = $data['content_body'];
             }
+
             return $model->content->update($contentData);
-        }); 
+        });
     }
 
     public function delete(Model $model): bool
     {
         return DB::transaction(function () use ($model) {
             return $model->content->update([
-                'is_deleted'       => true,
-                'content_body'     => '[deleted]',
-                'id_last_editor'   => Auth::id(),
+                'is_deleted' => true,
+                'content_body' => '[deleted]',
+                'id_last_editor' => Auth::id(),
                 'last_edited_date' => now(),
             ]);
         });
@@ -100,33 +101,27 @@ class AnswerRepository extends BaseRepository
     {
         return $this->model
             ->with([
-                'content.author',      
-                'question.content',     
-                'votes',                
-                'comments.content.author', 
-                'comments.votes',          
-                'comments.replies.content.author', 
-                'comments.replies.votes'
+                'content.author',
+                'question.content',
+                'votes',
+                'comments.content.author',
+                'comments.votes',
+                'comments.replies.content.author',
+                'comments.replies.votes',
             ])
             ->find($id);
     }
 
     public function acceptAnswer(int $questionId, int $answerId): bool
     {
-        return DB::table('accepted_answer')->upsert(
-            [
-                'question_id' => $questionId,
-                'answer_id' => $answerId,
-            ],
-            ['question_id'],
-            ['answer_id']
-        ) > 0;
+        return AcceptedAnswer::updateOrCreate(
+            ['question_id' => $questionId],
+            ['answer_id' => $answerId]
+        ) !== null;
     }
 
     public function unacceptAnswer(int $questionId): bool
     {
-        return DB::table('accepted_answer')
-            ->where('question_id', $questionId)
-            ->delete() > 0;
+        return AcceptedAnswer::where('question_id', $questionId)->delete() > 0;
     }
 }

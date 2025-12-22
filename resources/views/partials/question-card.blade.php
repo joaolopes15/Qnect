@@ -38,7 +38,7 @@
                 onclick="event.stopPropagation();">{{ $tag->name }}</a>
         @endforeach
     </section>
-    <footer class="flex flex-row space-x-2 relative z-10 w-fit">
+    <footer class="flex flex-wrap gap-2 relative z-10">
         @can('vote', $question)
             @php
                 $voteCount = $question->vote_count ?? 0;
@@ -46,8 +46,10 @@
                 $voteStyle = '';
                 if ($voteCount > 0) {
                     $voteStyle = 'bg-brand-50 text-brand-600';
-                } elseif ($voteCount <= 0) {
+                } elseif ($voteCount < 0) {
                     $voteStyle = 'bg-red-50 text-red-600';
+                } else {
+                    $voteStyle = 'bg-gray-100 text-gray-700';
                 }
             @endphp
             <div class="vote-btn question-upvote-btn px-2 py-1 rounded-md flex flex-row space-x-1 {{ $userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} text-xs cursor-pointer transition-colors"
@@ -77,7 +79,7 @@
             </div>
         @endcan
         <div class="px-2 py-1 rounded-md flex flex-row space-x-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors"
-            onclick="navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}').then(() => window.showToast('Link copied to clipboard!', 'info'))">
+            onclick="event.stopPropagation(); navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}').then(() => window.showToast('Link copied to clipboard!', 'info'))">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="lucide lucide-share2-icon lucide-share-2 w-4 h-4">

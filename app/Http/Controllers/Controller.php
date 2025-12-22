@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Routing\Controller as BaseController;
-use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Foundation\Validation\ValidatesRequests;
+use Illuminate\Routing\Controller as BaseController;
 
 abstract class Controller extends BaseController
 {
@@ -13,15 +13,15 @@ abstract class Controller extends BaseController
     /**
      * Send a success response.
      *
-     * @param mixed $result
-     * @param string $message
+     * @param  mixed  $result
+     * @param  string  $message
      * @return \Illuminate\Http\JsonResponse
      */
     public function sendResponse($result, $message)
     {
         $response = [
             'success' => true,
-            'data'    => $result,
+            'data' => $result,
             'message' => $message,
         ];
 
@@ -31,9 +31,9 @@ abstract class Controller extends BaseController
     /**
      * Send an error response.
      *
-     * @param string $error
-     * @param array $errorMessages
-     * @param int $code
+     * @param  string  $error
+     * @param  array  $errorMessages
+     * @param  int  $code
      * @return \Illuminate\Http\JsonResponse
      */
     public function sendError($error, $errorMessages = [], $code = 404)
@@ -43,7 +43,7 @@ abstract class Controller extends BaseController
             'message' => $error,
         ];
 
-        if (!empty($errorMessages)) {
+        if (! empty($errorMessages)) {
             $response['data'] = $errorMessages;
         }
 

@@ -27,15 +27,7 @@
         </main>
     </div>
 
-    <!-- Mobile sidebar opener (floating) -->
-    <button id="sidebarOpen"
-        class="md:hidden fixed bottom-4 right-4 z-50 p-3 rounded-full shadow-lg bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        aria-label="Open menu">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-            stroke="currentColor" class="w-6 h-6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
-        </svg>
-    </button>
+
 
     <div id="toast-root"
         class="fixed bottom-4 right-4 z-[9999] space-y-2 flex flex-col items-end pointer-events-none">

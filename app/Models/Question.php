@@ -4,13 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Question extends Model
 {
     protected $table = 'question';
+
     protected $primaryKey = 'id';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -42,30 +45,26 @@ class Question extends Model
     {
         return $this->belongsToMany(User::class, 'reader_question_follow', 'id_question', 'id_reader');
     }
-    
+
+    public function acceptedAnswerRecord(): HasOne
+    {
+        return $this->hasOne(AcceptedAnswer::class, 'question_id');
+    }
+
     public function acceptedAnswer(): ?Answer
     {
-        return Answer::whereHas('question', function ($q) {
-            $q->where('id', $this->id);
-        })->whereExists(function ($query) {
-            $query->selectRaw(1)
-                ->from('accepted_answer')
-                ->whereColumn('accepted_answer.answer_id', 'answer.id')
-                ->where('accepted_answer.question_id', $this->id);
-        })->first();
+        $record = $this->acceptedAnswerRecord;
+
+        return $record ? Answer::find($record->answer_id) : null;
     }
 
     public function hasAcceptedAnswer(): bool
     {
-        return \DB::table('accepted_answer')
-            ->where('question_id', $this->id)
-            ->exists();
+        return $this->acceptedAnswerRecord()->exists();
     }
 
     public function getAcceptedAnswerId(): ?int
     {
-        return \DB::table('accepted_answer')
-            ->where('question_id', $this->id)
-            ->value('answer_id');
+        return $this->acceptedAnswerRecord?->answer_id;
     }
 }

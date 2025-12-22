@@ -3,14 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo; 
-use Illuminate\Database\Eloquent\Relations\HasMany;   
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Answer extends Model
 {
     protected $table = 'answer';
+
     protected $primaryKey = 'id';
-    public $incrementing = true; 
+
+    public $incrementing = true;
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -40,8 +43,7 @@ class Answer extends Model
 
     public function isAccepted(): bool
     {
-        return \DB::table('accepted_answer')
-            ->where('question_id', $this->id_question)
+        return AcceptedAnswer::where('question_id', $this->id_question)
             ->where('answer_id', $this->id)
             ->exists();
     }

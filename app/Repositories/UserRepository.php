@@ -29,7 +29,7 @@ class UserRepository extends BaseRepository
 
         return $this->model
             ->where('username', 'NOT LIKE', 'deleted-%')
-            ->where('username', 'ILIKE', '%' . $term . '%')
+            ->where('username', 'ILIKE', '%'.$term.'%')
             ->limit($limit)
             ->get();
     }
@@ -42,7 +42,7 @@ class UserRepository extends BaseRepository
 
         return $this->model
             ->where('username', 'NOT LIKE', 'deleted-%')
-            ->where('username', 'ILIKE', '%' . $term . '%')
+            ->where('username', 'ILIKE', '%'.$term.'%')
             ->paginate($perPage, ['*'], 'users_page')
             ->withQueryString();
     }
@@ -128,8 +128,8 @@ class UserRepository extends BaseRepository
     public function deleteAccount(User $user): bool
     {
         $data = [
-            'username' => 'deleted-' . $user->id,
-            'email' => $user->email . '-deleted',
+            'username' => 'deleted-'.$user->id,
+            'email' => $user->email.'-deleted',
             'password' => null,
             'profile_picture' => null,
             'id_oauth' => null,

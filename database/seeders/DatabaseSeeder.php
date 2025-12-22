@@ -30,6 +30,6 @@ class DatabaseSeeder extends Seeder
         DB::unprepared($sql);
 
         // Show a message in the Artisan console
-        $this->command?->info('Database seeded using schema: ' . ($schema ?? 'thingy (default)'));
+        $this->command?->info('Database seeded using schema: '.($schema ?? 'thingy (default)'));
     }
 }

@@ -3,13 +3,12 @@
 namespace App\Models;
 
 use App\Http\Controllers\FileController;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
@@ -36,7 +35,7 @@ class User extends Authenticatable
         'profile_picture',
         'registration_date',
         'is_banned',
-        'id_oauth' 
+        'id_oauth',
     ];
 
     /**
@@ -74,12 +73,12 @@ class User extends Authenticatable
 
     public function questions(): Builder
     {
-        return Question::whereHas('content', fn($q) => $q->where('id_author', $this->id));
+        return Question::whereHas('content', fn ($q) => $q->where('id_author', $this->id));
     }
 
     public function answers(): Builder
     {
-        return Answer::whereHas('content', fn($q) => $q->where('id_author', $this->id));
+        return Answer::whereHas('content', fn ($q) => $q->where('id_author', $this->id));
     }
 
     public function getRouteKeyName(): string
@@ -116,7 +115,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Question::class, 'reader_question_follow', 'id_reader', 'id_question');
     }
-    
+
     public function isFollowingQuestion($questionId): bool
     {
         return $this->followedQuestions()->where('question.id', $questionId)->exists();
@@ -126,7 +125,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Tag::class, 'reader_tag_follow', 'id_reader', 'id_tag');
     }
-    
+
     public function isFollowingTag($tagId): bool
     {
         return $this->followedTags()->where('tag.id', $tagId)->exists();
@@ -147,17 +146,18 @@ class User extends Authenticatable
                 'voteNotification.vote.voter',
                 'voteNotification.vote.content.question',
                 'voteNotification.vote.content.answer',
-                'badgeNotification'
+                'badgeNotification',
             ])
             ->get();
-        
+
         return $notifications->filter(function ($notification) {
             $notificationRepo = app(\App\Repositories\NotificationRepository::class);
             $data = $notificationRepo->getNotificationDisplayData($notification);
+
             return $data !== null;
         })->count();
     }
-    
+
     public function isDeleted(): bool
     {
         return str_starts_with($this->username, 'deleted-');
@@ -166,5 +166,19 @@ class User extends Authenticatable
     public function isBanned(): bool
     {
         return $this->is_banned;
+    }
+
+    public function getReputation(): int
+    {
+        return $this->content()
+            ->where(function ($query) {
+                $query->whereHas('question')
+                    ->orWhereHas('answer');
+            })
+            ->with('votes')
+            ->get()
+            ->sum(function ($content) {
+                return $content->votes->sum(fn($vote) => $vote->value === '+1' ? 1 : -1);
+            });
     }
 }

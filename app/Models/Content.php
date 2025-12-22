@@ -4,15 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Content extends Model
 {
     protected $table = 'content';
+
     protected $primaryKey = 'id';
+
     public $timestamps = false;
+
     public $incrementing = true;
 
     protected $fillable = [
@@ -21,7 +23,7 @@ class Content extends Model
         'creation_date',
         'last_edited_date',
         'id_last_editor',
-        'is_deleted'
+        'is_deleted',
     ];
 
     protected function casts(): array

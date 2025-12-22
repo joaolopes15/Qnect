@@ -14,6 +14,7 @@ class NewAnswerNotification implements ShouldBroadcast
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public $notification;
+
     public $data;
 
     public function __construct(Notification $notification, array $data)
@@ -22,16 +23,16 @@ class NewAnswerNotification implements ShouldBroadcast
         $this->data = $data;
 
         \Log::info('🚀 Broadcasting Answer Notification', [
-            'channel' => 'user.' . $notification->id_reader,
+            'channel' => 'user.'.$notification->id_reader,
             'reader_id' => $notification->id_reader,
-            'message' => $data['message'] ?? 'no message'
+            'message' => $data['message'] ?? 'no message',
         ]);
     }
 
     public function broadcastOn(): array
     {
         return [
-            new Channel('user.' . $this->notification->id_reader)
+            new Channel('user.'.$this->notification->id_reader),
         ];
     }
 

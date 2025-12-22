@@ -2,16 +2,18 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory; 
-use Illuminate\Database\Eloquent\Model; 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Vote extends Model
 {
-    use HasFactory; 
+    use HasFactory;
 
     protected $table = 'vote';
-    protected $primaryKey = 'id'; 
+
+    protected $primaryKey = 'id';
+
     public $timestamps = false;
 
     protected $fillable = [

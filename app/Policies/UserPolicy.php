@@ -3,7 +3,6 @@
 namespace App\Policies;
 
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class UserPolicy
 {
@@ -47,18 +46,18 @@ class UserPolicy
         if ($user === null || $currentUser->id === $user->id) {
             return true;
         }
-        
+
         return $currentUser->isAdmin();
     }
 
     public function promoteToModerator(User $currentUser, User $user): bool
     {
-        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id && !$user->is_banned;
     }
 
     public function promoteToAdministrator(User $currentUser, User $user): bool
     {
-        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id && !$user->is_banned;
     }
 
     public function demoteFromModerator(User $currentUser, User $user): bool

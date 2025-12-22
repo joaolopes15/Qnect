@@ -2,6 +2,11 @@
 
 @section('content')
     <div class="relative flex items-center justify-center min-h-screen">
+        <button id="sidebarOpen" class="md:hidden absolute top-4 left-4 p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors z-20">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+            </svg>
+        </button>
         <div class="absolute top-20 left-10 w-72 h-72 bg-brand-400 rounded-full blur-3xl opacity-20"></div>
         <div class="absolute bottom-20 right-10 w-96 h-96 bg-brand-400 rounded-full blur-3xl opacity-20"></div>
         <div class="absolute top-1/2 left-1/3 w-64 h-64 bg-brand-300 rounded-full blur-3xl opacity-15"></div>
@@ -15,7 +20,7 @@
                 </p>
             </div>
 
-            <form id="search-form" class="relative w-full" action="{{ route('questions.list') }}" method="GET">
+            <form id="search-form" class="relative w-full" action="{{ route('home') }}" method="GET">
                 <div class="relative">
                     <input id="search-input" name="search" placeholder="How to center a div?" type="text"
                         autocomplete="off"
@@ -23,7 +28,7 @@
 
                     <div class="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
                         <button type="button" id="search-help-btn"
-                            class="p-2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                            class="p-2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors cursor-pointer"
                             aria-label="Help" title="Search tips">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"

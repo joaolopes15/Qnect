@@ -2,7 +2,13 @@
 
 @section('content')
     <div class="py-6 px-4">
-        <div class="mb-8">
+        <div class="flex items-center gap-4 mb-8">
+            <button id="sidebarOpen" class="md:hidden p-2 -ml-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+                </svg>
+            </button>
+            <div class="flex-1">
             <form id="search-form" action="{{ route('search.results') }}" method="GET" class="relative max-w-2xl mx-auto">
                 <div class="relative">
                     <input id="search-input" name="q" value="{{ $query }}" placeholder="How to center a div?"
@@ -11,7 +17,7 @@
 
                     <div class="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
                         <button type="button" id="search-help-btn"
-                            class="p-2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                            class="p-2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors cursor-pointer"
                             aria-label="Help" title="Search tips">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -36,6 +42,7 @@
                     class="hidden absolute left-0 right-0 mt-2 bg-white rounded-xl shadow-sm hover:shadow-md border border-gray-200 hover:border-gray-300 overflow-hidden z-50 max-h-96 overflow-y-auto transition-all">
                 </div>
             </form>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -46,28 +53,43 @@
                 </div>
 
                 @php
-                    $questionsHtml = view('partials.questions_list', ['questions' => $questions])->render();
-                    if ($questions->isEmpty()) {
-                        $questionsHtml = '<div class="text-center py-12 bg-gray-50 rounded-lg">
-                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <p class="mt-4 text-gray-600">No questions found for your search.</p>
-                        </div>';
-                    }
-                    $paginationHtml = $questions->hasPages()
-                        ? '<div class="mt-6">' . $questions->links()->toHtml() . '</div>'
-                        : '';
-                    $contentHtml = '<div id="questions-content">' . $questionsHtml . $paginationHtml . '</div>';
-
                     $sortTabs = [
-                        ['id' => 'relevance', 'label' => 'Relevance', 'content' => $contentHtml],
-                        ['id' => 'votes', 'label' => 'Score', 'content' => $contentHtml],
-                        ['id' => 'date', 'label' => 'Newest', 'content' => $contentHtml],
+                        ['id' => 'votes', 'label' => 'Score'],
+                        ['id' => 'date', 'label' => 'Newest'],
                     ];
                 @endphp
 
-                @include('partials.tab-list', ['tabs' => $sortTabs])
+                <div class="mb-4 border border-gray-200 rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
+                    <ul class="flex flex-row -mb-px text-sm font-medium text-center w-full relative" role="tablist">
+                        <div class="absolute bg-brand-600 rounded-md transition-all duration-300 ease-in-out z-0" id="tab-indicator"></div>
+                        @foreach ($sortTabs as $index => $tab)
+                            <li class="m-1 w-full">
+                                <button
+                                    class="cursor-pointer relative z-10 w-full inline-block px-3 py-2 rounded-md transition-colors duration-300 {{ ($sort === $tab['id'] || ($index === 0 && !$sort)) ? 'text-white active' : 'text-brand-600' }}"
+                                    id="{{ $tab['id'] }}-tab" data-tab="{{ $tab['id'] }}" type="button" role="tab">
+                                    {{ $tab['label'] }}
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <div id="questions-content">
+                    @if ($questions->isEmpty())
+                            @include('partials.no-content', [
+                                'icon' => 'search',
+                                'title' => 'No questions found for your search',
+                                'description' => 'Try adjusting your search terms or filters',
+                            ])
+                    @else
+                        @include('questions.partials.list', ['questions' => $questions])
+                        @if ($questions->hasPages())
+                            <div class="mt-6">
+                                {{ $questions->links() }}
+                            </div>
+                        @endif
+                    @endif
+                </div>
             </div>
 
             <div class="lg:col-span-1">
@@ -80,14 +102,11 @@
                     @forelse($users as $user)
                         @include('partials.user-card', ['user' => $user])
                     @empty
-                        <div class="text-center py-8 bg-gray-50 rounded-lg">
-                            <svg class="mx-auto h-10 w-10 text-gray-400" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
-                            <p class="mt-3 text-sm text-gray-600">No users found.</p>
-                        </div>
+                        @include('partials.no-content', [
+                            'icon' => 'user',
+                            'title' => 'No users found',
+                            'class' => 'py-8'
+                        ])
                     @endforelse
                 </div>
 
@@ -102,9 +121,36 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const tabs = ['relevance', 'votes', 'date'];
+            const tabs = ['votes', 'date'];
             const query = @json($query);
-            let currentSort = @json($sort);
+            let currentSort = @json($sort) || 'votes';
+            const indicator = document.getElementById('tab-indicator');
+            const contentContainer = document.getElementById('questions-content');
+
+            function updateIndicator(tabId) {
+                const tabButton = document.getElementById(tabId + '-tab');
+                if (tabButton && indicator) {
+                    indicator.style.width = tabButton.offsetWidth + 'px';
+                    indicator.style.height = tabButton.offsetHeight + 'px';
+                    indicator.style.left = tabButton.parentElement.offsetLeft + 'px';
+                    indicator.style.top = tabButton.parentElement.offsetTop + 'px';
+                }
+            }
+
+            function activateTab(tabId) {
+                tabs.forEach(function(id) {
+                    const btn = document.getElementById(id + '-tab');
+                    btn.classList.remove('text-white', 'active');
+                    btn.classList.add('text-brand-600');
+                });
+                const tabButton = document.getElementById(tabId + '-tab');
+                tabButton.classList.add('text-white', 'active');
+                tabButton.classList.remove('text-brand-600');
+                updateIndicator(tabId);
+            }
+
+            // Initialize indicator position
+            updateIndicator(currentSort);
 
             tabs.forEach(function(tabId) {
                 const tabButton = document.getElementById(tabId + '-tab');
@@ -112,6 +158,7 @@
                     tabButton.addEventListener('click', function() {
                         if (tabId === currentSort) return;
                         currentSort = tabId;
+                        activateTab(tabId);
 
                         fetch(`/search/results?q=${encodeURIComponent(query)}&sort=${tabId}`, {
                                 headers: {
@@ -120,25 +167,22 @@
                             })
                             .then(response => response.text())
                             .then(html => {
-                                tabs.forEach(function(tid) {
-                                    const panel = document.getElementById(tid +
-                                        '-panel');
-                                    if (panel) {
-                                        const container = panel.querySelector(
-                                            '#questions-content');
-                                        if (container) {
-                                            container.innerHTML = html;
-                                        } else {
-                                            panel.innerHTML =
-                                                '<div id="questions-content">' + html +
-                                                '</div>';
-                                        }
-                                    }
-                                });
+                                if (contentContainer) {
+                                    contentContainer.innerHTML = html;
+                                }
                             })
                             .catch(error => console.error('Error loading results:', error));
                     });
                 }
+            });
+
+            // Handle resize for indicator position
+            let resizeTimeout;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(function() {
+                    updateIndicator(currentSort);
+                }, 100);
             });
         });
     </script>
