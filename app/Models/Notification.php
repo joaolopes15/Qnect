@@ -125,4 +125,9 @@ class NewBadgeNotification extends Model
     {
         return $this->belongsTo(Notification::class, 'id');
     }
+
+    public function badge(): BelongsTo
+    {
+        return $this->belongsTo(Badge::class, 'id_badge');
+    }
 }

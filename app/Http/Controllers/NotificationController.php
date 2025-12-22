@@ -40,7 +40,7 @@ class NotificationController extends Controller
                 'voteNotification.vote.voter',
                 'voteNotification.vote.content.question',
                 'voteNotification.vote.content.answer',
-                'badgeNotification',
+                'badgeNotification.badge',
             ])
             ->orderBy('date', 'desc')
             ->get();

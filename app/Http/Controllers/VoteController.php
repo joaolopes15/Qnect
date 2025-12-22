@@ -5,16 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Repositories\VoteRepository;
+use App\Repositories\BadgeRepository;
 use Exception;
 use Illuminate\Http\Request;
 
 class VoteController extends Controller
 {
     protected VoteRepository $voteRepository;
+    protected BadgeRepository $badgeRepository;
 
-    public function __construct(VoteRepository $voteRepository)
+    public function __construct(VoteRepository $voteRepository, BadgeRepository $badgeRepository)
     {
         $this->voteRepository = $voteRepository;
+        $this->badgeRepository = $badgeRepository;
     }
 
     public function voteAnswer(Request $request, Answer $answer)
@@ -30,6 +33,15 @@ class VoteController extends Controller
                 $answer->id,
                 $request->value
             );
+
+            try {
+                $this->badgeRepository->checkAndAwardBadges(auth()->user());
+                if ($request->value === '+1') {
+                    $this->badgeRepository->checkAndAwardBadges($answer->content->author);
+                }
+            } catch (\Exception $e) {
+                \Log::warning('Badge check failed after vote: ' . $e->getMessage());
+            }
 
             return $this->sendResponse($result, 'Vote registered successfully.');
 
@@ -51,6 +63,15 @@ class VoteController extends Controller
                 $question->id,
                 $request->value
             );
+
+            try {
+                $this->badgeRepository->checkAndAwardBadges(auth()->user());
+                if ($request->value === '+1') {
+                    $this->badgeRepository->checkAndAwardBadges($question->content->author);
+                }
+            } catch (\Exception $e) {
+                \Log::warning('Badge check failed after vote: ' . $e->getMessage());
+            }
 
             return $this->sendResponse($result, 'Vote registered successfully.');
 

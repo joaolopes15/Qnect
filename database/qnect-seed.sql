@@ -1057,8 +1057,13 @@ OVERRIDING SYSTEM VALUE VALUES
 
 -- Badges
 INSERT INTO badge (name, description, icon) VALUES
-('Newcomer', 'Welcome to Qnect.', 'icon_0.png'),
-('Accepted', 'Obtain the accepted answer to a question.', 'icon_1.png');
+('Newcomer', 'Welcome to Qnect! You joined the community.', 'icon_0.png'),
+('Helper', 'Posted 100 answers to help the community.', 'icon_1.png'),
+('Curious', 'Asked 100 questions to learn more.', 'icon_2.png'),
+('Expert', 'Had 10 answers marked as accepted.', 'icon_3.png'),
+('Voter', 'Voted on 100 questions or answers.', 'icon_4.png'),
+('Popular', 'Received 100+ upvotes on a single question.', 'icon_5.png'),
+('Consistent', 'Posted a question or answer for 30 days straight.', 'icon_6.png');
 
 -- Content (questions + answers + comments)
 INSERT INTO content (id, creation_date, last_edited_date, content_body, is_deleted, id_author, id_last_editor)

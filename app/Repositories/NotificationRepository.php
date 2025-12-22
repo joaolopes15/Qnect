@@ -33,7 +33,7 @@ class NotificationRepository extends BaseRepository
                 'voteNotification.vote.voter',
                 'voteNotification.vote.content.question',
                 'voteNotification.vote.content.answer',
-                'badgeNotification',
+                'badgeNotification.badge',
             ])
             ->orderBy('date', 'desc')
             ->paginate($perPage);
@@ -73,6 +73,25 @@ class NotificationRepository extends BaseRepository
                 if ($displayData) {
                     event(new \App\Events\NewVoteNotification($notification, $displayData));
                 }
+            }
+        }
+    }
+
+    public function broadcastForBadge(int $userId, int $badgeId): void
+    {
+        $notification = Notification::where('id_reader', $userId)
+            ->whereHas('badgeNotification', function ($query) use ($badgeId) {
+                $query->where('id_badge', $badgeId);
+            })
+            ->latest('id')
+            ->with('badgeNotification.badge')
+            ->first();
+
+        if ($notification) {
+            $displayData = $this->getNotificationDisplayData($notification);
+            
+            if ($displayData) {
+                event(new \App\Events\NewBadgeNotification($notification, $displayData));
             }
         }
     }
@@ -155,6 +174,23 @@ class NotificationRepository extends BaseRepository
             }
         }
 
+        if ($type === 'badge') {
+            $badgeNotification = $notification->badgeNotification;
+            if (!$badgeNotification || !$badgeNotification->badge) {
+                return null;
+            }
+
+            $badge = $badgeNotification->badge;
+
+            return [
+                'message' => 'You earned a new badge: ' . $badge->name,
+                'badge_name' => $badge->name,
+                'badge_description' => $badge->description,
+                'badge_icon' => $badge->icon,
+                'link_url' => route('profile.show'),
+            ];
+        }
+
         return null;
     }
 
@@ -163,6 +199,7 @@ class NotificationRepository extends BaseRepository
         return DB::transaction(function () use ($model) {
             $model->answerNotification()->delete();
             $model->voteNotification()->delete();
+            $model->badgeNotification()->delete();
 
             return $model->delete();
         });

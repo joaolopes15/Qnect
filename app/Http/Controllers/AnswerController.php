@@ -5,16 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Repositories\AnswerRepository;
+use App\Repositories\BadgeRepository;
 use Exception;
 use Illuminate\Http\Request;
 
 class AnswerController extends Controller
 {
     protected AnswerRepository $answerRepository;
+    protected BadgeRepository $badgeRepository;
 
-    public function __construct(AnswerRepository $answerRepository)
+    public function __construct(AnswerRepository $answerRepository, BadgeRepository $badgeRepository)
     {
         $this->answerRepository = $answerRepository;
+        $this->badgeRepository = $badgeRepository;
     }
 
     public function store(Request $request)
@@ -31,6 +34,12 @@ class AnswerController extends Controller
                 $request->only('content_body'),
                 $request->question_id
             );
+
+            try {
+                $this->badgeRepository->checkAndAwardBadges(auth()->user());
+            } catch (\Exception $e) {
+                \Log::warning('Badge check failed after answer creation: ' . $e->getMessage());
+            }
 
             if ($request->wantsJson()) {
                 $answer->load('content');
@@ -131,6 +140,12 @@ class AnswerController extends Controller
 
         try {
             $this->answerRepository->acceptAnswer($answer->id_question, $answer->id);
+
+            try {
+                $this->badgeRepository->checkAndAwardBadges($answer->content->author);
+            } catch (\Exception $e) {
+                \Log::warning('Badge check failed after answer acceptance: ' . $e->getMessage());
+            }
 
             if ($request->wantsJson()) {
                 return $this->sendResponse([
