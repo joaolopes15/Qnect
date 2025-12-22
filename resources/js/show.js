@@ -1010,19 +1010,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (json.success) {
                 const payload = json.data;
-                if (titleElement && payload.title) titleElement.textContent = payload.title;
+                if (titleElement && payload.title) {
+                    titleElement.textContent = payload.title;
+                    const titleInput = form.querySelector('input[name="title"]');
+                    if (titleInput) titleInput.value = payload.title;
+                }
 
                 if (payload.body) {
                     const tempDiv = document.createElement('div');
                     tempDiv.textContent = payload.body;
                     bodyTextElement.innerHTML = tempDiv.innerHTML.replace(/\n/g, '<br>');
+                    const bodyTextarea = form.querySelector('textarea[name="content_body"]');
+                    if (bodyTextarea) bodyTextarea.value = payload.body;
                 }
 
                 if (payload.tags && Array.isArray(payload.tags)) {
                     const tagsContainer = containerToHide.closest('[id^="question-card-"]')?.querySelector('.tags');
                     if (tagsContainer) {
                         tagsContainer.innerHTML = payload.tags.map(tag =>
-                            `< a href = "/questions?search=%5B${encodeURIComponent(tag)}%5D" class="px-1 bg-gray-100 text-gray-700 text-xs rounded-sm hover:bg-gray-200 transition-colors" > ${tag}</a > `
+                            `<a href="/search?q=%5B${encodeURIComponent(tag)}%5D&sort=relevance" class="px-1 bg-gray-100 text-gray-700 text-xs rounded-sm hover:bg-gray-200 transition-colors">${tag}</a>`
                         ).join('');
                     }
                 }
