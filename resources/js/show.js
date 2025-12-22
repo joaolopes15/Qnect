@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </span>
             `).join('');
 
-            hiddenInput.value = selectedTags.join(' ');
+            hiddenInput.value = selectedTags.join(',');
         }
 
         window.removeTag = function (qId, tagName) {

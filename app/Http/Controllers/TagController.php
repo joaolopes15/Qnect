@@ -125,7 +125,9 @@ class TagController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:tag,name',
+            'name' => ['required', 'string', 'max:255', 'unique:tag,name', 'regex:/^[a-zA-Z0-9\s]+$/'],
+        ], [
+            'name.regex' => 'Tag name can only contain letters, numbers, and spaces.',
         ]);
 
         $tag = Tag::create(['name' => $request->name]);

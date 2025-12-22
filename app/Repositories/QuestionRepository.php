@@ -300,7 +300,7 @@ class QuestionRepository extends BaseRepository
             ]);
 
             if (! empty($data['tags'])) {
-                $rawInputs = preg_split('/[\s,]+/', $data['tags'], -1, PREG_SPLIT_NO_EMPTY);
+                $rawInputs = array_map('trim', explode(',', $data['tags']));
                 $cleanNames = [];
 
                 foreach ($rawInputs as $input) {
@@ -341,7 +341,7 @@ class QuestionRepository extends BaseRepository
             $model->content->update($contentData);
 
             if (isset($data['tags'])) {
-                $rawInputs = preg_split('/[\s,]+/', $data['tags'], -1, PREG_SPLIT_NO_EMPTY);
+                $rawInputs = array_map('trim', explode(',', $data['tags']));
                 $cleanNames = [];
 
                 foreach ($rawInputs as $input) {

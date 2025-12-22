@@ -52,12 +52,12 @@ class UserPolicy
 
     public function promoteToModerator(User $currentUser, User $user): bool
     {
-        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id && !$user->is_banned;
     }
 
     public function promoteToAdministrator(User $currentUser, User $user): bool
     {
-        return $currentUser->isAdmin() && $currentUser->id !== $user->id;
+        return $currentUser->isAdmin() && $currentUser->id !== $user->id && !$user->is_banned;
     }
 
     public function demoteFromModerator(User $currentUser, User $user): bool
