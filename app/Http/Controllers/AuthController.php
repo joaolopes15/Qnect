@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Repositories\PasswordResetRepository;
 use App\Repositories\UserRepository;
+use App\Repositories\BadgeRepository;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,15 +14,17 @@ use Illuminate\View\View;
 class AuthController extends Controller
 {
     protected UserRepository $userRepository;
-
     protected PasswordResetRepository $passwordResetRepository;
+    protected BadgeRepository $badgeRepository;
 
     public function __construct(
         UserRepository $userRepository,
-        PasswordResetRepository $passwordResetRepository
+        PasswordResetRepository $passwordResetRepository,
+        BadgeRepository $badgeRepository
     ) {
         $this->userRepository = $userRepository;
         $this->passwordResetRepository = $passwordResetRepository;
+        $this->badgeRepository = $badgeRepository;
     }
 
     public function loginForm(): RedirectResponse|View
@@ -86,9 +89,8 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            // Try to award newcomer badge (non-blocking)
             try {
-                app(\App\Services\BadgeService::class)->awardNewcomerBadge($user);
+                $this->badgeRepository->awardNewcomerBadge($user);
             } catch (\Exception $e) {
                 \Log::warning('Could not award newcomer badge: ' . $e->getMessage());
             }

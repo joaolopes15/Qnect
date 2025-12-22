@@ -5,16 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Repositories\VoteRepository;
+use App\Repositories\BadgeRepository;
 use Exception;
 use Illuminate\Http\Request;
 
 class VoteController extends Controller
 {
     protected VoteRepository $voteRepository;
+    protected BadgeRepository $badgeRepository;
 
-    public function __construct(VoteRepository $voteRepository)
+    public function __construct(VoteRepository $voteRepository, BadgeRepository $badgeRepository)
     {
         $this->voteRepository = $voteRepository;
+        $this->badgeRepository = $badgeRepository;
     }
 
     public function voteAnswer(Request $request, Answer $answer)
@@ -31,11 +34,10 @@ class VoteController extends Controller
                 $request->value
             );
 
-            // Try to check badges for voter and content author (non-blocking)
             try {
-                app(\App\Services\BadgeService::class)->checkAndAwardBadges(auth()->user());
+                $this->badgeRepository->checkAndAwardBadges(auth()->user());
                 if ($request->value === '+1') {
-                    app(\App\Services\BadgeService::class)->checkAndAwardBadges($answer->content->author);
+                    $this->badgeRepository->checkAndAwardBadges($answer->content->author);
                 }
             } catch (\Exception $e) {
                 \Log::warning('Badge check failed after vote: ' . $e->getMessage());
@@ -62,11 +64,10 @@ class VoteController extends Controller
                 $request->value
             );
 
-            // Try to check badges for voter and content author (non-blocking)
             try {
-                app(\App\Services\BadgeService::class)->checkAndAwardBadges(auth()->user());
+                $this->badgeRepository->checkAndAwardBadges(auth()->user());
                 if ($request->value === '+1') {
-                    app(\App\Services\BadgeService::class)->checkAndAwardBadges($question->content->author);
+                    $this->badgeRepository->checkAndAwardBadges($question->content->author);
                 }
             } catch (\Exception $e) {
                 \Log::warning('Badge check failed after vote: ' . $e->getMessage());

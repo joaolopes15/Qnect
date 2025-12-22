@@ -77,6 +77,25 @@ class NotificationRepository extends BaseRepository
         }
     }
 
+    public function broadcastForBadge(int $userId, int $badgeId): void
+    {
+        $notification = Notification::where('id_reader', $userId)
+            ->whereHas('badgeNotification', function ($query) use ($badgeId) {
+                $query->where('id_badge', $badgeId);
+            })
+            ->latest('id')
+            ->with('badgeNotification.badge')
+            ->first();
+
+        if ($notification) {
+            $displayData = $this->getNotificationDisplayData($notification);
+            
+            if ($displayData) {
+                event(new \App\Events\NewBadgeNotification($notification, $displayData));
+            }
+        }
+    }
+
     public function markAllAsRead(User $user): int
     {
         return Notification::where('id_reader', $user->id)

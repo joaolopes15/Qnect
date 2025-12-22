@@ -1,16 +1,24 @@
 <?php
 
-namespace App\Services;
+namespace App\Repositories;
 
 use App\Models\Badge;
 use App\Models\User;
+use App\Models\Notification;
+use App\Models\NewBadgeNotification;
+use App\Events\NewBadgeNotification as NewBadgeNotificationEvent;
 use Illuminate\Support\Facades\DB;
 
-class BadgeService
+class BadgeRepository extends BaseRepository
 {
-    /**
-     * Check and award all applicable badges for a user
-     */
+    protected NotificationRepository $notificationRepository;
+
+    public function __construct(Badge $model, NotificationRepository $notificationRepository)
+    {
+        parent::__construct($model);
+        $this->notificationRepository = $notificationRepository;
+    }
+
     public function checkAndAwardBadges(User $user): array
     {
         $lockId = crc32("badge_check_user_{$user->id}");
@@ -27,14 +35,12 @@ class BadgeService
             
             $awarded = [];
 
-            // Check each badge type
             $badges = [
                 Badge::HELPER => fn() => $this->checkHelper($user),
                 Badge::CURIOUS => fn() => $this->checkCurious($user),
                 Badge::EXPERT => fn() => $this->checkExpert($user),
                 Badge::VOTER => fn() => $this->checkVoter($user),
                 Badge::POPULAR => fn() => $this->checkPopular($user),
-                // Badge::CONSISTENT => fn() => $this->checkConsistent($user), // Removed for now
             ];
 
             foreach ($badges as $badgeId => $checkFunction) {
@@ -56,18 +62,13 @@ class BadgeService
 
             return $awarded;
         } catch (\Exception $e) {
-            // Log error but don't break the flow
             \Log::error('Badge checking error: ' . $e->getMessage());
             return [];
         } finally {
-            // Release the lock
             DB::statement("SELECT pg_advisory_unlock(?)", [$lockId]);
         }
     }
 
-    /**
-     * Award the Newcomer badge to a new user
-     */
     public function awardNewcomerBadge(User $user): void
     {
         try {
@@ -79,9 +80,6 @@ class BadgeService
         }
     }
 
-    /**
-     * Award a badge to a user
-     */
     protected function awardBadge(User $user, int $badgeId): void
     {
         \Log::info('awardBadge called', ['user_id' => $user->id, 'badge_id' => $badgeId]);
@@ -95,55 +93,24 @@ class BadgeService
                     ->exists();
                 
                 if ($exists) {
-                    \Log::info('Badge already exists, skipping', ['user_id' => $user->id, 'badge_id' => $badgeId]);
                     return;
                 }
 
-                \Log::info('Inserting badge', ['user_id' => $user->id, 'badge_id' => $badgeId]);
-                
                 DB::table('reader_badge')->insert([
                     'id_reader' => $user->id,
                     'id_badge' => $badgeId,
                 ]);
 
-                $notificationId = DB::table('notification')->insertGetId([
-                    'id_reader' => $user->id,
-                    'date' => now(),
-                    'is_read' => false,
-                ]);
-
-                \Log::info('Created notification', ['notification_id' => $notificationId, 'badge_id' => $badgeId]);
-
-                DB::table('new_badge_notification')->insert([
-                    'id' => $notificationId,
-                    'id_badge' => $badgeId,
-                ]);
-
-                $notification = \App\Models\Notification::with('badgeNotification.badge')
-                    ->find($notificationId);
-
-                if ($notification) {
-                    $repository = app(\App\Repositories\NotificationRepository::class);
-                    $displayData = $repository->getNotificationDisplayData($notification);
-                    
-                    if ($displayData) {
-                        \Log::info('Broadcasting badge notification', ['notification_id' => $notificationId]);
-                        event(new \App\Events\NewBadgeNotification($notification, $displayData));
-                    }
-                }
+                $this->notificationRepository->broadcastForBadge($user->id, $badgeId);
             });
         } catch (\Illuminate\Database\QueryException $e) {
-            \Log::warning('Database error in awardBadge', ['error' => $e->getMessage(), 'code' => $e->getCode()]);
-            // If it's a duplicate key error, silently ignore (badge already awarded)
-            if ($e->getCode() !== '23505') { // PostgreSQL unique violation code
+            \Log::warning('Database error in awardBadge', ['error' => $e->getMessage()]);
+            if ($e->getCode() !== '23505') { 
                 throw $e;
             }
         }
     }
 
-    /**
-     * Check if user qualifies for Helper badge (100 answers)
-     */
     protected function checkHelper(User $user): bool
     {
         $answerCount = DB::table('answer')
@@ -155,9 +122,6 @@ class BadgeService
         return $answerCount >= 100;
     }
 
-    /**
-     * Check if user qualifies for Curious badge (100 questions)
-     */
     protected function checkCurious(User $user): bool
     {
         $questionCount = DB::table('question')
@@ -169,9 +133,6 @@ class BadgeService
         return $questionCount >= 100;
     }
 
-    /**
-     * Check if user qualifies for Expert badge (10 accepted answers)
-     */
     protected function checkExpert(User $user): bool
     {
         $acceptedCount = DB::table('accepted_answer')
@@ -187,9 +148,6 @@ class BadgeService
         return $acceptedCount >= 10;
     }
 
-    /**
-     * Check if user qualifies for Voter badge (100 votes)
-     */
     protected function checkVoter(User $user): bool
     {
         $voteCount = DB::table('vote')
@@ -201,9 +159,6 @@ class BadgeService
         return $voteCount >= 100;
     }
 
-    /**
-     * Check if user qualifies for Popular badge (100+ upvotes on a single question)
-     */
     protected function checkPopular(User $user): bool
     {
         $maxUpvotes = DB::table('question')
@@ -217,43 +172,5 @@ class BadgeService
             ->value('upvotes');
 
         return $maxUpvotes !== null && $maxUpvotes >= 100;
-    }
-
-    /**
-     * Check if user qualifies for Consistent badge (30 days straight posting)
-     */
-    protected function checkConsistent(User $user): bool
-    {
-        // Get all dates when user posted content
-        $postDates = DB::table('content')
-            ->where('id_author', $user->id)
-            ->where('is_deleted', false)
-            ->selectRaw('DATE(creation_date) as post_date')
-            ->distinct()
-            ->orderBy('post_date')
-            ->pluck('post_date')
-            ->map(fn($date) => new \DateTime($date))
-            ->toArray();
-
-        if (count($postDates) < 30) {
-            return false;
-        }
-
-        // Check for 30 consecutive days
-        $maxStreak = 1;
-        $currentStreak = 1;
-
-        for ($i = 1; $i < count($postDates); $i++) {
-            $diff = $postDates[$i]->diff($postDates[$i - 1])->days;
-            
-            if ($diff === 1) {
-                $currentStreak++;
-                $maxStreak = max($maxStreak, $currentStreak);
-            } else {
-                $currentStreak = 1;
-            }
-        }
-
-        return $maxStreak >= 30;
     }
 }

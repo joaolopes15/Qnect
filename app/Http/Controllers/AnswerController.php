@@ -5,16 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Repositories\AnswerRepository;
+use App\Repositories\BadgeRepository;
 use Exception;
 use Illuminate\Http\Request;
 
 class AnswerController extends Controller
 {
     protected AnswerRepository $answerRepository;
+    protected BadgeRepository $badgeRepository;
 
-    public function __construct(AnswerRepository $answerRepository)
+    public function __construct(AnswerRepository $answerRepository, BadgeRepository $badgeRepository)
     {
         $this->answerRepository = $answerRepository;
+        $this->badgeRepository = $badgeRepository;
     }
 
     public function store(Request $request)
@@ -32,9 +35,8 @@ class AnswerController extends Controller
                 $request->question_id
             );
 
-            // Try to check and award badges (non-blocking)
             try {
-                app(\App\Services\BadgeService::class)->checkAndAwardBadges(auth()->user());
+                $this->badgeRepository->checkAndAwardBadges(auth()->user());
             } catch (\Exception $e) {
                 \Log::warning('Badge check failed after answer creation: ' . $e->getMessage());
             }
@@ -139,9 +141,8 @@ class AnswerController extends Controller
         try {
             $this->answerRepository->acceptAnswer($answer->id_question, $answer->id);
 
-            // Try to check and award expert badge to answer author (non-blocking)
             try {
-                app(\App\Services\BadgeService::class)->checkAndAwardBadges($answer->content->author);
+                $this->badgeRepository->checkAndAwardBadges($answer->content->author);
             } catch (\Exception $e) {
                 \Log::warning('Badge check failed after answer acceptance: ' . $e->getMessage());
             }

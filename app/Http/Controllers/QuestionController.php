@@ -6,6 +6,7 @@ use App\Http\Controllers\Traits\ParsesSearchQueries;
 use App\Models\Question;
 use App\Repositories\QuestionRepository;
 use App\Repositories\TagRepository;
+use App\Repositories\BadgeRepository;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,15 +17,17 @@ class QuestionController extends Controller
     use ParsesSearchQueries;
 
     protected QuestionRepository $questionRepository;
-
     protected TagRepository $tagRepository;
+    protected BadgeRepository $badgeRepository;
 
     public function __construct(
         QuestionRepository $questionRepository,
-        TagRepository $tagRepository
+        TagRepository $tagRepository,
+        BadgeRepository $badgeRepository
     ) {
         $this->questionRepository = $questionRepository;
         $this->tagRepository = $tagRepository;
+        $this->badgeRepository = $badgeRepository;
     }
 
     public function index(Request $request)
@@ -144,9 +147,8 @@ class QuestionController extends Controller
         try {
             $question = $this->questionRepository->create($request->only('title', 'content_body', 'tags'));
 
-            // Try to check and award badges (non-blocking)
             try {
-                app(\App\Services\BadgeService::class)->checkAndAwardBadges(Auth::user());
+                $this->badgeRepository->checkAndAwardBadges(Auth::user());
             } catch (\Exception $e) {
                 Log::warning('Badge check failed after question creation: ' . $e->getMessage());
             }
