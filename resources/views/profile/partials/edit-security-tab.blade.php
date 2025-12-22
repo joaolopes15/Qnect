@@ -49,7 +49,7 @@
                             class="h-6 w-6 drop-shadow-sm">
                         <span class="font-semibold text-gray-900 text-sm">Google</span>
                     </div>
-                    <a href="{{ route('google-auth') }}"
+                <a href="{{ route('google-link') }}"
                         class="px-3 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-600 hover:text-brand-700 font-semibold text-xs rounded-md transition-colors">
                         Connect
                     </a>

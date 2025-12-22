@@ -36,7 +36,7 @@ class SearchController extends Controller
     public function results(Request $request)
     {
         $query = $request->query('q', '');
-        $sort = $request->query('sort', 'relevance');
+        $sort = $request->query('sort', 'votes');
 
         $searchData = $this->parseSearchQuery($query);
 

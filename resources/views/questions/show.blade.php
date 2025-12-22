@@ -126,9 +126,8 @@
                 </div>
 
                 <div class="flex lg:flex-row flex-col justify-between">
-                    @can('vote', $question)
-                        <div id="voting-actions-{{ $question->id }}" class="flex flex-wrap items-center gap-2 pt-4 border-t border-gray-50">
-                            
+                    <div id="voting-actions-{{ $question->id }}" class="flex flex-wrap items-center gap-2 pt-4 border-t border-gray-50">
+                        @can('vote', $question)
                             <div class="vote-btn question-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $questionUserVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700' }} text-xs cursor-pointer transition-colors"
                                 data-question-id="{{ $question->id }}" data-vote-value="+1"
                                 data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
@@ -144,35 +143,35 @@
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M15 11a1 1 0 0 0 1 1h2.939a1 1 0 0 1 .75 1.811l-6.835 6.836a1.207 1.207 0 0 1-1.707 0L4.31 13.81a1 1 0 0 1 .75-1.811H8a1 1 0 0 0 1-1V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1z" /></svg>
                                 <span>Downvote</span>
                             </div>
+                        @endcan
 
-                            <div class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors"
-                                onclick="navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}').then(() => window.showToast('Link copied to clipboard!', 'info'));">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>
-                                <span>Share</span>
-                            </div>
-
-                            @auth
-                                @php
-                                    $isQuestionAuthor = $question->content->id_author == auth()->id();
-                                    $isFollowingQuestion = auth()->user()->isFollowingQuestion($question->id);
-                                @endphp
-                                
-                                @if(!$isQuestionAuthor)
-                                    <button 
-                                        id="follow-btn-{{ $question->id }}"
-                                        class="follow-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $isFollowingQuestion ? 'bg-gray-200 text-gray-700 font-semibold' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800' }} text-xs cursor-pointer transition-colors"
-                                        data-question-id="{{ $question->id }}"
-                                        data-is-following="{{ $isFollowingQuestion ? 'true' : 'false' }}"
-                                    >
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                                        <span class="follow-text">
-                                            {{ $isFollowingQuestion ? 'Following' : 'Follow' }}
-                                        </span>
-                                    </button>
-                                @endif
-                            @endauth
+                        <div class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 text-xs cursor-pointer transition-colors"
+                            onclick="navigator.clipboard.writeText('{{ route('questions.show', ['id' => $question->id]) }}').then(() => window.showToast('Link copied to clipboard!', 'info'));">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>
+                            <span>Share</span>
                         </div>
-                    @endcan
+
+                        @auth
+                            @php
+                                $isQuestionAuthor = $question->content->id_author == auth()->id();
+                                $isFollowingQuestion = auth()->user()->isFollowingQuestion($question->id);
+                            @endphp
+                            
+                            @if(!$isQuestionAuthor)
+                                <button 
+                                    id="follow-btn-{{ $question->id }}"
+                                    class="follow-btn px-2 py-1 rounded-md flex items-center gap-1 {{ $isFollowingQuestion ? 'bg-gray-200 text-gray-700 font-semibold' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800' }} text-xs cursor-pointer transition-colors"
+                                    data-question-id="{{ $question->id }}"
+                                    data-is-following="{{ $isFollowingQuestion ? 'true' : 'false' }}"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                                    <span class="follow-text">
+                                        {{ $isFollowingQuestion ? 'Following' : 'Follow' }}
+                                    </span>
+                                </button>
+                            @endif
+                        @endauth
+                    </div>
 
                     <div class="flex items-center gap-2 pt-4 ml-auto">
                         @auth

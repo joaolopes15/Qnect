@@ -5,7 +5,7 @@
     <div class="max-w-4xl mx-auto py-6 px-4 space-y-6">
         @php
             $actionSlot = '';
-            if ($unreadCount > 0) {
+            if ($unreadCount > 0 && !$notifications->isEmpty()) {
                 $actionSlot = '<form action="' . route('notifications.readAll') . '" method="POST">' .
                     csrf_field() .
                     '<button type="submit" class="px-6 py-2.5 bg-brand-600 text-white text-sm font-medium rounded-lg hover:bg-brand-700 transition-all shadow-sm hover:shadow-md whitespace-nowrap cursor-pointer">Mark all as read</button></form>';

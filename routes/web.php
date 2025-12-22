@@ -43,6 +43,7 @@ Route::post('/recover-password', [MailController::class, 'sendPasswordRecovery']
 // Google OAuth Routes
 Route::controller(GoogleController::class)->group(function () {
     Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/link', 'redirectForLink')->name('google-link')->middleware('auth');
     Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
     Route::delete('auth/google/disconnect', 'disconnectGoogle')->name('google.disconnect')->middleware('auth');
 });

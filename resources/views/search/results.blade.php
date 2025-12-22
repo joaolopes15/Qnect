@@ -54,7 +54,6 @@
 
                 @php
                     $sortTabs = [
-                        ['id' => 'relevance', 'label' => 'Relevance'],
                         ['id' => 'votes', 'label' => 'Score'],
                         ['id' => 'date', 'label' => 'Newest'],
                     ];
@@ -77,11 +76,11 @@
 
                 <div id="questions-content">
                     @if ($questions->isEmpty())
-                        @include('partials.no-content', [
-                            'icon' => 'search',
-                            'title' => 'No questions found for your search',
-                            'description' => 'Try adjusting your search terms or filters',
-                        ])
+                            @include('partials.no-content', [
+                                'icon' => 'search',
+                                'title' => 'No questions found for your search',
+                                'description' => 'Try adjusting your search terms or filters',
+                            ])
                     @else
                         @include('questions.partials.list', ['questions' => $questions])
                         @if ($questions->hasPages())
@@ -122,9 +121,9 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const tabs = ['relevance', 'votes', 'date'];
+            const tabs = ['votes', 'date'];
             const query = @json($query);
-            let currentSort = @json($sort) || 'relevance';
+            let currentSort = @json($sort) || 'votes';
             const indicator = document.getElementById('tab-indicator');
             const contentContainer = document.getElementById('questions-content');
 
