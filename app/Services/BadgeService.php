@@ -152,7 +152,7 @@ class BadgeService
             ->where('content.is_deleted', false)
             ->count();
 
-        return $answerCount >= 15;
+        return $answerCount >= 100;
     }
 
     /**
@@ -166,7 +166,7 @@ class BadgeService
             ->where('content.is_deleted', false)
             ->count();
 
-        return $questionCount >= 3;
+        return $questionCount >= 100;
     }
 
     /**
@@ -177,11 +177,14 @@ class BadgeService
         $acceptedCount = DB::table('accepted_answer')
             ->join('answer', 'accepted_answer.answer_id', '=', 'answer.id')
             ->join('content', 'answer.id', '=', 'content.id')
+            ->join('question', 'answer.id_question', '=', 'question.id')
+            ->join('content as question_content', 'question.id', '=', 'question_content.id')
             ->where('content.id_author', $user->id)
             ->where('content.is_deleted', false)
+            ->whereColumn('content.id_author', '!=', 'question_content.id_author')
             ->count();
 
-        return $acceptedCount >= 4;
+        return $acceptedCount >= 10;
     }
 
     /**
@@ -190,10 +193,12 @@ class BadgeService
     protected function checkVoter(User $user): bool
     {
         $voteCount = DB::table('vote')
-            ->where('id_voter', $user->id)
+            ->join('content', 'vote.id_content', '=', 'content.id')
+            ->where('vote.id_voter', $user->id)
+            ->whereColumn('vote.id_voter', '!=', 'content.id_author')
             ->count();
 
-        return $voteCount >= 10;
+        return $voteCount >= 100;
     }
 
     /**
@@ -211,7 +216,7 @@ class BadgeService
             ->orderByDesc('upvotes')
             ->value('upvotes');
 
-        return $maxUpvotes !== null && $maxUpvotes >= 2;
+        return $maxUpvotes !== null && $maxUpvotes >= 100;
     }
 
     /**
@@ -249,6 +254,6 @@ class BadgeService
             }
         }
 
-        return $maxStreak >= 0;
+        return $maxStreak >= 30;
     }
 }
