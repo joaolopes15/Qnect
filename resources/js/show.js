@@ -281,8 +281,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (container) {
         container.addEventListener('click', (e) => {
             //CLICK: Edit answer
-            if (e.target && e.target.id.startsWith('edit-answer-btn-')) {
-                const answerId = e.target.id.replace('edit-answer-btn-', '');
+            const editBtnTarget = e.target.closest('[id^="edit-answer-btn-"]');
+            if (editBtnTarget) {
+                const answerId = editBtnTarget.id.replace('edit-answer-btn-', '');
 
                 const display = document.getElementById(`display-answer-${answerId}`);
                 const editContainer = document.getElementById(`edit-answer-container-${answerId}`);
@@ -313,8 +314,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // CLICK: Cancel edit
-            if (e.target && e.target.id.startsWith('cancel-answer-btn-')) {
-                const answerId = e.target.id.replace('cancel-answer-btn-', '');
+            const cancelBtnTarget = e.target.closest('[id^="cancel-answer-btn-"]');
+            if (cancelBtnTarget) {
+                const answerId = cancelBtnTarget.id.replace('cancel-answer-btn-', '');
 
                 const display = document.getElementById(`display-answer-${answerId}`);
                 const editContainer = document.getElementById(`edit-answer-container-${answerId}`);
@@ -344,8 +346,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // CLICK: Save edited answer
-            if (e.target && e.target.id.startsWith('save-answer-btn-')) {
-                const answerId = e.target.id.replace('save-answer-btn-', '');
+            const saveBtnTarget = e.target.closest('[id^="save-answer-btn-"]');
+            if (saveBtnTarget) {
+                const answerId = saveBtnTarget.id.replace('save-answer-btn-', '');
 
                 const editContainer = document.getElementById(`edit-answer-container-${answerId}`);
                 const form = editContainer.querySelector('form');
@@ -694,26 +697,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // Conditionally render Edit buttons
         const editButtons = data.can_update ? `
             <button id="edit-answer-btn-${data.id}"
-                class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 cursor-pointer transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                </svg>
+                class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 cursor-pointer transition-colors">
                 Edit
             </button>
             <button id="save-answer-btn-${data.id}"
                 class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700 font-medium cursor-pointer transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                    <polyline points="20 6 9 17 4 12" />
-                </svg>
                 Save
             </button>
             <button id="cancel-answer-btn-${data.id}"
-                class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
+                class="hidden px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 cursor-pointer transition-colors">
                 Cancel
             </button>
         ` : '';
@@ -724,20 +716,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 class="px-2 py-1 rounded-md flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 cursor-pointer transition-colors delete-answer-btn"
                 data-answer-id="${data.id}" data-question-id="${data.question_id}"
                 data-delete-url="${data.delete_url}">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                </svg>
                 Delete
             </button>
         ` : '';
 
         // Conditionally render Reply button
         const replyButton = data.can_reply ? `
-            <button onclick="toggleReplyForm('reply-answer-form-${data.id}')"
-                class="px-2 py-1 rounded-md flex items-center gap-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 cursor-pointer transition-colors">
+            <button id="reply-answer-btn-${data.id}" onclick="toggleReplyForm('reply-answer-form-${data.id}')"
+                class="px-2 py-1 rounded-md flex items-center gap-1 bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-800 cursor-pointer transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2-2z" />
                 </svg>
                 Reply
             </button>
@@ -756,7 +744,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ` : '';
 
         return `
-            <div id="answer-${data.id}" class="group">
+            <div id="answer-${data.id}" class="group" data-is-accepted="false" data-is-deleted="false">
                 <div class="answer-card bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden">
                     <!-- Header -->
                     <div class="bg-white p-4">
@@ -800,7 +788,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="p-4 bg-white">
                         <div class="flex items-center gap-2 text-xs flex-wrap">
                             <!-- Voting -->
-                            <div class="vote-btn answer-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 ${userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700'} cursor-pointer transition-colors"
+                            <div id="answer-upvote-btn-${data.id}" class="vote-btn answer-upvote-btn px-2 py-1 rounded-md flex items-center gap-1 ${userVote === '+1' ? 'bg-brand-100 text-brand-700 font-semibold' : 'bg-brand-50 text-brand-600 hover:bg-brand-100 hover:text-brand-700'} cursor-pointer transition-colors"
                                 data-answer-id="${data.id}" data-vote-value="+1" data-authenticated="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
                                     <path d="M9 13a1 1 0 0 0-1-1H5.061a1 1 0 0 1-.75-1.811l6.836-6.835a1.207 1.207 0 0 1 1.707 0l6.835 6.835a1 1 0 0 1-.75 1.811H16a1 1 0 0 0-1 1v6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z" />
@@ -808,11 +796,11 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <span>Upvote</span>
                             </div>
 
-                            <div class="px-2 py-1 rounded-md text-xs select-none ${aVoteStyle}">
+                            <div id="answer-vote-count-container-${data.id}" class="px-2 py-1 rounded-md text-xs select-none ${aVoteStyle}">
                                 <span id="vote-count-answer-${data.id}">${voteCount}</span>
                             </div>
 
-                            <div class="vote-btn answer-downvote-btn px-2 py-1 rounded-md flex items-center gap-1 ${userVote === '-1' ? 'bg-red-100 text-red-700 font-semibold' : 'bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700'} cursor-pointer transition-colors"
+                            <div id="answer-downvote-btn-${data.id}" class="vote-btn answer-downvote-btn px-2 py-1 rounded-md flex items-center gap-1 ${userVote === '-1' ? 'bg-red-100 text-red-700 font-semibold' : 'bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700'} cursor-pointer transition-colors"
                                 data-answer-id="${data.id}" data-vote-value="-1" data-authenticated="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
                                     <path d="M15 11a1 1 0 0 0 1 1h2.939a1 1 0 0 1 .75 1.811l-6.835 6.836a1.207 1.207 0 0 1-1.707 0L4.31 13.81a1 1 0 0 1 .75-1.811H8a1 1 0 0 0 1-1V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1z" />
@@ -820,9 +808,10 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <span>Downvote</span>
                             </div>
 
+                            ${replyButton}
+
                             <div class="flex-1"></div>
 
-                            ${replyButton}
                             ${editButtons}
                             ${deleteButton}
                             ${acceptButton}
@@ -832,7 +821,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 <!-- Reply Form -->
                 <div id="reply-answer-form-${data.id}" class="ml-12 mt-4 hidden">
-                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200">
+                    <div class="bg-linear-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200">
                         <div class="flex items-center gap-2 mb-3">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-blue-600">
                                 <polyline points="9 11 12 14 22 4" />
@@ -842,14 +831,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <form action="${data.reply_url}" method="POST" class="reply-form">
                             <input type="hidden" name="_token" value="${csrfToken}">
+                            <input type="hidden" name="answer_id" value="${data.id}">
                             <textarea name="content_body" rows="3"
                                 class="w-full px-3 py-2 border border-blue-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500 text-sm bg-white"
                                 placeholder="Write your reply..."></textarea>
                             <div class="flex justify-end gap-2 mt-3">
                                 <button type="button" onclick="toggleReplyForm('reply-answer-form-${data.id}')"
-                                    class="px-4 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">Cancel</button>
+                                    class="px-4 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">Cancel</button>
                                 <button type="submit"
-                                    class="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow-sm transition-colors">Post Reply</button>
+                                    class="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow-sm transition-colors cursor-pointer">Post Reply</button>
                             </div>
                         </form>
                     </div>
@@ -863,14 +853,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target && e.target.id.startsWith('edit-comment-btn-')) {
             const id = e.target.id.replace('edit-comment-btn-', '');
 
-            const display = document.getElementById(`display-comment-${id}`);
-            const editBox = document.getElementById(`edit-comment-container-${id}`);
+            const display = document.getElementById(`display - comment - ${id} `);
+            const editBox = document.getElementById(`edit - comment - container - ${id} `);
 
-            const editBtn = document.getElementById(`edit-comment-btn-${id}`);
-            const saveBtn = document.getElementById(`save-comment-btn-${id}`);
-            const cancelBtn = document.getElementById(`cancel-comment-btn-${id}`);
-            const deleteBtn = document.getElementById(`delete-comment-btn-${id}`);
-            const replyBtn = document.querySelector(`button[onclick="toggleReplyForm('reply-form-${id}')"]`);
+            const editBtn = document.getElementById(`edit - comment - btn - ${id} `);
+            const saveBtn = document.getElementById(`save - comment - btn - ${id} `);
+            const cancelBtn = document.getElementById(`cancel - comment - btn - ${id} `);
+            const deleteBtn = document.getElementById(`delete -comment - btn - ${id} `);
+            const replyBtn = document.querySelector(`button[onclick = "toggleReplyForm('reply-form-${id}')"]`);
 
             display.classList.add('hidden');
             editBox.classList.remove('hidden');
@@ -886,14 +876,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target && e.target.id.startsWith('cancel-comment-btn-')) {
             const id = e.target.id.replace('cancel-comment-btn-', '');
 
-            const display = document.getElementById(`display-comment-${id}`);
-            const editBox = document.getElementById(`edit-comment-container-${id}`);
+            const display = document.getElementById(`display - comment - ${id} `);
+            const editBox = document.getElementById(`edit - comment - container - ${id} `);
 
-            const editBtn = document.getElementById(`edit-comment-btn-${id}`);
-            const saveBtn = document.getElementById(`save-comment-btn-${id}`);
-            const cancelBtn = document.getElementById(`cancel-comment-btn-${id}`);
-            const deleteBtn = document.getElementById(`delete-comment-btn-${id}`);
-            const replyBtn = document.querySelector(`button[onclick="toggleReplyForm('reply-form-${id}')"]`);
+            const editBtn = document.getElementById(`edit - comment - btn - ${id} `);
+            const saveBtn = document.getElementById(`save - comment - btn - ${id} `);
+            const cancelBtn = document.getElementById(`cancel - comment - btn - ${id} `);
+            const deleteBtn = document.getElementById(`delete -comment - btn - ${id} `);
+            const replyBtn = document.querySelector(`button[onclick = "toggleReplyForm('reply-form-${id}')"]`);
 
             editBox.classList.add('hidden');
             display.classList.remove('hidden');
@@ -909,16 +899,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target && e.target.id.startsWith('save-comment-btn-')) {
             const id = e.target.id.replace('save-comment-btn-', '');
 
-            const editBox = document.getElementById(`edit-comment-container-${id}`);
+            const editBox = document.getElementById(`edit - comment - container - ${id} `);
             const form = editBox.querySelector('form');
 
-            const display = document.getElementById(`display-comment-${id}`);
+            const display = document.getElementById(`display - comment - ${id} `);
 
-            const editBtn = document.getElementById(`edit-comment-btn-${id}`);
-            const saveBtn = document.getElementById(`save-comment-btn-${id}`);
-            const cancelBtn = document.getElementById(`cancel-comment-btn-${id}`);
-            const deleteBtn = document.getElementById(`delete-comment-btn-${id}`);
-            const replyBtn = document.querySelector(`button[onclick="toggleReplyForm('reply-form-${id}')"]`);
+            const editBtn = document.getElementById(`edit - comment - btn - ${id} `);
+            const saveBtn = document.getElementById(`save - comment - btn - ${id} `);
+            const cancelBtn = document.getElementById(`cancel - comment - btn - ${id} `);
+            const deleteBtn = document.getElementById(`delete -comment - btn - ${id} `);
+            const replyBtn = document.querySelector(`button[onclick = "toggleReplyForm('reply-form-${id}')"]`);
 
             e.preventDefault();
 
@@ -1032,7 +1022,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const tagsContainer = containerToHide.closest('[id^="question-card-"]')?.querySelector('.tags');
                     if (tagsContainer) {
                         tagsContainer.innerHTML = payload.tags.map(tag =>
-                            `<a href="/questions?search=%5B${encodeURIComponent(tag)}%5D" class="px-1 bg-gray-100 text-gray-700 text-xs rounded-sm hover:bg-gray-200 transition-colors">${tag}</a>`
+                            `< a href = "/questions?search=%5B${encodeURIComponent(tag)}%5D" class="px-1 bg-gray-100 text-gray-700 text-xs rounded-sm hover:bg-gray-200 transition-colors" > ${tag}</a > `
                         ).join('');
                     }
                 }

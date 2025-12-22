@@ -38,7 +38,7 @@ class CommentController extends Controller
                     'update_url' => route('comments.update', $comment->id),
                     'delete_url' => route('comments.destroy', $comment->id),
                 ],
-                'html' => view('partials.comment', ['comment' => $comment])->render(),
+                'html' => view('questions.partials.comment', ['comment' => $comment])->render(),
             ]);
         }
 
@@ -64,7 +64,7 @@ class CommentController extends Controller
                     'update_url' => route('comments.update', $comment->id),
                     'delete_url' => route('comments.destroy', $comment->id),
                 ],
-                'html' => view('partials.comment', ['comment' => $comment])->render(),
+                'html' => view('questions.partials.comment', ['comment' => $comment])->render(),
             ]);
         }
 
